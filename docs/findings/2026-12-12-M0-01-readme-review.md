@@ -55,4 +55,4 @@ Owner decisions, 2026-12-12:
 - A4: decided at M4; the owner leans toward network-tailored HMM code in this repository.
 - B1 to B13: all accepted. B10 was already done by PR #1. The rest are in README revision 0.2.
 
-Owner approval: findings accepted 2026-12-12; README revision 0.2 pending.
+Owner approval: findings accepted 2026-12-12; README revision 0.2 and milestone M0 approved by the owner 2026-12-12.
