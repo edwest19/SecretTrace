@@ -5,11 +5,11 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Current state
 
-- **Milestone:** M0 approved by the owner 2026-12-12. **M1 in progress** (plan approved by the owner 2026-12-12 19:25 UTC). M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
+- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). M3 (limits, reproducibility, baseline) is next. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
 - **README:** revision 0.2, approved by the owner 2026-12-12 (revision table in README).
 - **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
 - **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. Capture adapter: own minimal libpcap binding, no SharpPcap (owner decision, 2026-12-12 19:16 UTC).
-- **Last commit read:** 7c165b6 on `main`.
+- **Last commit read:** 3b0a3ec on `main`.
 
 ## Owner decisions, 2026-12-12
 
@@ -29,8 +29,8 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-M1 code and live checks are done (finding 2026-12-12-M1-01, fix confirmed live on d27c291). Next: a pull request to main with
-the owner's approval, then the owner's M1 review. M3 then adds the output size cap (ST-008) and retention (ST-013).
+Plan M3 (ST-008 output size cap, ST-013 retention and deletion boundary, baseline collection) with requirement IDs and get the
+owner's approval before implementing. ST-004 still needs the owner's read of the Windows-host evidence.
 
 ## Session log
 
@@ -41,6 +41,7 @@ the owner's approval, then the owner's M1 review. M3 then adds the output size c
 - Added SecretTrace.Capture (libpcap binding, interface selection, limits, privilege drop after opening, key and
   owner-only files, session record) and SecretTrace.Cli (`interfaces`, `keygen`, `capture`). Session record v1 in
   docs/OBSERVATION_SCHEMA.md (proposed). README "Proposed stack" line records the adapter decision.
+- Owner merged PR #5 and approved M1, the README stack line and session record v1 (2026-12-12 23:12 UTC).
 - Pushed 61fe709 and a169039 with owner approval (no PR). Owner ran the live checks on win10dev: V-002 pass, permission
   failure pass, files owner-only, root given up; 30 s captures ran 47 to 49 s. Fixed with pcap_breakloop; 71 tests, 85 breaks.
   Owner reran on d27c291: quiet 10 s capture ended at 10.05 s; Ctrl+C stopped a waiting capture.
