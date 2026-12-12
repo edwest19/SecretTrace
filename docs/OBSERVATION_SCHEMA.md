@@ -17,7 +17,7 @@ Implemented in SecretTrace.Core (`ObservationJsonl`, `ObservationRules`); the co
 - `transport` is `other` for an IP protocol that is not TCP, UDP or ICMP (ICMPv6 inside IPv6), and `unknown` when it could not be read. Ports are `unknown` for non-first fragments, truncated transport headers and protocols without ports.
 - `capturedLength` is never larger than `wireLength`. `sequence` is a nonnegative integer that strictly increases within a file.
 
-## Session record version 1 (proposed in M1, 2026-12-12; needs owner approval)
+## Session record version 1 (owner approved 2026-12-12, README revision 0.3)
 Written by Claude (Claude Opus 5.5) for ST-004 and ST-006. Implemented in SecretTrace.Capture (`SessionRecord`).
 Each capture writes `<captureId>.jsonl` (observations) and `<captureId>.session.json` (this record) into the trace
 directory. Both files are created new (never overwritten) with mode 0600; the directory must be 0700.

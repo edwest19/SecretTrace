@@ -82,4 +82,4 @@ Both captures saw no packets at all, so a read was waiting when the deadline and
 V-003 duration and V-008 cancellation PASS live. A busy interface was not retested after the fix; there libpcap checks the
 break at the end of each buffer block and the loop checks the deadline before each read.
 
-Owner approval:
+Owner approval: approved by the owner (edwest19), 2026-12-12, with milestone M1 (PR #5).
