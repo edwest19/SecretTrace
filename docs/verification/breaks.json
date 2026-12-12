@@ -282,7 +282,7 @@
    {
     "file": "src/SecretTrace.Core/Pseudonymizer.cs",
     "old": "disposed = true;",
-    "new": ""
+    "new": "disposed = false;"
    }
   ]
  },
