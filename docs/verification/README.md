@@ -1,0 +1,49 @@
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated. -->
+# Verification records
+
+- [coverage-matrix.md](coverage-matrix.md): which test covers which requirement, and its status.
+- [breaks.json](breaks.json): deliberate breaks. Each one changes a line of production code (or the matrix)
+  and names the tests that must fail because of it. They are applied only to a throwaway copy of the
+  repository; production code is never left broken (docs/VERIFICATION.md).
+- [break-run.json](break-run.json): the record of a break run: commit, date, where it ran, OS, SDK,
+  the baseline result, and for each break which tests failed and whether the expected ones were among them.
+
+## Commands
+
+Build and run every test (from the repository root):
+
+```
+dotnet test SecretTrace.slnx -c Release
+```
+
+Run the breaks in a copy of the repository (Python 3 standard library and the .NET SDK on PATH):
+
+```
+python3 -I tools/breaks/run_breaks.py --repo . --work /tmp/secrettrace-breaks --breaks docs/verification/breaks.json --record docs/verification/break-run.json --where "<where it ran>"
+```
+
+Check the pseudonym known answers independently of the C# (Python standard library):
+
+```
+python3 -I tools/golden/pseudonyms.py
+```
+
+## Results
+
+### 2026-12-12, Claude's cloud Linux workspace (environment "Secret projects (.NET SDK)")
+
+- OS: Linux 6.18 x86_64 (glibc 2.39). .NET SDK 10.0.405, installed in user space with Microsoft's
+  `dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet` (no sudo). Commit b891718 plus the PRIV-g fix below.
+- `dotnet test SecretTrace.slnx -c Release`: built with no warnings or errors; 34 passed, 0 failed, 0 skipped.
+  No code or test changes were needed.
+- `python3 -I tools/golden/pseudonyms.py`: printed p-b6a72c4699145fe2, p-2c48683a3917db2e, p-4d90528a0456dd8e and
+  p-0933e353ca8f3b4d, the same values asserted in PrivacyTests and used in the golden fixture.
+- Breaks, first run: 31 of 32 made their named tests fail. PRIV-g did not build: deleting `disposed = true;` left the
+  field never assigned, and warning CS0649 is an error here (TreatWarningsAsErrors). Only the break was wrong, so its
+  edit now replaces the line with `disposed = false;` (same meaning: dispose no longer marks the object disposed).
+  No test or production code changed.
+- Breaks, second run (`--allow-uncommitted`, because the breaks.json fix was not yet committed): baseline 34 passed;
+  all 32 breaks built and made every expected test fail. Every test in the matrix was seen failing under each break
+  listed for it.
+- Breaks, third run, from clean commit 0dbb8e5 (no `--allow-uncommitted`): baseline 34 passed; all 32 breaks made
+  every expected test fail. This is the run recorded in [break-run.json](break-run.json).

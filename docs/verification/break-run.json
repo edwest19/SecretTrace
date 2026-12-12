@@ -1,0 +1,419 @@
+{
+ "commit": "0dbb8e587b58fe38c88b0f98e30d52d55ab63abe",
+ "date": "2026-12-12",
+ "where": "Claude's cloud Linux workspace (env: Secret projects (.NET SDK))",
+ "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "sdk": "10.0.405",
+ "baseline": {
+  "total_cases": 34,
+  "failed_cases": 0
+ },
+ "breaks": [
+  {
+   "id": "PARSE-a",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 2
+  },
+  {
+   "id": "PARSE-b",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.Ipv4TotalLength_KeepsEthernetPaddingOutOfTheTransportHeader"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-c",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-d",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-e",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.LaterFragments_HaveNoPortsOrFlags"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 2
+  },
+  {
+   "id": "PARSE-f",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HeaderParserTests.NonIpAndUnsupportedLinkTypes_AreReportedNotGuessed",
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-a",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 4,
+   "failed_tests": [
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "JsonlTests.RoundTrip_ReturnsEqualObservations",
+    "JsonlTests.Serialize_WritesFieldsInTheFixedOrder",
+    "JsonlTests.Writer_EndsLinesWithLfAndKeepsSequenceOrder"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-b",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 3,
+   "failed_tests": [
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "JsonlTests.RoundTrip_ReturnsEqualObservations",
+    "JsonlTests.Serialize_WritesUnknownsAsExplicitNulls"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-c",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 3,
+   "failed_tests": [
+    "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema",
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "JsonlTests.Timestamps_AlwaysHaveSixFractionalDigits"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-d",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-e",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "JsonlTests.Writer_EndsLinesWithLfAndKeepsSequenceOrder"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-f",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "JsonlTests.Builder_DropsTimeFinerThanAMicrosecondAndConvertsToUtc"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-a",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 5,
+   "failed_tests": [
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "PrivacyTests.Pseudonyms_DependOnTheKeyAndRejectShortKeys",
+    "PrivacyTests.Pseudonyms_MatchTheIndependentKnownAnswers",
+    "PrivacyTests.SecretMarker_NeverAppearsForAnyLinkTypeOrTruncation",
+    "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-b",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.FormatErrors_NeverEchoTheRejectedValue"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-c",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.Direction_IsKnownOnlyWhenExactlyOneEndIsLocal"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-d",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.PortClasses_FollowTheIanaRangeBoundaries"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-e",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.Pseudonyms_DependOnTheKeyAndRejectShortKeys"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-f",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.ParsedHeaders_IsNotPublic"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-g",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.Pseudonymizer_CannotBeUsedAfterDispose"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PRIV-h",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "VER-a",
+   "requirement": "ST-010",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "VER-b",
+   "requirement": "ST-010",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 3,
+   "failed_tests": [
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "PrivacyTests.Pseudonyms_MatchTheIndependentKnownAnswers",
+    "VerificationTests.GoldenRun_IsByteForByteReproducible"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-g",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 4,
+   "failed_tests": [
+    "HeaderParserTests.EthernetIpv4Tcp_ReadsAddressesPortsAndFlags",
+    "HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader",
+    "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed",
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-h",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 2,
+   "failed_tests": [
+    "HeaderParserTests.EthernetIpv6Udp_ReadsAddressesAndPorts",
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-i",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-j",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-k",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.IcmpAndOtherProtocols_AreNamed"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "PARSE-l",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "HeaderParserTests.MalformedHeaders_AreReported"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 2
+  },
+  {
+   "id": "PARSE-m",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 3,
+   "failed_tests": [
+    "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing",
+    "HeaderParserTests.RandomBytes_NeverThrow",
+    "PrivacyTests.SecretMarker_NeverAppearsForAnyLinkTypeOrTruncation"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-g",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "JsonlTests.RoundTrip_ReturnsEqualObservations"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  },
+  {
+   "id": "JSONL-h",
+   "requirement": "ST-006",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 1,
+   "failed_tests": [
+    "JsonlTests.Serialize_RefusesInvalidObservations"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 2
+  },
+  {
+   "id": "PRIV-i",
+   "requirement": "ST-007",
+   "build_exit": 0,
+   "total_cases": 34,
+   "failed_cases": 3,
+   "failed_tests": [
+    "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+    "PrivacyTests.SecretMarker_NeverAppearsForAnyLinkTypeOrTruncation",
+    "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 3
+  }
+ ]
+}

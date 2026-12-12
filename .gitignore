@@ -36,3 +36,6 @@ captures/
 datasets/
 data/
 traces/
+
+# Synthetic expected-output fixtures for tests (owner approved, 2026-12-12). Never real traces.
+!tests/**/Fixtures/*.jsonl
