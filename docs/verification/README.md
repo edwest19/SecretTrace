@@ -61,3 +61,11 @@ python3 -I tools/golden/pseudonyms.py
   fail.
 - Breaks, third run, from clean commit 61fe709 (no `--allow-uncommitted`): baseline 69 passed; all 82 breaks made
   every expected test fail. This is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-12, after the live checks on win10dev (duration fix)
+
+- The live run (docs/findings/2026-12-12-M1-01-live-capture-checks.md) showed a 30 s capture lasting 47 to 49 s. Fixed with
+  pcap_breakloop on a timer; 2 tests and 3 breaks added (WAKE-a, WAKE-b, WAKE-c). RUN-b now lengthens the duration timer by one
+  second, and RUN-c's text was made unique, because the loop now ends through that timer.
+- `dotnet test SecretTrace.slnx -c Release`: 71 passed. Breaks (`--allow-uncommitted`): baseline 71 passed; all 85 made every
+  expected test fail. Rerun from the clean commit below.

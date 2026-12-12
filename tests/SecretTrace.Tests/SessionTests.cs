@@ -120,6 +120,28 @@ public sealed class SessionTests
     }
 
     [TestMethod]
+    public void Cancellation_WakesABlockedReadAtOnce()
+    {
+        using var kit = new CaptureTestKit();
+        kit.WriteSyntheticKey();
+        using var cancellation = new CancellationTokenSource();
+        int waited = 0;
+        kit.Pcap.BlockWhenIdle = () =>
+        {
+            kit.Clock.Advance(TimeSpan.FromSeconds(1));
+            if (++waited == 3)
+            {
+                cancellation.Cancel(); // Ctrl+C three seconds into a read that is waiting for packets
+            }
+        };
+
+        Assert.AreEqual(0, kit.Run(cancellation: cancellation.Token));
+
+        StringAssert.Contains(kit.Session(), "\"stopReason\":\"cancelled\"");
+        StringAssert.Contains(kit.Session(), "\"endedUtc\":\"2026-12-12T19:30:03.000000Z\"");
+    }
+
+    [TestMethod]
     public void PermissionDenied_IsRecordedAsAFixedCode()
     {
         using var kit = new CaptureTestKit(libc: new FakeLibc(uid: 1000), environment: _ => null);

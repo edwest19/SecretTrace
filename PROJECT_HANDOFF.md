@@ -29,9 +29,8 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-With the owner's approval, commit and push branch `claude/project-thread-0nnauj`; the owner clones it to `~/src/SecretTrace`
-on win10dev and runs the live V-002, V-003, V-004 and V-008 checks (docs/PACKET_CAPTURE.md "Running a capture").
-Then a pull request and the owner's M1 approval.
+The owner reruns, on the fixed commit, one quiet capture (`--duration 10`, no traffic) and one capture stopped with Ctrl+C, to
+confirm the duration fix live (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Then a pull request and the owner's M1 review.
 
 ## Session log
 
@@ -42,7 +41,8 @@ Then a pull request and the owner's M1 approval.
 - Added SecretTrace.Capture (libpcap binding, interface selection, limits, privilege drop after opening, key and
   owner-only files, session record) and SecretTrace.Cli (`interfaces`, `keygen`, `capture`). Session record v1 in
   docs/OBSERVATION_SCHEMA.md (proposed). README "Proposed stack" line records the adapter decision.
-- 69 of 69 tests pass; all 82 breaks seen failing (uncommitted tree). Nothing run live yet; nothing committed yet.
+- Pushed 61fe709 and a169039 with owner approval (no PR). Owner ran the live checks on win10dev: V-002 pass, permission
+  failure pass, files owner-only, root given up; 30 s captures ran 47 to 49 s. Fixed with pcap_breakloop; 71 tests, 85 breaks.
 
 ### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace "Secret projects (.NET SDK)"
 

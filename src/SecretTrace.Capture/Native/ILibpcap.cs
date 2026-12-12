@@ -5,7 +5,8 @@ namespace SecretTrace.Capture.Native;
 /// The libpcap calls this adapter makes, one method per C function, with the same meaning and return codes
 /// (https://www.tcpdump.org/manpages/). <see cref="NativeLibpcap"/> calls the real library; tests use a fake.
 /// No other libpcap function is used: in particular, promiscuous mode is only ever set off, and there is no
-/// call that injects packets or writes a capture file.
+/// call that injects packets or writes a capture file. <see cref="BreakLoop"/> is the only call made from another
+/// thread; pcap_breakloop(3PCAP) documents it as thread-safe.
 /// </summary>
 internal interface ILibpcap
 {
@@ -19,5 +20,6 @@ internal interface ILibpcap
     int DataLink(IntPtr handle);
     int NextEx(IntPtr handle, out IntPtr header, out IntPtr data);
     int Stats(IntPtr handle, out PcapStatistics statistics);
+    void BreakLoop(IntPtr handle);
     void Close(IntPtr handle);
 }

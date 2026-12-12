@@ -64,4 +64,7 @@ Conclusion / status / next safe action: libpcap 1.10.4 and tcpdump 4.99.4 are in
 capture (session record with libpcap counters), once with only a Windows-host request and once with only an Ubuntu
 request, so the two can be told apart.
 
+Update, 2026-12-12 22:41 UTC: done with SecretTrace's own capture; see 2026-12-12-M1-01-live-capture-checks.md (Ubuntu-only
+run: 22 TCP; Windows-only run: 0 TCP).
+
 Owner approval:

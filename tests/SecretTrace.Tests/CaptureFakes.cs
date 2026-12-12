@@ -27,6 +27,18 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
     /// <summary>Runs on every read that finds no queued packet (a libpcap timeout), e.g. to advance a clock.</summary>
     public Action? OnTimeout { get; set; }
 
+    /// <summary>
+    /// When set, a read that finds no queued packet blocks the way Linux libpcap does on a quiet interface: it does not
+    /// time out, but waits until pcap_breakloop is called. Waiting is simulated by running this action (e.g. moving a
+    /// clock one second) until a break arrives, at most <see cref="MaxBlockedSteps"/> times; after that the read
+    /// returns as a timeout, so code that never breaks still ends, late.
+    /// </summary>
+    public Action? BlockWhenIdle { get; set; }
+
+    public int MaxBlockedSteps { get; set; } = 600;
+    public int BreakCount { get; private set; }
+    private bool breakRequested;
+
     public int FindAllDevicesResult { get; set; }
     public bool CreateFails { get; set; }
     public int ActivateResult { get; set; }
@@ -134,8 +146,29 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
         Calls.Add("next_ex");
         header = IntPtr.Zero;
         data = IntPtr.Zero;
+        if (breakRequested)
+        {
+            breakRequested = false;
+            return Pcap.ErrorBreak;
+        }
+
         if (!Reads.TryDequeue(out FakeRead? read))
         {
+            if (BlockWhenIdle is { } wait)
+            {
+                for (int step = 0; step < MaxBlockedSteps; step++)
+                {
+                    wait();
+                    if (breakRequested)
+                    {
+                        breakRequested = false;
+                        return Pcap.ErrorBreak;
+                    }
+                }
+
+                return 0;
+            }
+
             OnTimeout?.Invoke();
             return 0;
         }
@@ -160,6 +193,12 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
         Calls.Add("stats");
         statistics = StatsResult == 0 ? StatsValue : default;
         return StatsResult;
+    }
+
+    public void BreakLoop(IntPtr handle)
+    {
+        BreakCount++;
+        breakRequested = true;
     }
 
     public void Close(IntPtr handle)
@@ -224,9 +263,10 @@ internal sealed record FakeRead(int Status, byte[] Data, long Seconds, long Micr
     public static FakeRead End() => new(Pcap.ErrorBreak, [], 0, 0, 0, 0);
 }
 
-/// <summary>A clock that moves only when a test moves it.</summary>
+/// <summary>A clock that moves only when a test moves it. Its timers fire, on the calling thread, when it passes them.</summary>
 internal sealed class ManualClock : TimeProvider
 {
+    private readonly List<ManualTimer> timers = [];
     private DateTimeOffset now = new(2026, 12, 12, 19, 30, 0, TimeSpan.Zero);
     private long ticks;
 
@@ -238,6 +278,47 @@ internal sealed class ManualClock : TimeProvider
     {
         now += by;
         ticks += by.Ticks;
+        foreach (ManualTimer due in timers.Where(t => t.DueTicks is { } d && d <= ticks).ToList())
+        {
+            due.Fire();
+        }
+    }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var timer = new ManualTimer(this, callback, state);
+        timers.Add(timer);
+        timer.Change(dueTime, period);
+        return timer;
+    }
+
+    private sealed class ManualTimer(ManualClock clock, TimerCallback callback, object? state) : ITimer
+    {
+        public long? DueTicks { get; private set; }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            DueTicks = dueTime == Timeout.InfiniteTimeSpan ? null : clock.ticks + dueTime.Ticks;
+            return true;
+        }
+
+        public void Fire()
+        {
+            DueTicks = null; // one-shot: periods are not needed here
+            callback(state);
+        }
+
+        public void Dispose()
+        {
+            DueTicks = null;
+            clock.timers.Remove(this);
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
     }
 }
 

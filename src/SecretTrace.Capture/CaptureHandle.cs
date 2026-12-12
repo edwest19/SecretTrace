@@ -76,6 +76,21 @@ public sealed class CaptureHandle : IDisposable
         return ReadOutcome.Frame;
     }
 
+    /// <summary>
+    /// Wakes a <see cref="Next"/> call that is blocked waiting for packets, from any thread; that call (or the next one)
+    /// then returns <see cref="ReadOutcome.Ended"/>. Needed because on Linux the read timeout does not start until a
+    /// packet arrives, so a quiet interface can block a read indefinitely (pcap(3PCAP), pcap_breakloop(3PCAP)).
+    /// Must not be called after <see cref="Dispose"/>.
+    /// </summary>
+    public void Break()
+    {
+        IntPtr current = handle;
+        if (current != IntPtr.Zero)
+        {
+            pcap.BreakLoop(current);
+        }
+    }
+
     /// <summary>libpcap's counters, or null if pcap_stats failed (never invented zeros).</summary>
     public LibpcapStatistics? Statistics()
     {

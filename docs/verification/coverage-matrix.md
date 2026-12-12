@@ -64,12 +64,14 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-003 | V-003 | CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader | unit | CAP-l, CAP-m, CAP-n | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_StopsAtThePacketCount | unit | RUN-a | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_StopsWhenTheDurationIsReached | unit | RUN-b, SES-e | PASS |
+| ST-003 | V-003 | CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks | unit | WAKE-a, WAKE-b | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType | unit | SEQ-a, LT-a, DIR-a | PASS |
 | ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionOneByteForByte | unit | SES-a, SES-b, SES-e | PASS |
 | ST-004 | V-004 | SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable | unit | SES-c | PASS |
 | ST-004 | V-004 | SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface | unit | SES-a, SES-b | PASS |
 | ST-004 | V-004 | SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted | unit | SES-d | PASS |
 | ST-008 | V-008 | SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord | unit | RUN-c, SES-h | PASS |
+| ST-008 | V-008 | SessionTests.Cancellation_WakesABlockedReadAtOnce | unit | WAKE-a, WAKE-c | PASS |
 | ST-008 | V-008 | SessionTests.PermissionDenied_IsRecordedAsAFixedCode | unit | SES-f, SES-g | PASS |
 | ST-008 | V-008 | SessionTests.ReadError_StopsTheCaptureWithReadFailed | unit | RUN-d | PASS |
 | ST-008 | V-008 | CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything | unit | PRIVS-c, PRIVS-d | PASS |
@@ -90,10 +92,10 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 |---|---|---|
 | ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. |
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. |
-| ST-002 | NOT RUN | Unit part PASS, 2026-12-12 (Claude's cloud workspace, clean commit 61fe709; 69 of 69 tests, every break seen failing). Live V-002 on win10dev (real interface list, `any` refused) not yet run. |
-| ST-003 | NOT RUN | Unit part PASS as above (limits, caps, promiscuous off, header reading). Live V-003 (controlled traffic and timeout with SecretTrace's own capture) not yet run. The tcpdump run in docs/findings/2026-12-12-ST-004-visibility-experiment.md stopped at its 30 s bound, but that was tcpdump, not this code. |
-| ST-004 | NOT RUN | Unit part PASS (session record, statistics never invented, visibility statement). tcpdump experiment on win10dev: eth0 sees WSL traffic; whether Windows-host traffic appears is not yet answered (finding 2026-12-12-ST-004). |
+| ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |
+| ST-003 | FAIL | Live V-003 on win10dev at a169039: 30 s captures ran 47 and 49 s (finding 2026-12-12-M1-01). Fixed with pcap_breakloop; unit tests and breaks pass; live rerun pending. |
+| ST-004 | NOT RUN | Unit part PASS. Live: session records report libpcap counters as given; eth0 shows WSL's own traffic; a Windows-host HTTPS request was not seen in one run (findings 2026-12-12-ST-004 and M1-01). Needs owner review of the evidence. |
 | ST-007 | NOT RUN | Parser, JSONL and now the capture path (key file, owner-only files, no libpcap error text, no addresses in the interface list or session record) pass their unit tests and breaks. Not yet run live on win10dev. |
-| ST-008 | NOT RUN | Cancellation, permission failure, read errors and giving up root pass their unit tests and breaks. The output size cap (10 MB default, 1 GB hard cap) is not implemented yet (M3). |
+| ST-008 | NOT RUN | Permission failure PASS live on win10dev; cancellation, read errors and giving up root pass unit tests and breaks (root given up live: `privilegesDropped:true`, files owned by the owner). Cancellation not yet run live; output size cap not implemented (M3). |
 | ST-013 | NOT RUN | Only the owner-only trace directory check exists (unit PASS). Retention and deletion are M3. |
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |

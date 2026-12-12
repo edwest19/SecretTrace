@@ -799,15 +799,15 @@
  {
   "id": "RUN-b",
   "requirement": "ST-003",
-  "what": "the capture runs one read past the duration",
+  "what": "the duration timer is set one second too long",
   "expect": [
    "CaptureTests.Capture_StopsWhenTheDurationIsReached"
   ],
   "edits": [
    {
     "file": "src/SecretTrace.Capture/CaptureRunner.cs",
-    "old": "if (clock.GetElapsedTime(started) >= duration)",
-    "new": "if (clock.GetElapsedTime(started) > duration)"
+    "old": "new CancellationTokenSource(duration, clock)",
+    "new": "new CancellationTokenSource(duration + TimeSpan.FromSeconds(1), clock)"
    }
   ]
  },
@@ -821,8 +821,8 @@
   "edits": [
    {
     "file": "src/SecretTrace.Capture/CaptureRunner.cs",
-    "old": "return StopReasons.Cancelled;",
-    "new": "return StopReasons.Duration;"
+    "old": "if (cancellation.IsCancellationRequested)\n            {\n                return StopReasons.Cancelled;",
+    "new": "if (cancellation.IsCancellationRequested)\n            {\n                return StopReasons.Duration;"
    }
   ]
  },
@@ -1247,6 +1247,52 @@
     "file": "src/SecretTrace.Capture/CaptureCommand.cs",
     "old": "            InterfaceName = selected.Name,\n            LinkType = handle.LinkType,",
     "new": "            InterfaceName = selected.Name + string.Join(\",\", selected.LocalAddresses),\n            LinkType = handle.LinkType,"
+   }
+  ]
+ },
+ {
+  "id": "WAKE-a",
+  "requirement": "ST-003",
+  "what": "nothing wakes a read that blocks on a quiet interface when the duration ends or cancellation is asked for",
+  "expect": [
+   "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks",
+   "SessionTests.Cancellation_WakesABlockedReadAtOnce"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "stop.Token.Register(handle.Break);",
+    "new": "stop.Token.Register(() => { });"
+   }
+  ]
+ },
+ {
+  "id": "WAKE-b",
+  "requirement": "ST-003",
+  "what": "a read woken at the end of the duration is reported as the source ending",
+  "expect": [
+   "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "                case ReadOutcome.Ended when deadline.IsCancellationRequested:\n                    return StopReasons.Duration;\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "WAKE-c",
+  "requirement": "ST-008",
+  "what": "a read woken by cancellation is reported as the source ending",
+  "expect": [
+   "SessionTests.Cancellation_WakesABlockedReadAtOnce"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "                case ReadOutcome.Ended when cancellation.IsCancellationRequested:\n                    return StopReasons.Cancelled;\n",
+    "new": ""
    }
   ]
  }

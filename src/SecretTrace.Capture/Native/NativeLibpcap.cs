@@ -22,6 +22,7 @@ internal sealed partial class NativeLibpcap : ILibpcap
     public int NextEx(IntPtr handle, out IntPtr header, out IntPtr data) => pcap_next_ex(handle, out header, out data);
     public int Stats(IntPtr handle, out PcapStatistics statistics) => pcap_stats(handle, out statistics);
     public void Close(IntPtr handle) => pcap_close(handle);
+    public void BreakLoop(IntPtr handle) => pcap_breakloop(handle);
 
     [LibraryImport(Library)]
     private static partial int pcap_findalldevs(out IntPtr alldevsp, [Out] byte[] errbuf);
@@ -55,4 +56,7 @@ internal sealed partial class NativeLibpcap : ILibpcap
 
     [LibraryImport(Library)]
     private static partial void pcap_close(IntPtr p);
+
+    [LibraryImport(Library)]
+    private static partial void pcap_breakloop(IntPtr p);
 }

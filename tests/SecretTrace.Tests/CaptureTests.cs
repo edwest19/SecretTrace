@@ -162,6 +162,24 @@ public sealed class CaptureTests
     }
 
     [TestMethod]
+    public void Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks()
+    {
+        // Live on win10dev, 2026-12-12: a 30 s capture ran 47 s, because on Linux a read does not time out until a
+        // packet arrives. The fake read below blocks the same way until pcap_breakloop is called.
+        using var kit = new CaptureTestKit();
+        kit.WriteSyntheticKey();
+        kit.Pcap.QueueFrame(EthernetIpv4TcpSyn());
+        kit.Pcap.BlockWhenIdle = () => kit.Clock.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.AreEqual(0, kit.Run(limits: new CaptureLimits { DurationSeconds = 30 }));
+
+        StringAssert.Contains(kit.Session(), "\"startedUtc\":\"2026-12-12T19:30:00.000000Z\",\"endedUtc\":\"2026-12-12T19:30:30.000000Z\"");
+        StringAssert.Contains(kit.Session(), "\"stopReason\":\"duration\"");
+        StringAssert.Contains(kit.Session(), "\"observationsWritten\":1");
+        Assert.AreEqual(1, kit.Pcap.BreakCount);
+    }
+
+    [TestMethod]
     public void Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType()
     {
         using var kit = new CaptureTestKit();
