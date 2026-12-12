@@ -5,8 +5,8 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Current state
 
-- **Milestone:** M0 (repository review and environment discovery), awaiting owner approval. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
-- **README:** revision 0.2 proposed 2026-12-12, not yet approved (revision table in README).
+- **Milestone:** M0 (repository review and environment discovery) approved by the owner 2026-12-12. M1 not started. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
+- **README:** revision 0.2, approved by the owner 2026-12-12 (revision table in README).
 - **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
 - **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. SharpPcap for the capture adapter is an M1 decision.
 - **Last commit read:** 7c165b6 on `main`.
@@ -22,7 +22,6 @@ Read this after README.md and before any work. Update it at the end of every ses
 ## Open owner decisions
 
 1. Where the HMM work lives (ST-011): decided at M4. The owner leans toward bringing SecretModel's HMM code into this repository, tailored to network data. That would change the README Scope ("no HMM implementation in the initial release") and docs/ARCHITECTURE.md ("must not duplicate HMM math"), so it needs a README revision when decided.
-2. Approve README revision 0.2 (enter name and date in its revision table).
 
 ## Blockers
 
@@ -30,7 +29,7 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-Owner reviews and approves README rev 0.2 and M0. Then M1 starts with an owner-approved, owner-run install of libpcap and tcpdump on win10dev. No capture before M1 is approved.
+M1 starts with an owner-approved, owner-run install of libpcap and tcpdump on win10dev. No capture before M1 is approved.
 
 ## Session log
 

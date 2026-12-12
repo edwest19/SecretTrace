@@ -2,14 +2,14 @@
 
 Passive network metadata collection for experimental behavioral modeling on Linux using C# and .NET. The long-term goal is a free, open-source intrusion detection aid for a home network, built from WSL2 network metadata and hidden Markov models. Part of the SecretBank research environment; SecretModel is the source of the HMM work. This repository is standalone and replaces the earlier `tools/SecretTrace` prototype in SecretBank.
 
-Status: proposed specification, revision 0.2, 2026-12-12. Owner approval establishes the baseline. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
+Status: approved specification, revision 0.2, 2026-12-12; this is the baseline. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
 
 ## Revisions
 
 | Revision | Date | Change | Owner approval |
 |---|---|---|---|
 | 0.1 | 2026-12-11 | Initial specification. | Not approved |
-| 0.2 | 2026-12-12 | Gaps B1 to B13 of docs/findings/2026-12-12-M0-01-readme-review.md: run machine, privilege model, numeric limits, link types, determinism, privacy defaults, retention (ST-013), independence, matrix location, runtime vs installation, approval record, long-term goal. | Pending |
+| 0.2 | 2026-12-12 | Gaps B1 to B13 of docs/findings/2026-12-12-M0-01-readme-review.md: run machine, privilege model, numeric limits, link types, determinism, privacy defaults, retention (ST-013), independence, matrix location, runtime vs installation, approval record, long-term goal. | Approved by the owner (edwest19), 2026-12-12 |
 
 A revision is approved when the owner's name and date are entered in this table. Changes to the requirements require owner approval.
 
