@@ -68,4 +68,5 @@ python3 -I tools/golden/pseudonyms.py
   pcap_breakloop on a timer; 2 tests and 3 breaks added (WAKE-a, WAKE-b, WAKE-c). RUN-b now lengthens the duration timer by one
   second, and RUN-c's text was made unique, because the loop now ends through that timer.
 - `dotnet test SecretTrace.slnx -c Release`: 71 passed. Breaks (`--allow-uncommitted`): baseline 71 passed; all 85 made every
-  expected test fail. Rerun from the clean commit below.
+  expected test fail. Clean rerun from commit 3ec0a91 (no `--allow-uncommitted`): baseline 71 passed, all 85 seen failing;
+  that is the run recorded in [break-run.json](break-run.json).
