@@ -1,0 +1,38 @@
+# .NET build outputs
+**/bin/
+**/obj/
+.vs/
+TestResults/
+artifacts/
+publish/
+
+# Local editor and configuration files
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+config/local/
+
+# Secrets and private keys
+secrets/
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+
+# Captures and datasets
+*.pcap
+*.pcapng
+*.cap
+*.jsonl
+captures/
+datasets/
+data/
+traces/

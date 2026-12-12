@@ -1,0 +1,6 @@
+# HMM background
+A discrete HMM learns hidden behavioral states from ordered observation symbols using initial, transition and emission probabilities. Network metadata is not equivalent to card transactions. Reuse mathematical code only after reviewing SecretModel's actual interfaces, state counts, symbol vocabulary and numerical stability.
+
+Candidate features: protocol, direction, packet length bin, interarrival bin and destination/port class. Avoid a huge sparse Cartesian vocabulary; evaluate compact encoding with explicit unknown symbols. Compare packet sequences with time-window or flow summaries. Split sequences at session boundaries and long gaps. Train on chronological baseline samples, reserve later validation and test windows, avoid leakage. Normalize log likelihood by sequence length, calibrate thresholds on held-out data, compare against simple rate baselines. Report false alert rate and detection performance on labeled synthetic perturbations; do not call unverified baseline traffic clean or claim real-world detection accuracy. Never automatically retrain on anomalous traffic. No automatic blocking.
+
+Reference: Rabiner, A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition (1989), DOI 10.1109/5.18626. Inspect https://github.com/edwest19/SecretModel before integration.

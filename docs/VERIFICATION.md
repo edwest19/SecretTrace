@@ -1,0 +1,5 @@
+# Verification
+Every requirement maps to its V-ID in README. Record test name, command, commit, environment, expected and actual result, date and evidence location. Status: NOT RUN, PASS, FAIL, BLOCKED. All initially NOT RUN. Demonstrate negative controls without leaving broken production code: invalid interface, malformed packet, permission denial, timeout, unsupported link type, synthetic secret marker and invalid schema. Use controlled fixtures, not attack traffic. Distinguish unit, integration and manual experiments. A passing unit test does not establish physical visibility. Run clean build and full test suite before acceptance. Owner approves milestone completion.
+
+## Milestones
+M0 repository review and environment discovery; M1 interface and bounded capture probes; M2 parser and privacy-safe JSONL; M3 limits, reproducibility and baseline collection; M4 SecretModel contract and offline integration; M5 separate HMM research. Each requires a findings document and updated handoff. Do not advance without owner approval.

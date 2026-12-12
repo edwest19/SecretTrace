@@ -1,0 +1,4 @@
+# Visibility experiment
+Windows 10 WSL2 normally uses a virtual NAT network. Captures are expected to represent traffic visible inside that environment, not all Windows host or Dell traffic. A switched access point does not copy arbitrary unicast frames to the Lenovo. Do not infer absence of traffic from absence in a capture.
+
+First enumerate interfaces. With owner approval, use a short bounded tcpdump summary capture without writing a PCAP, e.g. `sudo timeout 30s tcpdump -i eth0 -p -nn -q -c 100` after verifying eth0 exists. Do not use verbose payload display. Generate a small ordinary request from Ubuntu to an approved non-banking endpoint. Compare timestamps and observed protocol counts. Optionally compare an ordinary Windows-host request; record whether it appears. Do not generate test traffic from the Dell. Do not scan the LAN. Store only sanitized findings. Treat DNS visibility as an observation, not a guarantee.
