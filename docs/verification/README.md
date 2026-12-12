@@ -44,4 +44,6 @@ python3 -I tools/golden/pseudonyms.py
   No test or production code changed.
 - Breaks, second run (`--allow-uncommitted`, because the breaks.json fix was not yet committed): baseline 34 passed;
   all 32 breaks built and made every expected test fail. Every test in the matrix was seen failing under each break
-  listed for it. Record: [break-run.json](break-run.json).
+  listed for it.
+- Breaks, third run, from clean commit 0dbb8e5 (no `--allow-uncommitted`): baseline 34 passed; all 32 breaks made
+  every expected test fail. This is the run recorded in [break-run.json](break-run.json).

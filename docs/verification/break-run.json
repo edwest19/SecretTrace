@@ -1,5 +1,5 @@
 {
- "commit": "b891718063837095d0297f610e7939b02d27c9d6+uncommitted",
+ "commit": "0dbb8e587b58fe38c88b0f98e30d52d55ab63abe",
  "date": "2026-12-12",
  "where": "Claude's cloud Linux workspace (env: Secret projects (.NET SDK))",
  "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
@@ -19,7 +19,7 @@
     "HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed"
    ],
    "expected_failures_seen": true,
-   "seconds": 3
+   "seconds": 2
   },
   {
    "id": "PARSE-b",
@@ -55,7 +55,7 @@
     "HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed"
    ],
    "expected_failures_seen": true,
-   "seconds": 2
+   "seconds": 3
   },
   {
    "id": "PARSE-e",
@@ -67,7 +67,7 @@
     "HeaderParserTests.LaterFragments_HaveNoPortsOrFlags"
    ],
    "expected_failures_seen": true,
-   "seconds": 3
+   "seconds": 2
   },
   {
    "id": "PARSE-f",
@@ -80,7 +80,7 @@
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 2
+   "seconds": 3
   },
   {
    "id": "JSONL-a",
@@ -175,7 +175,7 @@
     "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
    ],
    "expected_failures_seen": true,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "id": "PRIV-b",
@@ -313,7 +313,7 @@
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 2
+   "seconds": 3
   },
   {
    "id": "PARSE-i",
@@ -325,7 +325,7 @@
     "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed"
    ],
    "expected_failures_seen": true,
-   "seconds": 2
+   "seconds": 3
   },
   {
    "id": "PARSE-j",
@@ -361,7 +361,7 @@
     "HeaderParserTests.MalformedHeaders_AreReported"
    ],
    "expected_failures_seen": true,
-   "seconds": 3
+   "seconds": 2
   },
   {
    "id": "PARSE-m",
@@ -399,7 +399,7 @@
     "JsonlTests.Serialize_RefusesInvalidObservations"
    ],
    "expected_failures_seen": true,
-   "seconds": 3
+   "seconds": 2
   },
   {
    "id": "PRIV-i",
