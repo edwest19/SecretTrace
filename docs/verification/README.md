@@ -58,4 +58,6 @@ python3 -I tools/golden/pseudonyms.py
   read, so every run ends by its duration whatever a break does. CAP-j did not make its test fail: an `int` in place of
   an `IntPtr` left the later offsets unchanged because of alignment padding. Its edit now removes the field instead.
 - Breaks, second run (`--allow-uncommitted`): baseline 69 passed; all 82 breaks built and made every expected test
-  fail. This is the run recorded in [break-run.json](break-run.json). Rerun from a clean commit once it is committed.
+  fail.
+- Breaks, third run, from clean commit 61fe709 (no `--allow-uncommitted`): baseline 69 passed; all 82 breaks made
+  every expected test fail. This is the run recorded in [break-run.json](break-run.json).

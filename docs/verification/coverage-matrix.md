@@ -90,7 +90,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 |---|---|---|
 | ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. |
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. |
-| ST-002 | NOT RUN | Unit part PASS, 2026-12-12 (Claude's cloud workspace, uncommitted tree on d589eef; 69 of 69 tests, every break seen failing). Live V-002 on win10dev (real interface list, `any` refused) not yet run. |
+| ST-002 | NOT RUN | Unit part PASS, 2026-12-12 (Claude's cloud workspace, clean commit 61fe709; 69 of 69 tests, every break seen failing). Live V-002 on win10dev (real interface list, `any` refused) not yet run. |
 | ST-003 | NOT RUN | Unit part PASS as above (limits, caps, promiscuous off, header reading). Live V-003 (controlled traffic and timeout with SecretTrace's own capture) not yet run. The tcpdump run in docs/findings/2026-12-12-ST-004-visibility-experiment.md stopped at its 30 s bound, but that was tcpdump, not this code. |
 | ST-004 | NOT RUN | Unit part PASS (session record, statistics never invented, visibility statement). tcpdump experiment on win10dev: eth0 sees WSL traffic; whether Windows-host traffic appears is not yet answered (finding 2026-12-12-ST-004). |
 | ST-007 | NOT RUN | Parser, JSONL and now the capture path (key file, owner-only files, no libpcap error text, no addresses in the interface list or session record) pass their unit tests and breaks. Not yet run live on win10dev. |
