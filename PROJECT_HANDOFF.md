@@ -29,8 +29,8 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-The owner reruns, on the fixed commit, one quiet capture (`--duration 10`, no traffic) and one capture stopped with Ctrl+C, to
-confirm the duration fix live (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Then a pull request and the owner's M1 review.
+M1 code and live checks are done (finding 2026-12-12-M1-01, fix confirmed live on d27c291). Next: a pull request to main with
+the owner's approval, then the owner's M1 review. M3 then adds the output size cap (ST-008) and retention (ST-013).
 
 ## Session log
 
@@ -43,6 +43,7 @@ confirm the duration fix live (docs/findings/2026-12-12-M1-01-live-capture-check
   docs/OBSERVATION_SCHEMA.md (proposed). README "Proposed stack" line records the adapter decision.
 - Pushed 61fe709 and a169039 with owner approval (no PR). Owner ran the live checks on win10dev: V-002 pass, permission
   failure pass, files owner-only, root given up; 30 s captures ran 47 to 49 s. Fixed with pcap_breakloop; 71 tests, 85 breaks.
+  Owner reran on d27c291: quiet 10 s capture ended at 10.05 s; Ctrl+C stopped a waiting capture.
 
 ### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace "Secret projects (.NET SDK)"
 

@@ -63,4 +63,23 @@ Conclusion / status / next safe action: V-002 PASS on win10dev. V-008 permission
 FAIL at a169039 (duration overrun), fixed in code, to be rerun live. V-004: WSL's own traffic visible; Windows-host HTTPS not
 seen in one run. Next: owner reruns one quiet capture and one Ctrl+C on the fixed commit; then a pull request and M1 review.
 
+## Rerun on the fixed commit, 2026-12-12 23:04 UTC
+
+Owner ran on win10dev at d27c291 (`git pull`, `dotnet publish`), then:
+
+```
+sudo dotnet ~/.local/lib/secrettrace/secrettrace.dll capture --interface eth0 --key ~/.config/secrettrace/pseudonym.key --out ~/.local/share/secrettrace --duration 10; echo "exit $?"
+sudo dotnet ~/.local/lib/secrettrace/secrettrace.dll capture --interface eth0 --key ~/.config/secrettrace/pseudonym.key --out ~/.local/share/secrettrace --duration 60; echo "exit $?"   # Ctrl+C after a few seconds
+```
+
+Actual output:
+- Quiet capture: "stopped by duration; 0 observations; libpcap received 0, dropped 0, interface dropped 0", exit 0.
+  startedUtc 23:04:09.065419, endedUtc 23:04:19.119896: **10.05 s for a 10 s duration** (start is taken before the device is opened).
+- Ctrl+C capture: "stopped by cancelled; 0 observations; libpcap received 0, dropped 0", exit 0. startedUtc 23:04:43.975444,
+  endedUtc 23:04:52.612839 (8.6 s; the exact moment of Ctrl+C was not recorded).
+
+Both captures saw no packets at all, so a read was waiting when the deadline and the Ctrl+C came: the case that overran before.
+V-003 duration and V-008 cancellation PASS live. A busy interface was not retested after the fix; there libpcap checks the
+break at the end of each buffer block and the loop checks the deadline before each read.
+
 Owner approval:
