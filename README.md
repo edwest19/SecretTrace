@@ -38,7 +38,7 @@ Live capture needs root or CAP_NET_RAW. Each capture command is run by the owner
 Initial capture is limited to whatever WSL2 sees on the run machine. No VMware, port mirroring, wireless monitoring, Dell agent, active scanning, automatic blocking or HMM implementation in the initial release. Never capture on the Dell (BANK-VAULT). Anomalies are not proof of intrusion.
 
 ## Proposed stack
-.NET 10, C#, libpcap, JSONL, MSTest. SecretTrace.Core takes no package dependencies (owner decision, 2026-12-12). Whether the capture adapter uses SharpPcap or a minimal native binding is decided at M1. Pin approved versions. MIT license.
+.NET 10, C#, libpcap, JSONL, MSTest. SecretTrace.Core takes no package dependencies (owner decision, 2026-12-12). The capture adapter, SecretTrace.Capture, is a minimal binding to Ubuntu's libpcap (`libpcap.so.0.8`) with no packages; SharpPcap was not chosen (owner decision, 2026-12-12). Pin approved versions. MIT license.
 
 ## Acceptance
 All applicable requirements must have recorded passing tests and meaningful negative controls. Unexecuted tests remain NOT RUN. See docs/VERIFICATION.md. README is authoritative; changes require owner approval.

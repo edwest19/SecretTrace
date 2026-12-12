@@ -5,10 +5,10 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Current state
 
-- **Milestone:** M0 (repository review and environment discovery) approved by the owner 2026-12-12. M1 not started. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
+- **Milestone:** M0 approved by the owner 2026-12-12. **M1 in progress** (plan approved by the owner 2026-12-12 19:25 UTC). M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
 - **README:** revision 0.2, approved by the owner 2026-12-12 (revision table in README).
 - **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
-- **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. SharpPcap for the capture adapter is an M1 decision.
+- **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. Capture adapter: own minimal libpcap binding, no SharpPcap (owner decision, 2026-12-12 19:16 UTC).
 - **Last commit read:** 7c165b6 on `main`.
 
 ## Owner decisions, 2026-12-12
@@ -25,13 +25,24 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Blockers
 
-- M1 live capture needs libpcap (and tcpdump for the visibility experiment) installed on win10dev's Ubuntu. That is a privileged install the owner must approve and run.
+- None. libpcap 1.10.4 and tcpdump 4.99.4 are installed on win10dev (owner-run, 2026-12-12).
 
 ## Next safe action
 
-M1 starts with an owner-approved, owner-run install of libpcap and tcpdump on win10dev. No capture before M1 is approved.
+With the owner's approval, commit and push branch `claude/project-thread-0nnauj`; the owner clones it to `~/src/SecretTrace`
+on win10dev and runs the live V-002, V-003, V-004 and V-008 checks (docs/PACKET_CAPTURE.md "Running a capture").
+Then a pull request and the owner's M1 approval.
 
 ## Session log
+
+### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace, M1
+
+- Owner approved the M1 plan, chose an own minimal libpcap binding, installed tcpdump/libpcap and ran the tcpdump
+  visibility experiment (docs/findings/2026-12-12-ST-004-visibility-experiment.md).
+- Added SecretTrace.Capture (libpcap binding, interface selection, limits, privilege drop after opening, key and
+  owner-only files, session record) and SecretTrace.Cli (`interfaces`, `keygen`, `capture`). Session record v1 in
+  docs/OBSERVATION_SCHEMA.md (proposed). README "Proposed stack" line records the adapter decision.
+- 69 of 69 tests pass; all 82 breaks seen failing (uncommitted tree). Nothing run live yet; nothing committed yet.
 
 ### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace "Secret projects (.NET SDK)"
 

@@ -489,5 +489,765 @@
     "new": "SourceId = headers.Source is null ? null : headers.Source.ToString().Replace(':', '-'),"
    }
   ]
+ },
+ {
+  "id": "CAP-a",
+  "requirement": "ST-002",
+  "what": "the 'any' check in interface selection is removed, so 'any' is selected like any other listed name",
+  "expect": [
+   "InterfaceTests.Select_RejectsTheAnyPseudoInterfaceEvenWhenListed",
+   "InterfaceTests.Capture_RefusesAMissingUnknownOrAnyInterfaceBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/InterfaceSelection.cs",
+    "old": "            return InterfaceChoice.AnyRejected;",
+    "new": "            selected = interfaces.FirstOrDefault(i => i.Name == name);\n            return selected is null ? InterfaceChoice.NotFound : InterfaceChoice.Selected;"
+   }
+  ]
+ },
+ {
+  "id": "CAP-b",
+  "requirement": "ST-002",
+  "what": "interface names match without regard to case",
+  "expect": [
+   "InterfaceTests.Select_NeedsAnExactName"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/InterfaceSelection.cs",
+    "old": "string.Equals(i.Name, name, StringComparison.Ordinal)",
+    "new": "string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-c",
+  "requirement": "ST-002",
+  "what": "the adapter no longer refuses to open 'any'",
+  "expect": [
+   "InterfaceTests.Open_RefusesTheAnyPseudoInterfaceWithoutCallingLibpcap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "            throw new ArgumentException(\"The 'any' pseudo-interface is not allowed.\", nameof(interfaceName));\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "CAP-d",
+  "requirement": "ST-002",
+  "what": "the interface list from libpcap is never freed",
+  "expect": [
+   "InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "                pcap.FreeAllDevices(list);\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "CAP-e",
+  "requirement": "ST-002",
+  "what": "a failed pcap_findalldevs is treated as an empty list",
+  "expect": [
+   "InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails",
+   "CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "if (pcap.FindAllDevices(out IntPtr list, errors) != 0)",
+    "new": "if (pcap.FindAllDevices(out IntPtr list, errors) < -100)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-f",
+  "requirement": "ST-002",
+  "what": "the interfaces command stops marking 'any' as not allowed",
+  "expect": [
+   "InterfaceTests.InterfacesCommand_PrintsNamesAndStateButNoAddresses"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "string note = item.Name == InterfaceSelection.AnyPseudoInterface ? \"  (not allowed)\" : \"\";",
+    "new": "string note = \"\";"
+   }
+  ]
+ },
+ {
+  "id": "CAP-g",
+  "requirement": "ST-002",
+  "what": "the loopback flag from libpcap is ignored",
+  "expect": [
+   "InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList",
+   "InterfaceTests.InterfacesCommand_PrintsNamesAndStateButNoAddresses"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "IsLoopback: (item.Flags & Pcap.InterfaceLoopback) != 0)",
+    "new": "IsLoopback: false)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-h",
+  "requirement": "ST-003",
+  "what": "promiscuous mode is set on",
+  "expect": [
+   "CaptureTests.Open_SetsPromiscuousOffAndTheSnapLengthBeforeActivating"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "pcap.SetPromiscuous(handle, 0)",
+    "new": "pcap.SetPromiscuous(handle, 1)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-i",
+  "requirement": "ST-003",
+  "what": "the requested snap length is replaced by 65535",
+  "expect": [
+   "CaptureTests.Open_SetsPromiscuousOffAndTheSnapLengthBeforeActivating"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "pcap.SetSnapLength(handle, snapLength)",
+    "new": "pcap.SetSnapLength(handle, 65535)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-j",
+  "requirement": "ST-003",
+  "what": "pcap_if.description is left out of the managed struct, shifting the fields after it",
+  "expect": [
+   "CaptureTests.NativeStructs_MatchTheLibpcapHeaderLayoutOn64BitLinux"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Native/PcapStructs.cs",
+    "old": "    public IntPtr Description;\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "CAP-k",
+  "requirement": "ST-007",
+  "what": "AF_PACKET sockaddrs are read too, turning MAC bytes into an address",
+  "expect": [
+   "CaptureTests.Sockaddr_ReadsOnlyIpv4AndIpv6_NeverALinkLayerAddress"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Native/Sockaddr.cs",
+    "old": "            AfInet when bytes.Length >= 8 => new IPAddress(bytes.Slice(4, 4)),\n",
+    "new": "            AfInet when bytes.Length >= 8 => new IPAddress(bytes.Slice(4, 4)),\n            17 when bytes.Length >= 16 => new IPAddress(bytes.Slice(12, 4)),\n"
+   }
+  ]
+ },
+ {
+  "id": "CAP-l",
+  "requirement": "ST-003",
+  "what": "microseconds are read as 100 ns ticks",
+  "expect": [
+   "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "AddTicks(header.Microseconds * 10)",
+    "new": "AddTicks(header.Microseconds)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-m",
+  "requirement": "ST-003",
+  "what": "a captured length beyond the snap length is no longer refused",
+  "expect": [
+   "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "if (header.CapturedLength > (uint)buffer.Length || header.Microseconds is < 0 or > 999_999)",
+    "new": "if (header.Microseconds is < 0 or > 999_999)"
+   }
+  ]
+ },
+ {
+  "id": "CAP-n",
+  "requirement": "ST-003",
+  "what": "a wire length one byte shorter than the captured length is accepted",
+  "expect": [
+   "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "header.WireLength >= header.CapturedLength",
+    "new": "header.WireLength + 1 >= header.CapturedLength"
+   }
+  ]
+ },
+ {
+  "id": "LIM-a",
+  "requirement": "ST-003",
+  "what": "the default duration is 30 s",
+  "expect": [
+   "CaptureTests.Limits_DefaultToSixtySecondsAThousandPacketsAnd128Bytes"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "public const int DefaultDurationSeconds = 60;",
+    "new": "public const int DefaultDurationSeconds = 30;"
+   }
+  ]
+ },
+ {
+  "id": "LIM-b",
+  "requirement": "ST-003",
+  "what": "the duration cap is one second too high",
+  "expect": [
+   "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries",
+   "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "DurationSeconds is < 1 or > MaxDurationSeconds",
+    "new": "DurationSeconds is < 1 or > MaxDurationSeconds + 1"
+   }
+  ]
+ },
+ {
+  "id": "LIM-c",
+  "requirement": "ST-003",
+  "what": "the packet count has no cap",
+  "expect": [
+   "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries",
+   "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "PacketCount is < 1 or > MaxPacketCount",
+    "new": "PacketCount is < 1"
+   }
+  ]
+ },
+ {
+  "id": "LIM-d",
+  "requirement": "ST-003",
+  "what": "a snap length of 0 is accepted",
+  "expect": [
+   "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries",
+   "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "SnapLength is < 1 or > MaxSnapLength",
+    "new": "SnapLength is < 0 or > MaxSnapLength"
+   }
+  ]
+ },
+ {
+  "id": "LIM-e",
+  "requirement": "ST-003",
+  "what": "the CLI accepts a --promisc option",
+  "expect": [
+   "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\")",
+    "new": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\", \"--promisc\")"
+   }
+  ]
+ },
+ {
+  "id": "RUN-a",
+  "requirement": "ST-003",
+  "what": "the capture reads one packet past the count",
+  "expect": [
+   "CaptureTests.Capture_StopsAtThePacketCount"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "if (sequence >= limits.PacketCount)",
+    "new": "if (sequence > limits.PacketCount)"
+   }
+  ]
+ },
+ {
+  "id": "RUN-b",
+  "requirement": "ST-003",
+  "what": "the capture runs one read past the duration",
+  "expect": [
+   "CaptureTests.Capture_StopsWhenTheDurationIsReached"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "if (clock.GetElapsedTime(started) >= duration)",
+    "new": "if (clock.GetElapsedTime(started) > duration)"
+   }
+  ]
+ },
+ {
+  "id": "RUN-c",
+  "requirement": "ST-008",
+  "what": "cancellation is reported as reaching the duration",
+  "expect": [
+   "SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "return StopReasons.Cancelled;",
+    "new": "return StopReasons.Duration;"
+   }
+  ]
+ },
+ {
+  "id": "RUN-d",
+  "requirement": "ST-008",
+  "what": "a read error is reported as the end of the source",
+  "expect": [
+   "SessionTests.ReadError_StopsTheCaptureWithReadFailed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "                    error = CaptureErrors.ReadFailed;\n                    return StopReasons.Error;",
+    "new": "                    return StopReasons.Ended;"
+   }
+  ]
+ },
+ {
+  "id": "SEQ-a",
+  "requirement": "ST-003",
+  "what": "sequence numbers start at 1",
+  "expect": [
+   "CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "long sequence = 0;",
+    "new": "long sequence = 1;"
+   }
+  ]
+ },
+ {
+  "id": "LT-a",
+  "requirement": "ST-005",
+  "what": "every captured frame is parsed as Ethernet whatever the handle's link type",
+  "expect": [
+   "CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "new CapturedFrame(sequence, timestamp, handle.LinkType, wireLength, data)",
+    "new": "new CapturedFrame(sequence, timestamp, LinkTypes.Ethernet, wireLength, data)"
+   }
+  ]
+ },
+ {
+  "id": "DIR-a",
+  "requirement": "ST-007",
+  "what": "the interface's own addresses are not used for direction",
+  "expect": [
+   "CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "new DirectionResolver(selected.LocalAddresses)",
+    "new": "new DirectionResolver([])"
+   }
+  ]
+ },
+ {
+  "id": "SES-a",
+  "requirement": "ST-004",
+  "what": "the session record says promiscuous mode was on",
+  "expect": [
+   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/SessionRecord.cs",
+    "old": "json.WriteBoolean(\"promiscuous\", false);",
+    "new": "json.WriteBoolean(\"promiscuous\", true);"
+   }
+  ]
+ },
+ {
+  "id": "SES-b",
+  "requirement": "ST-004",
+  "what": "the session record claims LAN visibility",
+  "expect": [
+   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/SessionRecord.cs",
+    "old": "public const string Visibility = \"selected-interface-only\";",
+    "new": "public const string Visibility = \"lan\";"
+   }
+  ]
+ },
+ {
+  "id": "SES-c",
+  "requirement": "ST-004",
+  "what": "unavailable libpcap statistics are reported as zeros",
+  "expect": [
+   "SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "            : null;",
+    "new": "            : new LibpcapStatistics(0, 0, 0);"
+   }
+  ]
+ },
+ {
+  "id": "SES-d",
+  "requirement": "ST-004",
+  "what": "every link type is recorded as supported",
+  "expect": [
+   "SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "LinkTypeSupported = LinkTypes.IsSupported(handle.LinkType),",
+    "new": "LinkTypeSupported = true,"
+   }
+  ]
+ },
+ {
+  "id": "SES-e",
+  "requirement": "ST-006",
+  "what": "session timestamps have three fractional digits",
+  "expect": [
+   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "CaptureTests.Capture_StopsWhenTheDurationIsReached"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/SessionRecord.cs",
+    "old": "\"yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'\"",
+    "new": "\"yyyy-MM-dd'T'HH:mm:ss.fff'Z'\""
+   }
+  ]
+ },
+ {
+  "id": "SES-f",
+  "requirement": "ST-008",
+  "what": "permission denied is no longer told apart from other activation failures",
+  "expect": [
+   "SessionTests.PermissionDenied_IsRecordedAsAFixedCode"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureErrors.cs",
+    "old": "        Pcap.ErrorPermissionDenied => PermissionDenied,\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "SES-g",
+  "requirement": "ST-008",
+  "what": "a handle that failed to activate is not closed",
+  "expect": [
+   "SessionTests.PermissionDenied_IsRecordedAsAFixedCode"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "                pcap.Close(handle);\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "SES-h",
+  "requirement": "ST-008",
+  "what": "the capture command never closes its handle",
+  "expect": [
+   "SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord",
+   "CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "            handle?.Dispose();\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-a",
+  "requirement": "ST-008",
+  "what": "setuid runs before setgroups and setgid",
+  "expect": [
+   "CapturePrivilegeTests.Drop_SetsGroupsThenGidThenUid_AndChecksRootCannotBeRegained"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Privileges.cs",
+    "old": "if (libc.SetGroups() != 0 || libc.SetGid(gid) != 0 || libc.SetUid(uid) != 0)",
+    "new": "if (libc.SetUid(uid) != 0 || libc.SetGroups() != 0 || libc.SetGid(gid) != 0)"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-b",
+  "requirement": "ST-008",
+  "what": "the check that root cannot be regained is removed",
+  "expect": [
+   "CapturePrivilegeTests.Drop_SetsGroupsThenGidThenUid_AndChecksRootCannotBeRegained"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Privileges.cs",
+    "old": "return libc.GetUid() == uid && libc.GetEuid() == uid && libc.SetUid(0) != 0;",
+    "new": "return libc.GetUid() == uid && libc.GetEuid() == uid;"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-c",
+  "requirement": "ST-008",
+  "what": "root without sudo is allowed to capture",
+  "expect": [
+   "CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "if (state == PrivilegeState.RootWithoutSudo)",
+    "new": "if (state == PrivilegeState.NotRoot && state == PrivilegeState.RootWithoutSudo)"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-d",
+  "requirement": "ST-008",
+  "what": "SUDO_UID 0 is accepted as an account to return to",
+  "expect": [
+   "CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Privileges.cs",
+    "old": "out id) && id != 0;",
+    "new": "out id);"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-e",
+  "requirement": "ST-008",
+  "what": "a failed drop of root is ignored",
+  "expect": [
+   "CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "if (!dropped)",
+    "new": "if (dropped && !dropped)"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-f",
+  "requirement": "ST-008",
+  "what": "root is never given up, but the record says it was",
+  "expect": [
+   "CapturePrivilegeTests.Capture_GivesUpRootAfterOpeningAndBeforeReadingOrWritingAnything"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "dropped = privileges.DropToSudoAccount();",
+    "new": "dropped = true;"
+   }
+  ]
+ },
+ {
+  "id": "PRIVS-g",
+  "requirement": "ST-008",
+  "what": "a capture that is not root also tries to change account",
+  "expect": [
+   "CapturePrivilegeTests.NotRoot_CapturesWithoutTryingToChangeAccount"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "if (state == PrivilegeState.RootFromSudo)",
+    "new": "if (state != PrivilegeState.RootWithoutSudo)"
+   }
+  ]
+ },
+ {
+  "id": "KEY-a",
+  "requirement": "ST-007",
+  "what": "a group-readable key is accepted",
+  "expect": [
+   "CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "        if ((File.GetUnixFileMode(path) & GroupOrOther) != 0)\n        {\n            error = \"The key file",
+    "new": "        if ((File.GetUnixFileMode(path) & UnixFileMode.OtherWrite) != 0)\n        {\n            error = \"The key file"
+   }
+  ]
+ },
+ {
+  "id": "KEY-b",
+  "requirement": "ST-007",
+  "what": "a 16-byte key is accepted",
+  "expect": [
+   "CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "if (key.Length < KeyLength)",
+    "new": "if (key.Length < 16)"
+   }
+  ]
+ },
+ {
+  "id": "KEY-c",
+  "requirement": "ST-007",
+  "what": "keygen no longer checks for an existing key first",
+  "expect": [
+   "CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "if (File.Exists(path) || Directory.Exists(path))",
+    "new": "if (Directory.Exists(path))"
+   }
+  ]
+ },
+ {
+  "id": "KEY-d",
+  "requirement": "ST-007",
+  "what": "keygen makes the key group-readable",
+  "expect": [
+   "CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "                UnixCreateMode = OwnerReadWrite,\n            });\n            stream.Write(key);",
+    "new": "                UnixCreateMode = OwnerReadWrite | UnixFileMode.GroupRead,\n            });\n            stream.Write(key);"
+   }
+  ]
+ },
+ {
+  "id": "FILE-a",
+  "requirement": "ST-007",
+  "what": "trace files are created readable by others",
+  "expect": [
+   "CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "        UnixCreateMode = OwnerReadWrite,\n    });",
+    "new": "        UnixCreateMode = OwnerReadWrite | UnixFileMode.OtherRead,\n    });"
+   }
+  ]
+ },
+ {
+  "id": "FILE-b",
+  "requirement": "ST-007",
+  "what": "trace files overwrite an existing file",
+  "expect": [
+   "CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "        Mode = FileMode.CreateNew,\n        Access",
+    "new": "        Mode = FileMode.Create,\n        Access"
+   }
+  ]
+ },
+ {
+  "id": "FILE-c",
+  "requirement": "ST-013",
+  "what": "a trace directory others can read is accepted",
+  "expect": [
+   "CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/OwnerFiles.cs",
+    "old": "return (File.GetUnixFileMode(path) & GroupOrOther) != 0",
+    "new": "return (File.GetUnixFileMode(path) & UnixFileMode.OtherWrite) != 0"
+   }
+  ]
+ },
+ {
+  "id": "ERR-a",
+  "requirement": "ST-007",
+  "what": "libpcap's error text is used as the error code",
+  "expect": [
+   "CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "error = CaptureErrors.CreateFailed;",
+    "new": "error = System.Text.Encoding.ASCII.GetString(errors).TrimEnd('\\0');"
+   }
+  ]
+ },
+ {
+  "id": "LEAK-a",
+  "requirement": "ST-007",
+  "what": "the interface's own addresses are appended to the interface name in the session record",
+  "expect": [
+   "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "            InterfaceName = selected.Name,\n            LinkType = handle.LinkType,",
+    "new": "            InterfaceName = selected.Name + string.Join(\",\", selected.LocalAddresses),\n            LinkType = handle.LinkType,"
+   }
+  ]
  }
 ]

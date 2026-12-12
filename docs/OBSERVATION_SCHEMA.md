@@ -16,3 +16,28 @@ Implemented in SecretTrace.Core (`ObservationJsonl`, `ObservationRules`); the co
 - `sourceId`/`destinationId` are `p-` plus the first 8 bytes of HMAC-SHA256(local key, address bytes) in lowercase hex.
 - `transport` is `other` for an IP protocol that is not TCP, UDP or ICMP (ICMPv6 inside IPv6), and `unknown` when it could not be read. Ports are `unknown` for non-first fragments, truncated transport headers and protocols without ports.
 - `capturedLength` is never larger than `wireLength`. `sequence` is a nonnegative integer that strictly increases within a file.
+
+## Session record version 1 (proposed in M1, 2026-12-12; needs owner approval)
+Written by Claude (Claude Opus 5.5) for ST-004 and ST-006. Implemented in SecretTrace.Capture (`SessionRecord`).
+Each capture writes `<captureId>.jsonl` (observations) and `<captureId>.session.json` (this record) into the trace
+directory. Both files are created new (never overwritten) with mode 0600; the directory must be 0700.
+The record is one line of UTF-8 JSON ended by one LF, fields in this order, no spaces, unknowns as explicit `null`:
+
+| Field | Meaning |
+|---|---|
+| `sessionSchemaVersion` | `1` |
+| `captureId` | `c-` + start time `yyyyMMddTHHmmssZ` + `-` + 8 random hex digits; also the `captureId` of every observation |
+| `interfaceName` | the interface the owner named; also the observations' `interfaceId` |
+| `linkType` | libpcap link type of the handle, `null` if the handle never opened |
+| `linkTypeSupported` | whether ST-005 supports that link type, `null` if unknown |
+| `promiscuous` | always `false` |
+| `limits` | `{"durationSeconds","packetCount","snapLength"}` as used |
+| `clock` | `{"source":"libpcap","precision":"microsecond"}` |
+| `startedUtc`, `endedUtc` | UTC, six fractional digits, from the system clock |
+| `stopReason` | `packet-count`, `duration`, `cancelled`, `ended` (the source ended) or `error` |
+| `privilegesDropped` | `true` if root was given up for the sudo account after opening the device |
+| `observationsWritten` | lines in the `.jsonl` file |
+| `parse` | the parser's counters `{"frames","parsed","truncated","malformed","unsupportedLinkType","notIp","laterFragments"}`, `null` if nothing was read |
+| `libpcapStats` | `{"received","dropped","interfaceDropped"}` exactly as `pcap_stats` returned them at the end, `null` if unavailable. Their meaning depends on the platform; see pcap_stats(3PCAP). Never filled with invented zeros. |
+| `errors`, `warnings` | fixed codes only (`permission-denied`, `no-such-device`, `interface-not-up`, `activate-failed`, `create-failed`, `setup-failed`, `read-failed`; `activate-warning`). libpcap's own error text is never written, because it can name devices or addresses. |
+| `visibility` | always `selected-interface-only`: the capture shows only what reached that one interface. On Windows 10, WSL2 uses NAT, so that is WSL's own traffic, not the Windows host's or other devices' (ST-004). |

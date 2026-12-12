@@ -47,3 +47,15 @@ python3 -I tools/golden/pseudonyms.py
   listed for it.
 - Breaks, third run, from clean commit 0dbb8e5 (no `--allow-uncommitted`): baseline 34 passed; all 32 breaks made
   every expected test fail. This is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-12, Claude's cloud Linux workspace, M1 capture adapter (uncommitted tree on d589eef)
+
+- .NET SDK 10.0.405 in user space (`dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet`). No libpcap in the
+  workspace: the capture tests use a fake libpcap and a fake C library, never a real interface.
+- `dotnet test SecretTrace.slnx -c Release`: no warnings or errors; 69 passed (34 earlier, 35 new), 0 failed.
+- Breaks, first run: stopped by hand. With PRIVS-e (a failed drop of root ignored) the capture loop never ended,
+  because the fake's empty reads did not move the clock. The test kit now advances the fake clock one second per empty
+  read, so every run ends by its duration whatever a break does. CAP-j did not make its test fail: an `int` in place of
+  an `IntPtr` left the later offsets unchanged because of alignment padding. Its edit now removes the field instead.
+- Breaks, second run (`--allow-uncommitted`): baseline 69 passed; all 82 breaks built and made every expected test
+  fail. This is the run recorded in [break-run.json](break-run.json). Rerun from a clean commit once it is committed.

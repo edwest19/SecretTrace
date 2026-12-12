@@ -13,7 +13,7 @@ namespace SecretTrace.Tests;
 public sealed class PrivacyTests
 {
     /// <summary>Text that must never appear in output: the payload secrets, raw addresses and MACs, in several spellings.</summary>
-    private static readonly string[] Forbidden =
+    internal static readonly string[] Forbidden =
     [
         SecretMarker, "hunter2", "password",
         "192.0.2.10", "198.51.100.20", "2001:db8::10", "2001:db8::20",
