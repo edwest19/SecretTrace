@@ -1,0 +1,16 @@
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated. -->
+<!-- Settings shared by every project in the repository. -->
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Authors>Edwin West; Claude (Anthropic)</Authors>
+    <Product>SecretTrace</Product>
+  </PropertyGroup>
+
+</Project>

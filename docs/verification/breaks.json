@@ -1,0 +1,493 @@
+[
+ {
+  "id": "PARSE-a",
+  "requirement": "ST-005",
+  "what": "the VLAN tag bound is removed, so a third tag is skipped instead of reported",
+  "expect": [
+   "HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (tags == MaxVlanTags) { result.Outcome = ParseOutcome.Malformed; return; }",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "PARSE-b",
+  "requirement": "ST-005",
+  "what": "the IPv4 total length no longer bounds the transport header, so Ethernet padding is read as UDP",
+  "expect": [
+   "HeaderParserTests.Ipv4TotalLength_KeepsEthernetPaddingOutOfTheTransportHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "int end = Math.Min(totalLength, ip.Length);",
+    "new": "int end = ip.Length;"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-c",
+  "requirement": "ST-005",
+  "what": "a TCP header of 14 bytes is accepted, so truncated frames are called parsed",
+  "expect": [
+   "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (header.Length < 20) { result.Outcome = ParseOutcome.Truncated; return; }",
+    "new": "if (header.Length < 14) { result.Outcome = ParseOutcome.Truncated; return; }"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-d",
+  "requirement": "ST-005",
+  "what": "the IPv6 extension header bound is removed",
+  "expect": [
+   "HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (count == MaxIpv6ExtensionHeaders) { result.Outcome = ParseOutcome.Malformed; return; }\n                    if (rest.Length < 2)",
+    "new": "if (rest.Length < 2)"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-e",
+  "requirement": "ST-005",
+  "what": "the IPv4 fragment offset is ignored, so a later fragment's data is read as ports",
+  "expect": [
+   "HeaderParserTests.LaterFragments_HaveNoPortsOrFlags"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "int fragmentOffset = BinaryPrimitives.ReadUInt16BigEndian(ip.Slice(6, 2)) & 0x1FFF;",
+    "new": "int fragmentOffset = 0;"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-f",
+  "requirement": "ST-005",
+  "what": "an unknown link type is assumed to be Ethernet",
+  "expect": [
+   "HeaderParserTests.NonIpAndUnsupportedLinkTypes_AreReportedNotGuessed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "default:\n                result.Outcome = ParseOutcome.UnsupportedLinkType;",
+    "new": "default:\n                ParseEthernet(data, result);"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-a",
+  "requirement": "ST-006",
+  "what": "schemaVersion and sequence are written in the wrong order",
+  "expect": [
+   "JsonlTests.Serialize_WritesFieldsInTheFixedOrder",
+   "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "json.WriteNumber(\"schemaVersion\", observation.SchemaVersion);\n            json.WriteNumber(\"sequence\", observation.Sequence);",
+    "new": "json.WriteNumber(\"sequence\", observation.Sequence);\n            json.WriteNumber(\"schemaVersion\", observation.SchemaVersion);"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-b",
+  "requirement": "ST-006",
+  "what": "unknown numbers are left out instead of written as null",
+  "expect": [
+   "JsonlTests.Serialize_WritesUnknownsAsExplicitNulls"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "if (value is { } number) json.WriteNumber(name, number);\n        else json.WriteNull(name);",
+    "new": "if (value is { } number) json.WriteNumber(name, number);"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-c",
+  "requirement": "ST-006",
+  "what": "trailing zeros are dropped from the timestamp fraction",
+  "expect": [
+   "JsonlTests.Timestamps_AlwaysHaveSixFractionalDigits"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "\"yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'\"",
+    "new": "\"yyyy-MM-dd'T'HH:mm:ss.FFFFFF'Z'\""
+   }
+  ]
+ },
+ {
+  "id": "JSONL-d",
+  "requirement": "ST-006",
+  "what": "the reader no longer insists on the canonical form",
+  "expect": [
+   "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "if (!string.Equals(Serialize(observation), line, StringComparison.Ordinal))",
+    "new": "if (false)"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-e",
+  "requirement": "ST-006",
+  "what": "the writer accepts a repeated sequence number",
+  "expect": [
+   "JsonlTests.Writer_EndsLinesWithLfAndKeepsSequenceOrder"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/JsonlObservationWriter.cs",
+    "old": "observation.Sequence <= last",
+    "new": "observation.Sequence < last"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-f",
+  "requirement": "ST-006",
+  "what": "the builder keeps the caller's time zone and sub-microsecond ticks",
+  "expect": [
+   "JsonlTests.Builder_DropsTimeFinerThanAMicrosecondAndConvertsToUtc"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationBuilder.cs",
+    "old": "TimestampUtc = ObservationRules.TruncateToMicroseconds(frame.TimestampUtc),",
+    "new": "TimestampUtc = frame.TimestampUtc,"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-a",
+  "requirement": "ST-007",
+  "what": "the pseudonym is the raw address",
+  "expect": [
+   "PrivacyTests.Pseudonyms_MatchTheIndependentKnownAnswers",
+   "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Pseudonymizer.cs",
+    "old": "return \"p-\" + Convert.ToHexStringLower(mac[..8]);",
+    "new": "return \"p-\" + Convert.ToHexStringLower(addressBytes[..written]);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-b",
+  "requirement": "ST-007",
+  "what": "a format error repeats the rejected line",
+  "expect": [
+   "PrivacyTests.FormatErrors_NeverEchoTheRejectedValue"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "if (i >= properties.Count) throw new ObservationFormatException(FieldOrder[i]);",
+    "new": "if (i >= properties.Count) throw new ObservationFormatException(FieldOrder[i] + \" in \" + line);"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-c",
+  "requirement": "ST-007",
+  "what": "any frame from a local address counts as outbound, even to another local address",
+  "expect": [
+   "PrivacyTests.Direction_IsKnownOnlyWhenExactlyOneEndIsLocal"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/DirectionResolver.cs",
+    "old": "(true, false) => Directions.Out,",
+    "new": "(true, _) => Directions.Out,"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-d",
+  "requirement": "ST-007",
+  "what": "port 1024 is called well-known",
+  "expect": [
+   "PrivacyTests.PortClasses_FollowTheIanaRangeBoundaries"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Vocabulary.cs",
+    "old": ">= 0 and <= 1023 => WellKnown,",
+    "new": ">= 0 and <= 1024 => WellKnown,"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-e",
+  "requirement": "ST-007",
+  "what": "a short pseudonym key is accepted",
+  "expect": [
+   "PrivacyTests.Pseudonyms_DependOnTheKeyAndRejectShortKeys"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Pseudonymizer.cs",
+    "old": "if (key.Length < MinimumKeyLength)",
+    "new": "if (key.Length < 1)"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-f",
+  "requirement": "ST-007",
+  "what": "ParsedHeaders, which holds raw addresses, is made public",
+  "expect": [
+   "PrivacyTests.ParsedHeaders_IsNotPublic"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "internal sealed class ParsedHeaders",
+    "new": "public sealed class ParsedHeaders"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-g",
+  "requirement": "ST-007",
+  "what": "dispose no longer marks the pseudonymizer as disposed",
+  "expect": [
+   "PrivacyTests.Pseudonymizer_CannotBeUsedAfterDispose"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Pseudonymizer.cs",
+    "old": "disposed = true;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "PRIV-h",
+  "requirement": "ST-007",
+  "what": "the builder accepts any capture id",
+  "expect": [
+   "PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationBuilder.cs",
+    "old": "if (!ObservationRules.IsOpaqueId(captureId))",
+    "new": "if (captureId is null)"
+   },
+   {
+    "file": "src/SecretTrace.Core/ObservationBuilder.cs",
+    "old": "if (!ObservationRules.IsOpaqueId(interfaceId))",
+    "new": "if (interfaceId is null)"
+   }
+  ]
+ },
+ {
+  "id": "VER-a",
+  "requirement": "ST-010",
+  "what": "a test is left out of the coverage matrix",
+  "expect": [
+   "VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests"
+  ],
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| HeaderParserTests.RandomBytes_NeverThrow |",
+    "new": "| (removed) |"
+   }
+  ]
+ },
+ {
+  "id": "VER-b",
+  "requirement": "ST-010",
+  "what": "pseudonyms come from a fresh random key on every run, so output is not reproducible",
+  "expect": [
+   "VerificationTests.GoldenRun_IsByteForByteReproducible"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Pseudonymizer.cs",
+    "old": "this.key = key.ToArray();",
+    "new": "this.key = RandomNumberGenerator.GetBytes(key.Length);"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-g",
+  "requirement": "ST-005",
+  "what": "TCP flags are read from the data-offset byte",
+  "expect": [
+   "HeaderParserTests.EthernetIpv4Tcp_ReadsAddressesPortsAndFlags",
+   "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed",
+   "HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "result.TcpFlags = header[13];",
+    "new": "result.TcpFlags = header[12];"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-h",
+  "requirement": "ST-005",
+  "what": "the IPv6 source address is read from the destination field",
+  "expect": [
+   "HeaderParserTests.EthernetIpv6Udp_ReadsAddressesAndPorts"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "result.Source = new IPAddress(ip.Slice(8, 16));",
+    "new": "result.Source = new IPAddress(ip.Slice(24, 16));"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-i",
+  "requirement": "ST-005",
+  "what": "the Linux cooked v1 protocol is read from the wrong offset",
+  "expect": [
+   "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "data.Slice(14, 2)",
+    "new": "data.Slice(12, 2)"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-j",
+  "requirement": "ST-005",
+  "what": "IPv6 extension header lengths are counted in 4-octet units instead of 8",
+  "expect": [
+   "HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "(rest[1] + 1) * 8",
+    "new": "(rest[1] + 1) * 4"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-k",
+  "requirement": "ST-005",
+  "what": "protocol 58 is called ICMP inside IPv4 too",
+  "expect": [
+   "HeaderParserTests.IcmpAndOtherProtocols_AreNamed"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "ProtocolIcmpv6 when ipVersion == 6 => Transports.Icmp,",
+    "new": "ProtocolIcmpv6 => Transports.Icmp,"
+   }
+  ]
+ },
+ {
+  "id": "PARSE-l",
+  "requirement": "ST-005",
+  "what": "an IPv4 header length below 20 is accepted",
+  "expect": [
+   "HeaderParserTests.MalformedHeaders_AreReported"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (headerLength < 20) { result.Outcome = ParseOutcome.Malformed; return; }",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "PARSE-m",
+  "requirement": "ST-005",
+  "what": "the Ethernet length check is removed, so short frames throw",
+  "expect": [
+   "HeaderParserTests.RandomBytes_NeverThrow",
+   "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (data.Length < 14) { result.Outcome = ParseOutcome.Truncated; return; }",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "JSONL-g",
+  "requirement": "ST-006",
+  "what": "the reader takes sourceId from the destinationId field",
+  "expect": [
+   "JsonlTests.RoundTrip_ReturnsEqualObservations"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "SourceId = ReadNullableString(Field(8), \"sourceId\"),",
+    "new": "SourceId = ReadNullableString(Field(9), \"sourceId\"),"
+   }
+  ]
+ },
+ {
+  "id": "JSONL-h",
+  "requirement": "ST-006",
+  "what": "the writer no longer checks the observation before writing it",
+  "expect": [
+   "JsonlTests.Serialize_RefusesInvalidObservations"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationJsonl.cs",
+    "old": "if (ObservationRules.FindInvalidField(observation) is { } field)\n        {\n            throw new ObservationFormatException(field);\n        }\n\n        using var buffer",
+    "new": "using var buffer"
+   }
+  ]
+ },
+ {
+  "id": "PRIV-i",
+  "requirement": "ST-007",
+  "what": "the source id is the raw address text",
+  "expect": [
+   "PrivacyTests.SecretMarker_NeverAppearsForAnyLinkTypeOrTruncation",
+   "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationBuilder.cs",
+    "old": "SourceId = headers.Source is null ? null : pseudonymizer.Pseudonym(headers.Source),",
+    "new": "SourceId = headers.Source is null ? null : headers.Source.ToString().Replace(':', '-'),"
+   }
+  ]
+ }
+]
