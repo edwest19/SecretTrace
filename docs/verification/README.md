@@ -47,3 +47,26 @@ python3 -I tools/golden/pseudonyms.py
   listed for it.
 - Breaks, third run, from clean commit 0dbb8e5 (no `--allow-uncommitted`): baseline 34 passed; all 32 breaks made
   every expected test fail. This is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-12, Claude's cloud Linux workspace, M1 capture adapter (uncommitted tree on d589eef)
+
+- .NET SDK 10.0.405 in user space (`dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet`). No libpcap in the
+  workspace: the capture tests use a fake libpcap and a fake C library, never a real interface.
+- `dotnet test SecretTrace.slnx -c Release`: no warnings or errors; 69 passed (34 earlier, 35 new), 0 failed.
+- Breaks, first run: stopped by hand. With PRIVS-e (a failed drop of root ignored) the capture loop never ended,
+  because the fake's empty reads did not move the clock. The test kit now advances the fake clock one second per empty
+  read, so every run ends by its duration whatever a break does. CAP-j did not make its test fail: an `int` in place of
+  an `IntPtr` left the later offsets unchanged because of alignment padding. Its edit now removes the field instead.
+- Breaks, second run (`--allow-uncommitted`): baseline 69 passed; all 82 breaks built and made every expected test
+  fail.
+- Breaks, third run, from clean commit 61fe709 (no `--allow-uncommitted`): baseline 69 passed; all 82 breaks made
+  every expected test fail. This is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-12, after the live checks on win10dev (duration fix)
+
+- The live run (docs/findings/2026-12-12-M1-01-live-capture-checks.md) showed a 30 s capture lasting 47 to 49 s. Fixed with
+  pcap_breakloop on a timer; 2 tests and 3 breaks added (WAKE-a, WAKE-b, WAKE-c). RUN-b now lengthens the duration timer by one
+  second, and RUN-c's text was made unique, because the loop now ends through that timer.
+- `dotnet test SecretTrace.slnx -c Release`: 71 passed. Breaks (`--allow-uncommitted`): baseline 71 passed; all 85 made every
+  expected test fail. Clean rerun from commit 3ec0a91 (no `--allow-uncommitted`): baseline 71 passed, all 85 seen failing;
+  that is the run recorded in [break-run.json](break-run.json).

@@ -8,7 +8,9 @@ FAIL or BLOCKED. A test moves to PASS only after it has passed on a clean build 
 seen making it fail, with the run recorded in break-run.json.
 
 All tests are unit tests on synthetic frames built in code. None of them says anything about what a real
-WSL2 interface can see (docs/NETWORK_VISIBILITY.md).
+WSL2 interface can see (docs/NETWORK_VISIBILITY.md). The capture tests (ST-002, ST-003, ST-004, ST-008, part of ST-007
+and ST-013) run the adapter against a fake libpcap and a fake C library (tests/SecretTrace.Tests/CaptureFakes.cs), never a
+real interface; live checks on win10dev are manual and recorded in docs/findings/.
 
 | Requirement | Verification | Test | Kind | Breaks | Status |
 |---|---|---|---|---|---|
@@ -46,6 +48,43 @@ WSL2 interface can see (docs/NETWORK_VISIBILITY.md).
 | ST-007 | V-007 | PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText | unit | PRIV-h | PASS |
 | ST-010 | V-010 | VerificationTests.GoldenRun_IsByteForByteReproducible | unit | VER-b | PASS |
 | ST-010 | V-010 | VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests | unit | VER-a | PASS |
+| ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList | unit | CAP-d, CAP-g | PASS |
+| ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails | unit | CAP-e | PASS |
+| ST-002 | V-002 | InterfaceTests.Select_NeedsAnExactName | unit | CAP-b | PASS |
+| ST-002 | V-002 | InterfaceTests.Select_RejectsTheAnyPseudoInterfaceEvenWhenListed | unit | CAP-a | PASS |
+| ST-002 | V-002 | InterfaceTests.Open_RefusesTheAnyPseudoInterfaceWithoutCallingLibpcap | unit | CAP-c | PASS |
+| ST-002 | V-002 | InterfaceTests.Capture_RefusesAMissingUnknownOrAnyInterfaceBeforeOpeningAnything | unit | CAP-a | PASS |
+| ST-002 | V-002 | InterfaceTests.InterfacesCommand_PrintsNamesAndStateButNoAddresses | unit | CAP-f, CAP-g | PASS |
+| ST-003 | V-003 | CaptureTests.Limits_DefaultToSixtySecondsAThousandPacketsAnd128Bytes | unit | LIM-a | PASS |
+| ST-003 | V-003 | CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries | unit | LIM-b, LIM-c, LIM-d | PASS |
+| ST-003 | V-003 | CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything | unit | LIM-b, LIM-c, LIM-d, LIM-e | PASS |
+| ST-003 | V-003 | CaptureTests.Open_SetsPromiscuousOffAndTheSnapLengthBeforeActivating | unit | CAP-h, CAP-i | PASS |
+| ST-003 | V-003 | CaptureTests.NativeStructs_MatchTheLibpcapHeaderLayoutOn64BitLinux | unit | CAP-j | PASS |
+| ST-007 | V-007 | CaptureTests.Sockaddr_ReadsOnlyIpv4AndIpv6_NeverALinkLayerAddress | unit | CAP-k | PASS |
+| ST-003 | V-003 | CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader | unit | CAP-l, CAP-m, CAP-n | PASS |
+| ST-003 | V-003 | CaptureTests.Capture_StopsAtThePacketCount | unit | RUN-a | PASS |
+| ST-003 | V-003 | CaptureTests.Capture_StopsWhenTheDurationIsReached | unit | RUN-b, SES-e | PASS |
+| ST-003 | V-003 | CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks | unit | WAKE-a, WAKE-b | PASS |
+| ST-003 | V-003 | CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType | unit | SEQ-a, LT-a, DIR-a | PASS |
+| ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionOneByteForByte | unit | SES-a, SES-b, SES-e | PASS |
+| ST-004 | V-004 | SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable | unit | SES-c | PASS |
+| ST-004 | V-004 | SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface | unit | SES-a, SES-b | PASS |
+| ST-004 | V-004 | SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted | unit | SES-d | PASS |
+| ST-008 | V-008 | SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord | unit | RUN-c, SES-h | PASS |
+| ST-008 | V-008 | SessionTests.Cancellation_WakesABlockedReadAtOnce | unit | WAKE-a, WAKE-c | PASS |
+| ST-008 | V-008 | SessionTests.PermissionDenied_IsRecordedAsAFixedCode | unit | SES-f, SES-g | PASS |
+| ST-008 | V-008 | SessionTests.ReadError_StopsTheCaptureWithReadFailed | unit | RUN-d | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything | unit | PRIVS-c, PRIVS-d | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.Drop_SetsGroupsThenGidThenUid_AndChecksRootCannotBeRegained | unit | PRIVS-a, PRIVS-b | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.Capture_GivesUpRootAfterOpeningAndBeforeReadingOrWritingAnything | unit | PRIVS-f | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten | unit | SES-h, PRIVS-e | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.NotRoot_CapturesWithoutTryingToChangeAccount | unit | PRIVS-g | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs | unit | LEAK-a | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten | unit | CAP-e, ERR-a | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten | unit | FILE-a, FILE-b | PASS |
+| ST-013 | V-013 | CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused | unit | FILE-c | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey | unit | KEY-c, KEY-d | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys | unit | KEY-a, KEY-b | PASS |
 
 ## Requirement status
 
@@ -53,5 +92,10 @@ WSL2 interface can see (docs/NETWORK_VISIBILITY.md).
 |---|---|---|
 | ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. |
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. |
-| ST-007 | NOT RUN | The parser and JSONL part passed (tests and breaks above). Logs and "raw capture disabled by default" belong to the capture adapter, which does not exist yet, so the requirement as a whole is not yet run. |
+| ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |
+| ST-003 | PASS | Unit tests and breaks (clean commit 3ec0a91) and live V-003 on win10dev: limits honored, promiscuous off; the duration overrun found at a169039 is fixed and a quiet 10 s capture ended at 10.05 s on d27c291 (finding 2026-12-12-M1-01). Milestone acceptance is the owner's call. |
+| ST-004 | NOT RUN | Unit part PASS. Live: session records report libpcap counters as given; eth0 shows WSL's own traffic; a Windows-host HTTPS request was not seen in one run (findings 2026-12-12-ST-004 and M1-01). Needs owner review of the evidence. |
+| ST-007 | NOT RUN | Parser, JSONL and now the capture path (key file, owner-only files, no libpcap error text, no addresses in the interface list or session record) pass their unit tests and breaks. Not yet run live on win10dev. |
+| ST-008 | NOT RUN | Live on win10dev: permission failure, giving up root and Ctrl+C cancellation PASS (finding 2026-12-12-M1-01). The output size cap (10 MB default, 1 GB hard cap) is not implemented yet (M3), so the requirement as a whole is not yet run. |
+| ST-013 | NOT RUN | Only the owner-only trace directory check exists (unit PASS). Retention and deletion are M3. |
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |
