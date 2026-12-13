@@ -11,7 +11,7 @@ Rewritten in full each session; dated history is in the session log below.
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
 - **README:** revision 0.5 (2026-12-13): ST-005 raw IP is link type 12 (`DLT_RAW`), not 101. Owner approved in the
   project thread.
-- **Last commit read:** 3ff9162 on `main` (PR #11 merged: ST-009 acceptance).
+- **Last commit read:** 8a84c9c on `main` (PR #12 merged: baseline capture 1).
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
@@ -40,7 +40,6 @@ Rewritten in full each session; dated history is in the session log below.
 2. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
-3. ST-004: the owner's read of the visibility evidence (a Windows-host HTTPS request was not seen from WSL in one run).
 
 ## Blockers
 
@@ -49,10 +48,15 @@ Rewritten in full each session; dated history is in the session log below.
 ## Next safe action
 
 In the owner's order: baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md);
-ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19); the owner's read of ST-004; the ST-007
-live run; then the M4 plan (ST-011).
+ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC); the M4 plan (ST-011);
+the ST-007 live run.
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-004
+
+- Owner ran a controlled Windows-only check: five Windows HTTPS requests during a 30 s capture, no TCP on WSL's eth0. ST-004
+  PASS on win10dev (finding 2026-12-13-ST-004-windows-host-check.md).
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, baseline capture 1
 
