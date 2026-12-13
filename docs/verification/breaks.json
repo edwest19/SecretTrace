@@ -2208,15 +2208,15 @@
  {
   "id": "ROOT-b",
   "requirement": "ST-008",
-  "what": "the symbols command may run as root",
+  "what": "the symbols command may run as root (old text updated in M5, when train and score joined the list)",
   "expect": [
    "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
   ],
   "edits": [
    {
     "file": "src/SecretTrace.Cli/Program.cs",
-    "old": "\"keygen\" or \"prune\" or \"symbols\" &&",
-    "new": "\"keygen\" or \"prune\" &&"
+    "old": "\"prune\" or \"symbols\" or \"train\"",
+    "new": "\"prune\" or \"train\""
    }
   ]
  },

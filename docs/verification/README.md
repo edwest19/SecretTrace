@@ -117,4 +117,6 @@ python3 -I tools/golden/pseudonyms.py
 - 16 new breaks (MOD-a to MOD-f, SYMR-a to SYMR-d, TRAIN-a, TRAIN-b, SCORE-a to SCORE-c, ROOT-c), 161 in all. First run of the
   16 (`--allow-uncommitted`): baseline 146 passed; 15 made their expected tests fail; SCORE-b did not build (unused `e`, the
   same mistake as SYM-l). SCORE-b was changed to keep `e` and rerun alone: its expected test failed.
+- The first full run from a3e2648 stopped at ROOT-b: adding train and score to the root check had changed the line ROOT-b
+  edits. Its old text was updated (it still removes `symbols` from the check), seen failing alone, and the full run repeated.
 - All data is synthetic. Not run on win10dev: training and scoring on real baseline captures.
