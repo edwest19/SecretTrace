@@ -11,7 +11,7 @@ Rewritten in full each session; dated history is in the session log below.
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
 - **README:** revision 0.5 (2026-12-13): ST-005 raw IP is link type 12 (`DLT_RAW`), not 101. Owner approved in the
   project thread.
-- **Last commit read:** 99d2fe7 on `main` (PR #10 merged: ST-009 follow-up).
+- **Last commit read:** 3ff9162 on `main` (PR #11 merged: ST-009 acceptance).
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
@@ -29,6 +29,8 @@ Rewritten in full each session; dated history is in the session log below.
 - 2026-12-12: rolling 7-day retention that includes baseline captures (ST-013).
 - 2026-12-13: a merged milestone PR is the owner's approval of that milestone.
 - 2026-12-13: drop link type 101; raw IP is 12 (README revision 0.5).
+- 2026-12-13: keep the monotonic duration timer; on win10dev a 1-hour capture runs about 62.5 real minutes because WSL's
+  monotonic clock is slow there (docs/findings/2026-12-13-M3-02-baseline-and-wsl-clock-drift.md).
 
 ## Open owner decisions
 
@@ -51,6 +53,11 @@ ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19)
 live run; then the M4 plan (ST-011).
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, baseline capture 1
+
+- Owner ran the first 1-hour baseline on win10dev (615 observations, 0 dropped). It ran 148.6 s long; owner-run clock checks
+  showed WSL's monotonic clock about 4.5% slow. Owner chose to document it, not change the code. Finding M3-02.
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-009 acceptance
 

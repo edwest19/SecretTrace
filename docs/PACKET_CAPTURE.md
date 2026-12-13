@@ -35,3 +35,7 @@ does the same on its own (docs/OBSERVATION_SCHEMA.md, "Session record version 2"
 Baseline collection (M3, owner decision 2026-12-12: rolling 7 days): the owner runs captures of up to 1 hour each, one `sudo`
 command at a time; nothing is scheduled, because nothing may run as root on its own (README "Privileges"). The files stay on
 win10dev; only counts and session records are shared.
+
+Duration on win10dev (measured 2026-12-13, owner decision to keep it): the duration is counted on WSL's monotonic clock, which
+there runs about 4.5% slow against real time, so a 3,600 s capture lasts about 62.5 real minutes. The session record's `startedUtc`
+and `endedUtc` show the real length (docs/findings/2026-12-13-M3-02-baseline-and-wsl-clock-drift.md).
