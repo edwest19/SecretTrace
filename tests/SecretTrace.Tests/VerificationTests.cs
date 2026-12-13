@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; requirement status check added 2026-12-13. AI-generated.
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -38,6 +38,31 @@ public sealed partial class VerificationTests
         Assert.IsEmpty(stale, "Matrix entries with no such test: " + string.Join(", ", stale));
     }
 
+    /// <summary>
+    /// Every requirement in README.md's normative table has exactly one row in the matrix's "Requirement status" table,
+    /// and that table names no requirement the README does not have (ST-009 review, P2).
+    /// </summary>
+    [TestMethod]
+    public void CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement()
+    {
+        string root = FindRepositoryRoot();
+        string readme = File.ReadAllText(Path.Combine(root, "README.md"));
+        string matrix = File.ReadAllText(Path.Combine(root, "docs", "verification", "coverage-matrix.md"));
+        int statusStart = matrix.IndexOf("\n## Requirement status\n", StringComparison.Ordinal);
+        Assert.IsGreaterThanOrEqualTo(0, statusStart, "The matrix has no \"## Requirement status\" section.");
+
+        var required = RequirementRow().Matches(readme).Select(m => m.Groups[1].Value).ToList();
+        var rows = RequirementRow().Matches(matrix[statusStart..]).Select(m => m.Groups[1].Value).ToList();
+
+        Assert.IsNotEmpty(required, "No requirement rows found in README.md.");
+        var missing = required.Except(rows).Order().ToList();
+        var extra = rows.Except(required).Order().ToList();
+        var repeated = rows.GroupBy(id => id).Where(g => g.Count() > 1).Select(g => g.Key).Order().ToList();
+        Assert.IsEmpty(missing, "Requirements with no status row: " + string.Join(", ", missing));
+        Assert.IsEmpty(extra, "Status rows for requirements the README does not have: " + string.Join(", ", extra));
+        Assert.IsEmpty(repeated, "Requirements with more than one status row: " + string.Join(", ", repeated));
+    }
+
     private static string FindRepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
@@ -53,4 +78,7 @@ public sealed partial class VerificationTests
 
     [GeneratedRegex(@"\b[A-Za-z]+Tests\.[A-Za-z0-9_]+\b")]
     private static partial Regex TestReference();
+
+    [GeneratedRegex(@"^\| (ST-\d{3}) \| ", RegexOptions.Multiline)]
+    private static partial Regex RequirementRow();
 }

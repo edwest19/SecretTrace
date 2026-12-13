@@ -18,6 +18,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-005 | V-005 | HeaderParserTests.EthernetIpv6Udp_ReadsAddressesAndPorts | unit | PARSE-h | PASS |
 | ST-005 | V-005 | HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed | unit | PARSE-a | PASS |
 | ST-005 | V-005 | HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed | unit | PARSE-g, PARSE-i | PASS |
+| ST-005 | V-005 | HeaderParserTests.LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux | unit | LT-b | NOT RUN |
 | ST-005 | V-005 | HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader | unit | PARSE-g, PARSE-j | PASS |
 | ST-005 | V-005 | HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed | unit | PARSE-d | PASS |
 | ST-005 | V-005 | HeaderParserTests.LaterFragments_HaveNoPortsOrFlags | unit | PARSE-e | PASS |
@@ -48,6 +49,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-007 | V-007 | PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText | unit | PRIV-h | PASS |
 | ST-010 | V-010 | VerificationTests.GoldenRun_IsByteForByteReproducible | unit | VER-b | PASS |
 | ST-010 | V-010 | VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests | unit | VER-a | PASS |
+| ST-010 | V-010 | VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement | unit | VER-c | NOT RUN |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList | unit | CAP-d, CAP-g | PASS |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails | unit | CAP-e | PASS |
 | ST-002 | V-002 | InterfaceTests.Select_NeedsAnExactName | unit | CAP-b | PASS |
@@ -66,6 +68,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-003 | V-003 | CaptureTests.Capture_StopsWhenTheDurationIsReached | unit | RUN-b, SES-e | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks | unit | WAKE-a, WAKE-b | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType | unit | SEQ-a, LT-a, DIR-a | PASS |
+| ST-005 | V-005 | CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw | unit | LT-b | NOT RUN |
 | ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionTwoByteForByte | unit | SES-a, SES-b, SES-e, OUT-c, SES2-a | PASS |
 | ST-004 | V-004 | SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable | unit | SES-c | PASS |
 | ST-004 | V-004 | SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface | unit | SES-a, SES-b | PASS |
@@ -96,12 +99,14 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-013 | V-013 | RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory | unit | RET-f, RET-g | PASS |
 | ST-013 | V-013 | RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany | unit | RET-h | PASS |
 | ST-013 | V-013 | RetentionTests.CliPrune_ReportsWhatItDeleted | unit | RET-i | PASS |
+| ST-008 | V-008 | RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath | unit | PRUNEERR-a, PRUNEERR-b | NOT RUN |
 
 ## Requirement status
 
 | Requirement | Status | Why |
 |---|---|---|
-| ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. |
+| ST-001 | PASS | Environment probe on win10dev, accepted by the owner 2026-12-12 (docs/findings/2026-12-12-ST-001-environment-probe.md, PR #2). |
+| ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. Raw IP was matched as 101, the savefile number, while a live handle reports DLT_RAW 12 (ST-009 review D1, 2026-12-13); fixed in README revision 0.5 and re-tested with break LT-b. No raw-IP interface has been captured live on win10dev. |
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. |
 | ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |
 | ST-003 | PASS | Unit tests and breaks (clean commit 3ec0a91) and live V-003 on win10dev: limits honored, promiscuous off; the duration overrun found at a169039 is fixed and a quiet 10 s capture ended at 10.05 s on d27c291 (finding 2026-12-12-M1-01). Milestone acceptance is the owner's call. |
@@ -111,3 +116,5 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-013 | NOT RUN | M3 unit tests and breaks: 7-day boundary, own names only, no links, no subfolders, no shared or linked directory. Live (M3): `prune` ran as the owner (0 deleted, 11 kept) and refused root; no file was old enough, so live deletion has not been seen yet (docs/findings/2026-12-13-M3-01-live-output-cap-and-prune.md). |
 | ST-012 | PASS | Independent code review by a separate Claude agent, 2026-12-12 (docs/findings/2026-12-12-ST-012-runtime-review.md): no packages, network, telemetry, injection or system changes at runtime. Its one concern (keygen/prune under sudo) is fixed and tested. |
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |
+| ST-009 | PASS | Owner-run probes and checks on win10dev (findings 2026-12-12-ST-001, 2026-12-12-M1-01, 2026-12-13-M3-01) and an independent review by a fresh Claude session the owner started, which chose its own questions (docs/findings/2026-12-13-ST-009-independent-review.md, merged as PR #9). The review's owner approval line is still empty. |
+| ST-011 | NOT RUN | Deferred to M4: the observation contract for the HMM work and where the HMM code lives are not decided yet. |

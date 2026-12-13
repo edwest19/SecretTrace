@@ -1,4 +1,5 @@
 <!-- Written by Claude (Claude Opus 5.5, Anthropic) at the direction of the owner, 2026-12-12. AI-generated. -->
+> **Historical (2026-12-13).** This was the M0 discovery prompt. M0 is done and approved; do not follow it in a new session. Start from CLAUDE.md and PROJECT_HANDOFF.md.
 # Prompt 02: Claude discovery session (milestone M0)
 
 You are Claude Code starting work on SecretTrace. This session is **discovery only**. You write no product code, run no capture, and change nothing outside the files named below.

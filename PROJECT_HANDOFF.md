@@ -1,39 +1,67 @@
-<!-- Written by Claude (Claude Opus 5.5, Anthropic) at the direction of the owner, 2026-12-12. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13. AI-generated. -->
 # Project handoff
 
-Read this after README.md and before any work. Update it at the end of every session. Newest entry first.
+Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
 
 ## Current state
 
-- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). **M3 approved by the owner 2026-12-13** (PR #7 merged; README revision 0.4; session record version 2). From 2026-12-13, the owner's merge of a milestone PR is the owner's approval of that milestone. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
-- **README:** revision 0.4, approved by the owner 2026-12-13 (revision table in README).
-- **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
-- **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. Capture adapter: own minimal libpcap binding, no SharpPcap (owner decision, 2026-12-12 19:16 UTC).
-- **Last commit read:** f8a6a6b on `main`.
+Rewritten in full each session; dated history is in the session log below.
 
-## Owner decisions, 2026-12-12
+- **Milestones:** M0, M1, M2 (parser and JSONL) and M3 are merged; M0, M1 and M3 have recorded owner approval in the README
+  revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
+- **README:** revision 0.5 (2026-12-13): ST-005 raw IP is link type 12 (`DLT_RAW`), not 101. Owner approved in the
+  project thread.
+- **Last commit read:** 3669108 on `main` (PR #9, the owner's ST-009 independent review).
+- **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
+  10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
+  `main` (3669108); 82 of 82 tests passed there on 2026-12-13.
+- **Dependencies:** SecretTrace.Core takes no packages; tests use MSTest 4.0.2; the capture adapter is an own minimal
+  libpcap binding (owner decisions, 2026-12-12).
+- **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status".
 
-- The Dell is BANK-VAULT (hostname FIOS-CCC-01). The Lenovo T460 is BANK-MONITOR. SecretBank's README has these reversed; fix it during the SecretBank cleanup.
-- The Netgear is a NETGEAR N750 WNDR4300 (per its label), in access-point mode, not v2.
-- For now SecretTrace runs on **win10dev**, a Surface Laptop (Windows 10, x64, Intel i7-7660U, 16 GB), not on the Lenovo. Probed 2026-12-12 (draft finding `docs/findings/2026-12-12-ST-001-environment-probe.md`, from the probe thread): Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, kernel 6.18.40.1, .NET SDK 10.0.116. tcpdump and libpcap are **not installed**. README and docs/LINUX_ENVIRONMENT.md still name the Lenovo T460 as the target and need updating.
-- This repository is standalone and replaces `SecretBank/tools/SecretTrace`; SecretBank is cleaned up later.
-- M2 (parser and JSONL) may run before M0 and M1 are approved. SecretTrace.Core takes no packages; MSTest 4.0.2; synthetic `*.jsonl` fixtures allowed under `tests/**/Fixtures/`.
+## Owner decisions
+
+- 2026-12-12: the Dell is BANK-VAULT (hostname FIOS-CCC-01); the Lenovo T460 is BANK-MONITOR (SecretBank's README has them
+  reversed; fix during the SecretBank cleanup). The Netgear is an N750 WNDR4300 in access-point mode, not v2. This
+  repository is standalone and replaces `SecretBank/tools/SecretTrace`.
+- 2026-12-12: SecretTrace.Core takes no packages; own libpcap binding, no SharpPcap; MSTest 4.0.2.
+- 2026-12-12: rolling 7-day retention that includes baseline captures (ST-013).
+- 2026-12-13: a merged milestone PR is the owner's approval of that milestone.
+- 2026-12-13: drop link type 101; raw IP is 12 (README revision 0.5).
 
 ## Open owner decisions
 
-1. Where the HMM work lives (ST-011): decided at M4. The owner leans toward bringing SecretModel's HMM code into this repository, tailored to network data. That would change the README Scope ("no HMM implementation in the initial release") and docs/ARCHITECTURE.md ("must not duplicate HMM math"), so it needs a README revision when decided.
+1. Where the HMM work lives (ST-011): decided at M4. The owner leans toward bringing SecretModel's HMM code into this
+   repository, tailored to network data. That would change the README Scope ("no HMM implementation in the initial
+   release") and docs/ARCHITECTURE.md ("must not duplicate HMM math"), so it needs a README revision when decided.
+2. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
+   `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
+   and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
+3. ST-004: the owner's read of the visibility evidence (a Windows-host HTTPS request was not seen from WSL in one run).
 
 ## Blockers
 
-- None. libpcap 1.10.4 and tcpdump 4.99.4 are installed on win10dev (owner-run, 2026-12-12).
+- None.
 
 ## Next safe action
 
-The owner runs baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md). Open items:
-ST-013 live deletion (seen once the first baseline files are older than 7 days); ST-004 needs the owner's read of the visibility
-evidence; ST-007 live run; IO errors inside standalone `prune` are not yet caught. Then plan M4 (HMM/adapter decision).
+The owner reviews and merges the ST-009 follow-up PR (D1, matrix rows, prune file errors, CLAUDE.md). Then, in the
+owner's order: baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md);
+ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19); the owner's read of ST-004; the ST-007
+live run; then the M4 plan (ST-011).
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-009 follow-up
+
+- Started from the old CLAUDE.md ("Read CLAUDE.md and begin"). It sent the session to prompts/02, the finished M0 prompt
+  (review item I1); the session read it, did not repeat discovery, and went on to this handoff and the owner's
+  next-session prompt.
+- Owner switched win10dev to `main` (3669108): 82 of 82 passed.
+- Owner approved the plan and dropping link type 101. Fixed D1 (README revision 0.5, `LinkTypes.Raw` = 12), added status
+  rows for ST-001, ST-009 and ST-011 and a test that every README requirement has one (P2), caught file errors in
+  `prune` with a fixed message (the known M3 gap), rewrote CLAUDE.md (I1, I3, I4, I7, I8, I9) and this section (I6).
+  4 tests and 4 breaks added; 86 of 86 pass in the cloud workspace (SDK 10.0.405).
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M3 approval
 

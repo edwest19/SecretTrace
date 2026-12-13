@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; file errors caught 2026-12-13. AI-generated.
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -13,6 +13,7 @@ public sealed record PruneResult(int Deleted, int Kept, string? Error);
 /// SecretTrace's own (<c>c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl</c> or <c>.session.json</c>) are candidates; their age comes
 /// from the capture id in the name, not from file times. Subdirectories, symbolic links, any other name and anything
 /// outside the directory are never touched, and a trace directory that is a link or that others can use is refused.
+/// A file that cannot be read or deleted stops the prune with a fixed message that names no path (ST-008).
 /// </summary>
 public static partial class Retention
 {
@@ -22,7 +23,11 @@ public static partial class Retention
         UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
         | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
 
-    public static PruneResult Prune(string traceDirectory, DateTimeOffset now)
+    public static PruneResult Prune(string traceDirectory, DateTimeOffset now) =>
+        Prune(traceDirectory, now, static file => file.Delete());
+
+    /// <summary>As <see cref="Prune(string, DateTimeOffset)"/>, with the deletion given by the caller (tests).</summary>
+    internal static PruneResult Prune(string traceDirectory, DateTimeOffset now, Action<FileInfo> delete)
     {
         var directory = new DirectoryInfo(traceDirectory);
         if (!directory.Exists)
@@ -42,32 +47,43 @@ public static partial class Retention
 
         int deleted = 0;
         int kept = 0;
-        foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos("*", new EnumerationOptions
+        try
         {
-            RecurseSubdirectories = false,
-            AttributesToSkip = 0,
-            IgnoreInaccessible = true,
-            MatchType = MatchType.Simple,
-        }))
-        {
-            if (entry is not FileInfo file || file.LinkTarget is not null || !TryReadCaptureTime(file.Name, out DateTimeOffset captured))
+            foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos("*", new EnumerationOptions
             {
-                continue;
-            }
+                RecurseSubdirectories = false,
+                AttributesToSkip = 0,
+                IgnoreInaccessible = true,
+                MatchType = MatchType.Simple,
+            }))
+            {
+                if (entry is not FileInfo file || file.LinkTarget is not null || !TryReadCaptureTime(file.Name, out DateTimeOffset captured))
+                {
+                    continue;
+                }
 
-            if (now - captured > KeepFor)
-            {
-                file.Delete();
-                deleted++;
+                if (now - captured > KeepFor)
+                {
+                    delete(file);
+                    deleted++;
+                }
+                else
+                {
+                    kept++;
+                }
             }
-            else
-            {
-                kept++;
-            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The exception's own text can name a path, so it is never shown.
+            return new PruneResult(deleted, kept, DeleteFailed(deleted));
         }
 
         return new PruneResult(deleted, kept, null);
     }
+
+    private static string DeleteFailed(int deleted) =>
+        $"A file in the trace directory could not be read or deleted (file-failed); {deleted} capture files were deleted before that.";
 
     /// <summary>Reads the start time from a name SecretTrace gives its own files; false for any other name.</summary>
     internal static bool TryReadCaptureTime(string name, out DateTimeOffset captured)

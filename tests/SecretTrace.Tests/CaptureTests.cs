@@ -179,6 +179,30 @@ public sealed class CaptureTests
         Assert.AreEqual(1, kit.Pcap.BreakCount);
     }
 
+    /// <summary>
+    /// A live raw-IP interface (a tun device, a VPN) reports DLT_RAW, 12 on Linux; the ST-009 review saw libpcap 1.10.4
+    /// return 12 for a live tun interface (docs/findings/2026-12-13-ST-009-independent-review.md, D1). The literal 12 is
+    /// used on purpose, not <see cref="LinkTypes.Raw"/>.
+    /// </summary>
+    [TestMethod]
+    public void Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw()
+    {
+        using var kit = new CaptureTestKit();
+        kit.WriteSyntheticKey();
+        kit.Pcap.DataLinkValue = 12;
+        kit.Pcap.QueueFrame(Ipv4(LocalV4, RemoteV4, 17, Udp(40000, 53, SecretPayload)), microseconds: 1);
+        kit.Pcap.Reads.Enqueue(FakeRead.End());
+
+        Assert.AreEqual(0, kit.Run());
+
+        string[] lines = kit.Observations().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.HasCount(1, lines);
+        StringAssert.Contains(lines[0], "\"ipVersion\":4,\"transport\":\"udp\"");
+        StringAssert.Contains(kit.Session(), "\"linkType\":12,\"linkTypeSupported\":true");
+        StringAssert.Contains(kit.Session(), "\"parsed\":1,");
+        StringAssert.Contains(kit.Session(), "\"unsupportedLinkType\":0,");
+    }
+
     [TestMethod]
     public void Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType()
     {
