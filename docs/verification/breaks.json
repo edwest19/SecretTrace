@@ -1668,5 +1668,586 @@
     "new": "| (removed) | PASS |"
    }
   ]
+ },
+ {
+  "id": "HMM-001-a",
+  "requirement": "ST-011",
+  "what": "the forward pass starts from a uniform distribution, not pi (ported from SecretModel's break HMM-001-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+   "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+   "ConditionalLikelihoodTests.FirstStep_IsTheMarginalProbabilityOfTheFirstSymbol",
+   "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture",
+   "HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.ImpossibleSequence_HasLogLikelihoodNegativeInfinity_NotNaN",
+   "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "sum = start[j];",
+    "new": "sum = 1.0 / n;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-002-a",
+  "requirement": "ST-011",
+  "what": "the backward pass isn't scaled (ported from SecretModel's break HMM-002-a at 764c395)",
+  "expect": [
+   "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+   "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+   "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+   "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "beta[t * n + i] = sum / scale[t + 1];",
+    "new": "beta[t * n + i] = sum;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-003-a",
+  "requirement": "ST-011",
+  "what": "Viterbi keeps the worst predecessor (ported from SecretModel's break HMM-003-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward",
+   "HiddenMarkovModelTests.Viterbi_MatchesExhaustiveSearchOn729Paths",
+   "HiddenMarkovModelTests.Viterbi_MatchesTheWikipediaWorkedExample"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "if (score > bestScore)",
+    "new": "if (score < bestScore)"
+   }
+  ]
+ },
+ {
+  "id": "HMM-004-a",
+  "requirement": "ST-011",
+  "what": "a SplitMix64 constant is changed (ported from SecretModel's break HMM-004-a at 764c395)",
+  "expect": [
+   "SplitMix64Tests.Outputs_MatchThePublishedReference"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/SplitMix64.cs",
+    "old": "0x9E3779B97F4A7C15UL",
+    "new": "0x9E3779B97F4A7C16UL"
+   }
+  ]
+ },
+ {
+  "id": "HMM-005-a",
+  "requirement": "ST-011",
+  "what": "the model writer rounds to 15 decimals (ported from SecretModel's break HMM-005-a at 764c395)",
+  "expect": [
+   "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
+   "HmmModelFileTests.RoundTrip_IsBitExact_ForAwkwardDoubles"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HmmModelFile.cs",
+    "old": "writer.WriteNumberValue(v);",
+    "new": "writer.WriteNumberValue(Math.Round(v, 15));"
+   }
+  ]
+ },
+ {
+  "id": "HMM-006-a",
+  "requirement": "ST-011",
+  "what": "re-estimated rows are divided by 1.001 times their sum (ported from SecretModel's break HMM-006-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+   "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+   "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+   "HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining",
+   "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+   "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN",
+   "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "? counts[r * columns + c] / sum :",
+    "new": "? counts[r * columns + c] / (sum * 1.001) :"
+   }
+  ]
+ },
+ {
+  "id": "HMM-007-a",
+  "requirement": "ST-011",
+  "what": "the forward pass isn't scaled (ported from SecretModel's break HMM-007-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+   "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+   "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture",
+   "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
+   "HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration",
+   "HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration",
+   "HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining",
+   "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero",
+   "HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN",
+   "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "alpha[t * n + j] /= c;",
+    "new": "alpha[t * n + j] /= (Environment.ProcessId < 0 ? c : 1.0);"
+   }
+  ]
+ },
+ {
+  "id": "HMM-008-a",
+  "requirement": "ST-011",
+  "what": "the default state count is 4 (ported from SecretModel's break HMM-008-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+   "HiddenMarkovModelTests.Defaults_Are5StatesAnd512Symbols_AndBothAreConfigurable"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "public const int DefaultStateCount = 5;",
+    "new": "public const int DefaultStateCount = 4;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-009-a",
+  "requirement": "ST-011",
+  "what": "the initial-state counts come from the second step (ported from SecretModel's break HMM-009-a at 764c395)",
+  "expect": [
+   "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "if (t == 0)\n                    {\n                        piCount[i] += gamma;",
+    "new": "if (t == 1)\n                    {\n                        piCount[i] += gamma;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-010-a",
+  "requirement": "ST-011",
+  "what": "parameter rows may be 1e-3 away from summing to 1 (ported from SecretModel's break HMM-010-a at 764c395)",
+  "expect": [
+   "HiddenMarkovModelTests.InvalidParameters_AreRejected"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "            if (Math.Abs(sum - 1.0) > RowSumTolerance)\n            {\n                throw new ArgumentException($\"{name} row",
+    "new": "            if (Math.Abs(sum - 1.0) > 1e-3)\n            {\n                throw new ArgumentException($\"{name} row"
+   }
+  ]
+ },
+ {
+  "id": "HMM-010-b",
+  "requirement": "ST-011",
+  "what": "a negative parameter is accepted (ported from SecretModel's break HMM-010-b at 764c395)",
+  "expect": [
+   "HiddenMarkovModelTests.InvalidParameters_AreRejected",
+   "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "if (!double.IsFinite(v) || v < 0)",
+    "new": "if (!double.IsFinite(v))"
+   }
+  ]
+ },
+ {
+  "id": "HMM-011-a",
+  "requirement": "ST-011",
+  "what": "the model reader accepts its properties in any order (ported from SecretModel's break HMM-011-a at 764c395)",
+  "expect": [
+   "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HmmModelFile.cs",
+    "old": "if (!names.SequenceEqual(PropertyOrder))",
+    "new": "if (!names.Order().SequenceEqual(PropertyOrder.Order()))"
+   }
+  ]
+ },
+ {
+  "id": "HMM-012-a",
+  "requirement": "ST-011",
+  "what": "the state before a step isn't moved one transition on (ported from SecretModel's break HMM-012-a at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+   "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "start[j] = sum;",
+    "new": "start[j] = stateBefore[j] + 0 * sum;"
+   }
+  ]
+ },
+ {
+  "id": "HMM-012-b",
+  "requirement": "ST-011",
+  "what": "the per-step log-likelihoods come out in reverse order (same total) (ported from SecretModel's break HMM-012-b at 764c395)",
+  "expect": [
+   "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
+   "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
+   "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "return [.. scale.Select(c => Math.Log(c))];",
+    "new": "return [.. scale.Select(c => Math.Log(c)).Reverse()];"
+   }
+  ]
+ },
+ {
+  "id": "HMM-X-a",
+  "requirement": "ST-011",
+  "what": "a random model ignores its seed",
+  "expect": [
+   "HiddenMarkovModelTests.DifferentSeeds_GiveDifferentModels"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "var rng = new SplitMix64(seed);",
+    "new": "var rng = new SplitMix64(0);"
+   }
+  ]
+ },
+ {
+  "id": "HMM-X-b",
+  "requirement": "ST-011",
+  "what": "a symbol equal to the symbol count is accepted",
+  "expect": [
+   "HiddenMarkovModelTests.InvalidObservations_AreRejected"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HiddenMarkovModel.cs",
+    "old": "if (symbol < 0 || symbol >= SymbolCount)",
+    "new": "if (symbol < 0 || symbol > SymbolCount)"
+   }
+  ]
+ },
+ {
+  "id": "HMM-X-c",
+  "requirement": "ST-011",
+  "what": "the model writer swaps the order of states and symbols",
+  "expect": [
+   "HmmModelFileTests.Write_MatchesTheDocumentedBytes"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HmmModelFile.cs",
+    "old": "writer.WriteNumber(\"states\", model.StateCount);\n        writer.WriteNumber(\"symbols\", model.SymbolCount);",
+    "new": "writer.WriteNumber(\"symbols\", model.SymbolCount);\n        writer.WriteNumber(\"states\", model.StateCount);"
+   }
+  ]
+ },
+ {
+  "id": "HMM-X-d",
+  "requirement": "ST-011",
+  "what": "the model reader takes the state count from \"symbols\"",
+  "expect": [
+   "HmmModelFileTests.Read_TheDocumentedBytes_GivesTheDocumentedModel"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/HmmModelFile.cs",
+    "old": "int n = ReadCount(root, \"states\");",
+    "new": "int n = ReadCount(root, \"symbols\");"
+   }
+  ]
+ },
+ {
+  "id": "HMM-X-e",
+  "requirement": "ST-011",
+  "what": "the unit interval drops the plus one, so it can return 0",
+  "expect": [
+   "SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Hmm/SplitMix64.cs",
+    "old": "((NextUInt64() >> 11) + 1)",
+    "new": "((NextUInt64() >> 11) + 0)"
+   }
+  ]
+ },
+ {
+  "id": "SYM-a",
+  "requirement": "ST-011",
+  "what": "the encoder multiplies the port class by 3 instead of 4, so symbols collide",
+  "expect": [
+   "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239",
+   "SymbolTests.SymbolContract_KnownAnswers"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "((t * 3 + d) * 4 + p)",
+    "new": "((t * 3 + d) * 3 + p)"
+   }
+  ]
+ },
+ {
+  "id": "SYM-b",
+  "requirement": "ST-011",
+  "what": "tcp and udp swap places in the transport order",
+  "expect": [
+   "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239",
+   "SymbolTests.SymbolContract_KnownAnswers"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "[Transports.Tcp, Transports.Udp,",
+    "new": "[Transports.Udp, Transports.Tcp,"
+   }
+  ]
+ },
+ {
+  "id": "SYM-c",
+  "requirement": "ST-011",
+  "what": "a 100-byte frame falls into the second length bin",
+  "expect": [
+   "SymbolTests.LengthBins_HaveTheDocumentedBoundaries"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "wireLength <= 100 ?",
+    "new": "wireLength < 100 ?"
+   }
+  ]
+ },
+ {
+  "id": "SYM-d",
+  "requirement": "ST-011",
+  "what": "a 1000-byte frame falls into the last length bin",
+  "expect": [
+   "SymbolTests.LengthBins_HaveTheDocumentedBoundaries"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "wireLength <= 1000 ?",
+    "new": "wireLength < 1000 ?"
+   }
+  ]
+ },
+ {
+  "id": "SYM-e",
+  "requirement": "ST-011",
+  "what": "an observation with no wire length is guessed as length 0 instead of having no symbol",
+  "expect": [
+   "SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho",
+   "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds",
+   "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "if (observation.WireLength is not int wireLength)\n        {\n            return null;\n        }",
+    "new": "int wireLength = observation.WireLength ?? 0;"
+   }
+  ]
+ },
+ {
+  "id": "SYM-f",
+  "requirement": "ST-011",
+  "what": "a gap of exactly 60 s starts a new sequence",
+  "expect": [
+   "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "observation.TimestampUtc - last > MaxGap",
+    "new": "observation.TimestampUtc - last >= MaxGap"
+   }
+  ]
+ },
+ {
+  "id": "SYM-g",
+  "requirement": "ST-011",
+  "what": "a new capture does not start a new sequence",
+  "expect": [
+   "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "current is null || observation.CaptureId != captureId ||",
+    "new": "current is null ||"
+   }
+  ]
+ },
+ {
+  "id": "SYM-h",
+  "requirement": "ST-011",
+  "what": "the symbol line names its first field differently",
+  "expect": [
+   "SymbolTests.Serialize_GivesTheDocumentedLine",
+   "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "\\\"firstSequence\\\":",
+    "new": "\\\"first\\\":"
+   }
+  ]
+ },
+ {
+  "id": "SYM-i",
+  "requirement": "ST-011",
+  "what": "the symbol count is one short, so the last symbol cannot be modelled",
+  "expect": [
+   "SymbolTests.Hmm_TrainsOnContractSequences"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "SymbolCount = 5 * 3 * 4 * LengthBinCount;",
+    "new": "SymbolCount = 5 * 3 * 4 * LengthBinCount - 1;"
+   }
+  ]
+ },
+ {
+  "id": "SYM-j",
+  "requirement": "ST-011",
+  "what": "a rejected transport value is echoed in the error message",
+  "expect": [
+   "SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "throw new ArgumentException(\"Not a value of symbol contract version 1.\", name);",
+    "new": "throw new ArgumentException(\"Not a value of symbol contract version 1: \" + value, name);"
+   }
+  ]
+ },
+ {
+  "id": "SYM-k",
+  "requirement": "ST-008",
+  "what": "the capture id is not checked, so any text names the input and output files",
+  "expect": [
+   "SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/SymbolsCommand.cs",
+    "old": "if (!Retention.IsCaptureId(captureId))",
+    "new": "if (captureId.Length == 0)"
+   }
+  ]
+ },
+ {
+  "id": "SYM-l",
+  "requirement": "ST-007",
+  "what": "a bad line is echoed in the error message",
+  "expect": [
+   "SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/SymbolsCommand.cs",
+    "old": "schema ({e.Field}); nothing",
+    "new": "schema ({line} {e.Field}); nothing"
+   }
+  ]
+ },
+ {
+  "id": "SYM-m",
+  "requirement": "ST-008",
+  "what": "the symbol file is created with the default mode instead of owner-only",
+  "expect": [
+   "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/SymbolsCommand.cs",
+    "old": "using (FileStream stream = OwnerFiles.CreateOwnerOnlyFile(output))",
+    "new": "using (FileStream stream = new FileStream(output, FileMode.Create))"
+   }
+  ]
+ },
+ {
+  "id": "SYM-n",
+  "requirement": "ST-008",
+  "what": "the symbols command does not check that the trace directory is owner-only",
+  "expect": [
+   "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/SymbolsCommand.cs",
+    "old": "|| (directory.UnixFileMode & GroupOrOther) != 0)",
+    "new": ")"
+   }
+  ]
+ },
+ {
+  "id": "ROOT-b",
+  "requirement": "ST-008",
+  "what": "the symbols command may run as root",
+  "expect": [
+   "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "\"keygen\" or \"prune\" or \"symbols\" &&",
+    "new": "\"keygen\" or \"prune\" &&"
+   }
+  ]
+ },
+ {
+  "id": "RET-j",
+  "requirement": "ST-013",
+  "what": "retention no longer counts a symbols file as SecretTrace's own, so it outlives its capture",
+  "expect": [
+   "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "|session\\.json|symbols\\.jsonl)",
+    "new": "|session\\.json)"
+   }
+  ]
+ },
+ {
+  "id": "VER-d",
+  "requirement": "ST-010",
+  "what": "the matrix check no longer sees test classes whose names hold digits, so SplitMix64Tests could go unlisted",
+  "expect": [
+   "VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests"
+  ],
+  "edits": [
+   {
+    "file": "tests/SecretTrace.Tests/VerificationTests.cs",
+    "old": "@\"\\b[A-Za-z][A-Za-z0-9]*Tests\\.",
+    "new": "@\"\\b[A-Za-z]+Tests\\."
+   }
+  ]
  }
 ]

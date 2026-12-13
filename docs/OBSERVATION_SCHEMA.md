@@ -56,6 +56,41 @@ except:
 
 Retention (ST-013, owner decision 2026-12-12: a rolling 7-day window, baseline captures included): before each capture, and with
 `secrettrace prune --out DIR`, files named exactly `c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl` or `.session.json` (8 lower-case hex
-digits) directly inside the trace directory are deleted once the time in their name is more than 7 days ago. Nothing else is
+digits), and from M4 `.symbols.jsonl`, directly inside the trace directory are deleted once the time in their name is more than 7 days ago. Nothing else is
 deleted: not other names, subdirectories, symbolic links or files outside the directory. A trace directory that is a symbolic link
 or that the group or others can use is refused.
+
+## Symbol contract version 1 (owner approved 2026-12-13, README revision 0.6)
+Written by Claude (Claude Opus 5.5) for ST-011, M4. Turns one observation into one symbol of an HMM alphabet of 240. It
+uses only four fields of an observation, each one already privacy-safe: `transport`, `direction`, `destinationPortClass`
+and `wireLength`. Pseudonyms, ports and times are not part of a symbol.
+
+| Feature | Values, in index order | Count |
+|---|---|---|
+| transport (t) | tcp, udp, icmp, other, unknown | 5 |
+| direction (d) | in, out, unknown | 3 |
+| destinationPortClass (p) | well-known, registered, dynamic, unknown | 4 |
+| wire-length bin (l) | 0: up to 100 bytes; 1: 101 to 300; 2: 301 to 1000; 3: more than 1000 | 4 |
+
+`symbol = ((t * 3 + d) * 4 + p) * 4 + l`, from 0 to 239. Unknown values are symbols of their own; nothing is guessed.
+Worked examples: tcp, in, well-known, 60 bytes = 0; tcp, out, well-known, 60 bytes = 16; udp, in, dynamic, 1500 bytes
+= 59; icmp, out, unknown, 500 bytes = 126; unknown, unknown, unknown, 1500 bytes = 239. The length bins are a first
+choice, made without real data, and can change in a later contract version.
+
+An observation with no `wireLength` (null) has no symbol. It is left out and counted; the count is printed by
+`secrettrace symbols`.
+
+Sequences: the symbols of one capture, in file order, split wherever two symbols are more than 60 seconds apart (a gap of
+exactly 60 s does not split). A new capture always starts a new sequence.
+
+`secrettrace symbols --out DIR --capture ID` reads `DIR/ID.jsonl` and writes `DIR/ID.symbols.jsonl` (owner-only, mode
+600, never overwritten), one sequence per line, UTF-8 without a byte-order mark, LF line ends, no spaces, fields in this
+order:
+
+```
+{"symbolContractVersion":1,"captureId":"c-20261213T180756Z-0a0b0c0d","firstSequence":0,"startUtc":"2026-12-13T18:07:56.000000Z","symbols":[16,59]}
+```
+
+`firstSequence` and `startUtc` are the `sequence` and `timestampUtc` of the sequence's first symbol. The command runs
+without sudo, as the owner, and refuses root. It writes nothing if any line breaks the observation schema, and its
+messages name no path and repeat no value from the file. Retention (ST-013) deletes the symbol file with its capture.

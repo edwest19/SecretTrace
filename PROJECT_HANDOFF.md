@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13. AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4). AI-generated. -->
 # Project handoff
 
 Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
@@ -9,15 +9,20 @@ Rewritten in full each session; dated history is in the session log below.
 
 - **Milestones:** M0, M1, M2 (parser and JSONL) and M3 are merged; M0, M1 and M3 have recorded owner approval in the README
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
-- **README:** revision 0.5 (2026-12-13): ST-005 raw IP is link type 12 (`DLT_RAW`), not 101. Owner approved in the
-  project thread.
-- **Last commit read:** 8a84c9c on `main` (PR #12 merged: baseline capture 1).
+  **M4 (ST-011)** is built on branch `claude/project-thread-vywl0p` and waits for its pull request and the owner's merge.
+- **README:** revision 0.6 (2026-12-13, in the M4 pull request): SecretModel's HMM core is copied into SecretTrace.Model;
+  ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
+- **Last commit read:** 9c448af on `main` (PR #13 merged: ST-004 PASS).
+- **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
+  HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
+  (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
+  also deletes `ID.symbols.jsonl`. 136 tests; 36 new breaks. Not run on win10dev yet.
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
-  10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
-  `main` (3669108); 82 of 82 tests passed there on 2026-12-13.
-- **Dependencies:** SecretTrace.Core takes no packages; tests use MSTest 4.0.2; the capture adapter is an own minimal
-  libpcap binding (owner decisions, 2026-12-12).
+  10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` was on
+  `main` at 3ff9162 with 86 of 86 tests passing (2026-12-13).
+- **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; the capture adapter is
+  an own minimal libpcap binding (owner decisions, 2026-12-12).
 - **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status".
 
 ## Owner decisions
@@ -29,17 +34,20 @@ Rewritten in full each session; dated history is in the session log below.
 - 2026-12-12: rolling 7-day retention that includes baseline captures (ST-013).
 - 2026-12-13: a merged milestone PR is the owner's approval of that milestone.
 - 2026-12-13: drop link type 101; raw IP is 12 (README revision 0.5).
+- 2026-12-13: copy SecretModel's HMM core into SecretTrace (new SecretTrace.Model), tailored to network data; M4 plan
+  approved: symbol contract version 1 (240 symbols), 60 s sequence split, `secrettrace symbols` (README revision 0.6).
 - 2026-12-13: keep the monotonic duration timer; on win10dev a 1-hour capture runs about 62.5 real minutes because WSL's
   monotonic clock is slow there (docs/findings/2026-12-13-M3-02-baseline-and-wsl-clock-drift.md).
 
 ## Open owner decisions
 
-1. Where the HMM work lives (ST-011): decided at M4. The owner leans toward bringing SecretModel's HMM code into this
-   repository, tailored to network data. That would change the README Scope ("no HMM implementation in the initial
-   release") and docs/ARCHITECTURE.md ("must not duplicate HMM math"), so it needs a README revision when decided.
-2. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
+1. M4 pull request: merging it approves M4 and README revision 0.6 (standing rule).
+2. Symbol contract details the owner may want to change before M5: the wire-length bins (100, 300, 1000 bytes, chosen
+   without real data) and leaving out observations with no wire length.
+3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
+4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
 
 ## Blockers
 
@@ -47,11 +55,20 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-In the owner's order: baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md);
-ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC); the M4 plan (ST-011);
-the ST-007 live run.
+After the M4 merge: the owner pulls, tests and republishes on win10dev and runs `secrettrace symbols` on one baseline
+capture, pasting back only the printed counts. Baseline captures continue (one `sudo` capture of up to 1 hour at a time;
+docs/PACKET_CAPTURE.md); ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC);
+the ST-007 live run; then the M5 plan (training and evaluation on real baseline data).
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M4
+
+- Owner chose to copy SecretModel's HMM core (card) and approved the M4 plan. Built SecretTrace.Model (symbol contract
+  version 1, sequence split, copied HMM core with its golden tests and provenance), the `symbols` command, README 0.6,
+  ARCHITECTURE and OBSERVATION_SCHEMA updates. The matrix check could not see test classes with digits in their names
+  (SplitMix64Tests); its pattern is fixed and covered by break VER-d. 136 tests pass in the cloud workspace; nothing run on
+  win10dev.
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-004
 

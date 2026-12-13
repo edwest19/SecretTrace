@@ -32,6 +32,10 @@ up/running/loopback state only, never addresses. Ctrl+C or SIGTERM stops a captu
 session record. Each capture first deletes its own capture files older than 7 days (ST-013); `secrettrace prune --out DIR`
 does the same on its own (docs/OBSERVATION_SCHEMA.md, "Session record version 2").
 
+Symbols (M4, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll symbols --out ~/.local/share/secrettrace --capture ID`
+turns one capture into symbol sequences in `ID.symbols.jsonl`, an owner-only file deleted with its capture
+(docs/OBSERVATION_SCHEMA.md, "Symbol contract version 1").
+
 Baseline collection (M3, owner decision 2026-12-12: rolling 7 days): the owner runs captures of up to 1 hour each, one `sudo`
 command at a time; nothing is scheduled, because nothing may run as root on its own (README "Privileges"). The files stay on
 win10dev; only counts and session records are shared.

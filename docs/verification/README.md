@@ -94,3 +94,15 @@ python3 -I tools/golden/pseudonyms.py
   test fail. This is the run recorded in [break-run.json](break-run.json).
 - The prune test injects the failing delete, because a permission failure cannot be made in a workspace that runs as root.
   No raw-IP interface was captured; live raw-IP capture on win10dev is NOT RUN.
+
+### 2026-12-13, Claude's cloud Linux workspace, M4 (ST-011: symbols and the copied HMM core)
+
+- .NET SDK 10.0.405 in user space. `dotnet test SecretTrace.slnx -c Release`: 136 passed (86 earlier, 26 copied from
+  SecretModel, 10 new symbol tests, 0 changed), 0 failed. Before the matrix rows were added, the matrix check failed
+  naming the 36 new tests; it also showed that its pattern skipped class names with digits (`SplitMix64Tests`), fixed and
+  covered by VER-d.
+- 36 new breaks (HMM-001-a to HMM-012-b ported from SecretModel at 764c395, HMM-X-a to HMM-X-e, SYM-a to SYM-n, ROOT-b,
+  RET-j, VER-d), 145 in all. First run of the 36 (`--allow-uncommitted`): baseline 136 passed; 35 made their expected
+  tests fail; SYM-l did not build (its replacement left `e` unused, CS0168, a warning as error). SYM-l was changed to keep
+  `e` and rerun alone: its expected test failed.
+- Not run on win10dev: the `symbols` command on a real capture.
