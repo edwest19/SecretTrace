@@ -18,7 +18,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-005 | V-005 | HeaderParserTests.EthernetIpv6Udp_ReadsAddressesAndPorts | unit | PARSE-h | PASS |
 | ST-005 | V-005 | HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed | unit | PARSE-a | PASS |
 | ST-005 | V-005 | HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed | unit | PARSE-g, PARSE-i | PASS |
-| ST-005 | V-005 | HeaderParserTests.LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux | unit | LT-b | NOT RUN |
+| ST-005 | V-005 | HeaderParserTests.LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux | unit | LT-b | PASS |
 | ST-005 | V-005 | HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader | unit | PARSE-g, PARSE-j | PASS |
 | ST-005 | V-005 | HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed | unit | PARSE-d | PASS |
 | ST-005 | V-005 | HeaderParserTests.LaterFragments_HaveNoPortsOrFlags | unit | PARSE-e | PASS |
@@ -49,7 +49,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-007 | V-007 | PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText | unit | PRIV-h | PASS |
 | ST-010 | V-010 | VerificationTests.GoldenRun_IsByteForByteReproducible | unit | VER-b | PASS |
 | ST-010 | V-010 | VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests | unit | VER-a | PASS |
-| ST-010 | V-010 | VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement | unit | VER-c | NOT RUN |
+| ST-010 | V-010 | VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement | unit | VER-c | PASS |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList | unit | CAP-d, CAP-g | PASS |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails | unit | CAP-e | PASS |
 | ST-002 | V-002 | InterfaceTests.Select_NeedsAnExactName | unit | CAP-b | PASS |
@@ -68,7 +68,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-003 | V-003 | CaptureTests.Capture_StopsWhenTheDurationIsReached | unit | RUN-b, SES-e | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks | unit | WAKE-a, WAKE-b | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType | unit | SEQ-a, LT-a, DIR-a | PASS |
-| ST-005 | V-005 | CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw | unit | LT-b | NOT RUN |
+| ST-005 | V-005 | CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw | unit | LT-b | PASS |
 | ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionTwoByteForByte | unit | SES-a, SES-b, SES-e, OUT-c, SES2-a | PASS |
 | ST-004 | V-004 | SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable | unit | SES-c | PASS |
 | ST-004 | V-004 | SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface | unit | SES-a, SES-b | PASS |
@@ -99,7 +99,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-013 | V-013 | RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory | unit | RET-f, RET-g | PASS |
 | ST-013 | V-013 | RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany | unit | RET-h | PASS |
 | ST-013 | V-013 | RetentionTests.CliPrune_ReportsWhatItDeleted | unit | RET-i | PASS |
-| ST-008 | V-008 | RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath | unit | PRUNEERR-a, PRUNEERR-b | NOT RUN |
+| ST-008 | V-008 | RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath | unit | PRUNEERR-a, PRUNEERR-b | PASS |
 
 ## Requirement status
 
