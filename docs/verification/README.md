@@ -105,4 +105,6 @@ python3 -I tools/golden/pseudonyms.py
   RET-j, VER-d), 145 in all. First run of the 36 (`--allow-uncommitted`): baseline 136 passed; 35 made their expected
   tests fail; SYM-l did not build (its replacement left `e` unused, CS0168, a warning as error). SYM-l was changed to keep
   `e` and rerun alone: its expected test failed.
+- Breaks, clean run from commit d4bfd64 (no `--allow-uncommitted`): baseline 136 passed; all 145 breaks made every
+  expected test fail. This is the run recorded in [break-run.json](break-run.json).
 - Not run on win10dev: the `symbols` command on a real capture.

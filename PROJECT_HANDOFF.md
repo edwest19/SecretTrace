@@ -16,7 +16,8 @@ Rewritten in full each session; dated history is in the session log below.
 - **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
   HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
   (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
-  also deletes `ID.symbols.jsonl`. 136 tests; 36 new breaks. Not run on win10dev yet.
+  also deletes `ID.symbols.jsonl`. 136 tests; 145 breaks, all seen failing in the clean run from d4bfd64. Not run on
+  win10dev yet.
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` was on
@@ -67,8 +68,8 @@ the ST-007 live run; then the M5 plan (training and evaluation on real baseline 
 - Owner chose to copy SecretModel's HMM core (card) and approved the M4 plan. Built SecretTrace.Model (symbol contract
   version 1, sequence split, copied HMM core with its golden tests and provenance), the `symbols` command, README 0.6,
   ARCHITECTURE and OBSERVATION_SCHEMA updates. The matrix check could not see test classes with digits in their names
-  (SplitMix64Tests); its pattern is fixed and covered by break VER-d. 136 tests pass in the cloud workspace; nothing run on
-  win10dev.
+  (SplitMix64Tests); its pattern is fixed and covered by break VER-d. 136 tests pass in the cloud workspace and all 145 breaks failed as
+  expected from clean commit d4bfd64; nothing run on win10dev.
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-004
 

@@ -48,7 +48,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-007 | V-007 | PrivacyTests.Direction_IsKnownOnlyWhenExactlyOneEndIsLocal | unit | PRIV-c | PASS |
 | ST-007 | V-007 | PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText | unit | PRIV-h | PASS |
 | ST-010 | V-010 | VerificationTests.GoldenRun_IsByteForByteReproducible | unit | VER-b | PASS |
-| ST-010 | V-010 | VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests | unit | VER-a, VER-d | NOT RUN |
+| ST-010 | V-010 | VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests | unit | VER-a, VER-d | PASS |
 | ST-010 | V-010 | VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement | unit | VER-c | PASS |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList | unit | CAP-d, CAP-g | PASS |
 | ST-002 | V-002 | InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails | unit | CAP-e | PASS |
@@ -100,42 +100,42 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-013 | V-013 | RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany | unit | RET-h | PASS |
 | ST-013 | V-013 | RetentionTests.CliPrune_ReportsWhatItDeleted | unit | RET-i | PASS |
 | ST-008 | V-008 | RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath | unit | PRUNEERR-a, PRUNEERR-b | PASS |
-| ST-011 | V-011 | HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration | unit | HMM-001-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.Viterbi_MatchesTheWikipediaWorkedExample | unit | HMM-003-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.Viterbi_MatchesExhaustiveSearchOn729Paths | unit | HMM-003-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration | unit | HMM-001-a, HMM-002-a, HMM-006-a, HMM-007-a, HMM-009-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases | unit | HMM-002-a, HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining | unit | HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.DifferentSeeds_GiveDifferentModels | unit | HMM-X-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration | unit | HMM-002-a, HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero | unit | HMM-001-a, HMM-002-a, HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN | unit | HMM-002-a, HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.Defaults_Are5StatesAnd512Symbols_AndBothAreConfigurable | unit | HMM-008-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.ImpossibleSequence_HasLogLikelihoodNegativeInfinity_NotNaN | unit | HMM-001-a | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.InvalidObservations_AreRejected | unit | HMM-X-b | NOT RUN |
-| ST-011 | V-011 | HiddenMarkovModelTests.InvalidParameters_AreRejected | unit | HMM-010-a, HMM-010-b | NOT RUN |
-| ST-011 | V-011 | ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture | unit | HMM-001-a, HMM-007-a, HMM-012-b | NOT RUN |
-| ST-011 | V-011 | ConditionalLikelihoodTests.FirstStep_IsTheMarginalProbabilityOfTheFirstSymbol | unit | HMM-001-a | NOT RUN |
-| ST-011 | V-011 | ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence | unit | HMM-001-a, HMM-006-a, HMM-007-a, HMM-012-a, HMM-012-b | NOT RUN |
-| ST-011 | V-011 | ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences | unit | HMM-001-a, HMM-007-a, HMM-008-a, HMM-012-b | NOT RUN |
-| ST-011 | V-011 | ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward | unit | HMM-003-a, HMM-012-a | NOT RUN |
-| ST-011 | V-011 | HmmModelFileTests.Write_MatchesTheDocumentedBytes | unit | HMM-X-c | NOT RUN |
-| ST-011 | V-011 | HmmModelFileTests.Read_TheDocumentedBytes_GivesTheDocumentedModel | unit | HMM-X-d | NOT RUN |
-| ST-011 | V-011 | HmmModelFileTests.RoundTrip_IsBitExact_ForAwkwardDoubles | unit | HMM-005-a | NOT RUN |
-| ST-011 | V-011 | HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat | unit | HMM-010-b, HMM-011-a | NOT RUN |
-| ST-011 | V-011 | HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model | unit | HMM-005-a, HMM-006-a, HMM-007-a | NOT RUN |
-| ST-011 | V-011 | SplitMix64Tests.Outputs_MatchThePublishedReference | unit | HMM-004-a | NOT RUN |
-| ST-011 | V-011 | SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53 | unit | HMM-X-e | NOT RUN |
-| ST-011 | V-011 | SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239 | unit | SYM-a, SYM-b | NOT RUN |
-| ST-011 | V-011 | SymbolTests.SymbolContract_KnownAnswers | unit | SYM-a, SYM-b | NOT RUN |
-| ST-011 | V-011 | SymbolTests.LengthBins_HaveTheDocumentedBoundaries | unit | SYM-c, SYM-d | NOT RUN |
-| ST-011 | V-011 | SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho | unit | SYM-e, SYM-j | NOT RUN |
-| ST-011 | V-011 | SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds | unit | SYM-e, SYM-f, SYM-g | NOT RUN |
-| ST-011 | V-011 | SymbolTests.Serialize_GivesTheDocumentedLine | unit | SYM-h | NOT RUN |
-| ST-011 | V-011 | SymbolTests.Hmm_TrainsOnContractSequences | unit | SYM-i | NOT RUN |
-| ST-013 | V-013 | SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt | unit | SYM-e, SYM-h, SYM-m, RET-j | NOT RUN |
-| ST-007 | V-007 | SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting | unit | SYM-k, SYM-l | NOT RUN |
-| ST-008 | V-008 | SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory | unit | SYM-n, ROOT-b | NOT RUN |
+| ST-011 | V-011 | HiddenMarkovModelTests.Forward_MatchesExhaustiveExactEnumeration | unit | HMM-001-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.Viterbi_MatchesTheWikipediaWorkedExample | unit | HMM-003-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.Viterbi_MatchesExhaustiveSearchOn729Paths | unit | HMM-003-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration | unit | HMM-001-a, HMM-002-a, HMM-006-a, HMM-007-a, HMM-009-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases | unit | HMM-002-a, HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.SameSeed_GivesBitIdenticalModels_AndTraining | unit | HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.DifferentSeeds_GiveDifferentModels | unit | HMM-X-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.RowsSumToOne_AfterEveryIteration | unit | HMM-002-a, HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero | unit | HMM-001-a, HMM-002-a, HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.TenThousandSymbols_ScoreWithoutUnderflowOrNaN | unit | HMM-002-a, HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.Defaults_Are5StatesAnd512Symbols_AndBothAreConfigurable | unit | HMM-008-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.ImpossibleSequence_HasLogLikelihoodNegativeInfinity_NotNaN | unit | HMM-001-a | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.InvalidObservations_AreRejected | unit | HMM-X-b | PASS |
+| ST-011 | V-011 | HiddenMarkovModelTests.InvalidParameters_AreRejected | unit | HMM-010-a, HMM-010-b | PASS |
+| ST-011 | V-011 | ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture | unit | HMM-001-a, HMM-007-a, HMM-012-b | PASS |
+| ST-011 | V-011 | ConditionalLikelihoodTests.FirstStep_IsTheMarginalProbabilityOfTheFirstSymbol | unit | HMM-001-a | PASS |
+| ST-011 | V-011 | ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence | unit | HMM-001-a, HMM-006-a, HMM-007-a, HMM-012-a, HMM-012-b | PASS |
+| ST-011 | V-011 | ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences | unit | HMM-001-a, HMM-007-a, HMM-008-a, HMM-012-b | PASS |
+| ST-011 | V-011 | ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward | unit | HMM-003-a, HMM-012-a | PASS |
+| ST-011 | V-011 | HmmModelFileTests.Write_MatchesTheDocumentedBytes | unit | HMM-X-c | PASS |
+| ST-011 | V-011 | HmmModelFileTests.Read_TheDocumentedBytes_GivesTheDocumentedModel | unit | HMM-X-d | PASS |
+| ST-011 | V-011 | HmmModelFileTests.RoundTrip_IsBitExact_ForAwkwardDoubles | unit | HMM-005-a | PASS |
+| ST-011 | V-011 | HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat | unit | HMM-010-b, HMM-011-a | PASS |
+| ST-011 | V-011 | HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model | unit | HMM-005-a, HMM-006-a, HMM-007-a | PASS |
+| ST-011 | V-011 | SplitMix64Tests.Outputs_MatchThePublishedReference | unit | HMM-004-a | PASS |
+| ST-011 | V-011 | SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53 | unit | HMM-X-e | PASS |
+| ST-011 | V-011 | SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239 | unit | SYM-a, SYM-b | PASS |
+| ST-011 | V-011 | SymbolTests.SymbolContract_KnownAnswers | unit | SYM-a, SYM-b | PASS |
+| ST-011 | V-011 | SymbolTests.LengthBins_HaveTheDocumentedBoundaries | unit | SYM-c, SYM-d | PASS |
+| ST-011 | V-011 | SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho | unit | SYM-e, SYM-j | PASS |
+| ST-011 | V-011 | SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds | unit | SYM-e, SYM-f, SYM-g | PASS |
+| ST-011 | V-011 | SymbolTests.Serialize_GivesTheDocumentedLine | unit | SYM-h | PASS |
+| ST-011 | V-011 | SymbolTests.Hmm_TrainsOnContractSequences | unit | SYM-i | PASS |
+| ST-013 | V-013 | SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt | unit | SYM-e, SYM-h, SYM-m, RET-j | PASS |
+| ST-007 | V-007 | SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting | unit | SYM-k, SYM-l | PASS |
+| ST-008 | V-008 | SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory | unit | SYM-n, ROOT-b | PASS |
 
 ## Requirement status
 
@@ -153,4 +153,4 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-012 | PASS | Independent code review by a separate Claude agent, 2026-12-12 (docs/findings/2026-12-12-ST-012-runtime-review.md): no packages, network, telemetry, injection or system changes at runtime. Its one concern (keygen/prune under sudo) is fixed and tested. |
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |
 | ST-009 | PASS | Owner-run probes and checks on win10dev (findings 2026-12-12-ST-001, 2026-12-12-M1-01, 2026-12-13-M3-01) and an independent review by a fresh Claude session the owner started, which chose its own questions (docs/findings/2026-12-13-ST-009-independent-review.md, merged as PR #9). The owner accepted ST-009 as PASS on 2026-12-13 (recorded in that finding's approval line). |
-| ST-011 | NOT RUN | M4 (2026-12-13): symbol contract version 1, the 60 s sequence split, the `symbols` command and the HMM core copied from SecretModel, with SecretModel's golden tests. Unit tests pass and every new break was seen failing (`--allow-uncommitted`); PASS waits for the clean-commit break run. The `symbols` command has not been run on win10dev. |
+| ST-011 | PASS | M4 (2026-12-13): symbol contract version 1, the 60 s sequence split, the `symbols` command and the HMM core copied from SecretModel, with SecretModel's golden tests. Unit tests pass and every break was seen failing in the clean run from commit d4bfd64 (break-run.json). V-011 is a unit check on synthetic data; the `symbols` command has not been run on a real capture on win10dev. |
