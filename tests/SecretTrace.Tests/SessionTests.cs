@@ -14,16 +14,17 @@ namespace SecretTrace.Tests;
 public sealed class SessionTests
 {
     [TestMethod]
-    public void SessionRecord_MatchesVersionOneByteForByte()
+    public void SessionRecord_MatchesVersionTwoByteForByte()
     {
-        // Expected line written by hand from docs/OBSERVATION_SCHEMA.md "Session record version 1", not from the C#.
+        // Expected line written by hand from docs/OBSERVATION_SCHEMA.md "Session record version 2", not from the C#.
         const string expected =
-            "{\"sessionSchemaVersion\":1,\"captureId\":\"c-20261212T193000Z-0a1b2c3d\",\"interfaceName\":\"eth0\","
+            "{\"sessionSchemaVersion\":2,\"captureId\":\"c-20261212T193000Z-0a1b2c3d\",\"interfaceName\":\"eth0\","
             + "\"linkType\":1,\"linkTypeSupported\":true,\"promiscuous\":false,"
-            + "\"limits\":{\"durationSeconds\":60,\"packetCount\":1000,\"snapLength\":128},"
+            + "\"limits\":{\"durationSeconds\":60,\"packetCount\":1000,\"snapLength\":128,\"maxOutputBytes\":10000000},"
             + "\"clock\":{\"source\":\"libpcap\",\"precision\":\"microsecond\"},"
             + "\"startedUtc\":\"2026-12-12T19:30:00.000000Z\",\"endedUtc\":\"2026-12-12T19:31:00.123456Z\","
-            + "\"stopReason\":\"duration\",\"privilegesDropped\":true,\"observationsWritten\":0,"
+            + "\"stopReason\":\"output-cap\",\"privilegesDropped\":true,\"observationsWritten\":0,"
+            + "\"observationBytes\":0,\"retentionDeleted\":4,"
             + "\"parse\":null,\"libpcapStats\":{\"received\":7,\"dropped\":1,\"interfaceDropped\":0},"
             + "\"errors\":[],\"warnings\":[\"activate-warning\"],\"visibility\":\"selected-interface-only\"}\n";
 
@@ -36,8 +37,9 @@ public sealed class SessionTests
             Limits = new CaptureLimits(),
             StartedUtc = new DateTimeOffset(2026, 12, 12, 19, 30, 0, TimeSpan.Zero),
             EndedUtc = new DateTimeOffset(2026, 12, 12, 19, 31, 0, TimeSpan.Zero).AddTicks(1_234_567),
-            StopReason = StopReasons.Duration,
+            StopReason = StopReasons.OutputCap,
             PrivilegesDropped = true,
+            RetentionDeleted = 4,
             Statistics = new LibpcapStatistics(7, 1, 0),
             Warnings = [CaptureErrors.ActivateWarning],
         };

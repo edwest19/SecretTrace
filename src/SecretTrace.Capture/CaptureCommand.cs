@@ -11,8 +11,8 @@ public sealed record CaptureRequest(string? InterfaceName, string KeyPath, strin
 
 /// <summary>
 /// One bounded, passive capture, start to finish: check limits and privileges, select the interface, open it,
-/// give up root, load the key, then write observations (JSONL) and a session record into the owner-only trace
-/// directory. Console messages are fixed text and counts; they never contain addresses or libpcap's error text.
+/// give up root, load the key, delete captures older than 7 days (ST-013), then write observations (JSONL) and a
+/// session record into the owner-only trace directory. Console messages are fixed text and counts; they never contain addresses or libpcap's error text.
 /// Exit codes: 0 captured, 1 failed, 2 refused before anything was opened.
 /// </summary>
 public sealed class CaptureCommand
@@ -86,57 +86,75 @@ public sealed class CaptureCommand
                 }
             }
 
-            byte[]? key = OwnerFiles.LoadKey(request.KeyPath, out string? keyError);
-            if (key is null)
-            {
-                console.WriteLine(keyError);
-                return 1;
-            }
-
             try
             {
-                if (OwnerFiles.PrepareTraceDirectory(request.OutputDirectory) is { } directoryError)
+                byte[]? key = OwnerFiles.LoadKey(request.KeyPath, out string? keyError);
+                if (key is null)
                 {
-                    console.WriteLine(directoryError);
+                    console.WriteLine(keyError);
                     return 1;
                 }
 
-                string captureId = NewCaptureId(started);
-                string observationsPath = Path.Combine(request.OutputDirectory, captureId + ".jsonl");
-                string sessionPath = Path.Combine(request.OutputDirectory, captureId + ".session.json");
-
-                SessionRecord record;
-                if (handle is null)
+                try
                 {
-                    record = new SessionRecord
+                    if (OwnerFiles.PrepareTraceDirectory(request.OutputDirectory) is { } directoryError)
                     {
-                        CaptureId = captureId,
-                        InterfaceName = selected.Name,
-                        Limits = request.Limits,
-                        StartedUtc = started,
-                        EndedUtc = clock.GetUtcNow(),
-                        StopReason = StopReasons.Error,
-                        PrivilegesDropped = dropped,
-                        Errors = [openError ?? CaptureErrors.ActivateFailed],
-                        Warnings = warnings,
-                    };
-                }
-                else
-                {
-                    record = Capture(handle, selected, key, captureId, observationsPath, started, request.Limits, dropped, warnings, cancellation);
-                }
+                        console.WriteLine(directoryError);
+                        return 1;
+                    }
 
-                using (FileStream session = OwnerFiles.CreateOwnerOnlyFile(sessionPath))
-                {
-                    session.Write(Encoding.UTF8.GetBytes(record.Serialize()));
-                }
+                    PruneResult pruned = Retention.Prune(request.OutputDirectory, started);
+                    if (pruned.Error is { } pruneError)
+                    {
+                        console.WriteLine(pruneError);
+                        return 1;
+                    }
 
-                console.WriteLine(Summary(record));
-                return record.StopReason == StopReasons.Error ? 1 : 0;
+                    string captureId = NewCaptureId(started);
+                    string observationsPath = Path.Combine(request.OutputDirectory, captureId + ".jsonl");
+                    string sessionPath = Path.Combine(request.OutputDirectory, captureId + ".session.json");
+
+                    SessionRecord record;
+                    if (handle is null)
+                    {
+                        record = new SessionRecord
+                        {
+                            CaptureId = captureId,
+                            InterfaceName = selected.Name,
+                            Limits = request.Limits,
+                            StartedUtc = started,
+                            EndedUtc = clock.GetUtcNow(),
+                            StopReason = StopReasons.Error,
+                            PrivilegesDropped = dropped,
+                            Errors = [openError ?? CaptureErrors.ActivateFailed],
+                            Warnings = warnings,
+                            RetentionDeleted = pruned.Deleted,
+                        };
+                    }
+                    else
+                    {
+                        record = Capture(handle, selected, key, captureId, observationsPath, started, request.Limits, dropped, warnings, cancellation)
+                            with { RetentionDeleted = pruned.Deleted };
+                    }
+
+                    using (FileStream session = OwnerFiles.CreateOwnerOnlyFile(sessionPath))
+                    {
+                        session.Write(Encoding.UTF8.GetBytes(record.Serialize()));
+                    }
+
+                    console.WriteLine(Summary(record));
+                    return record.StopReason == StopReasons.Error ? 1 : 0;
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(key);
+                }
             }
-            finally
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                CryptographicOperations.ZeroMemory(key);
+                // Fixed text only: the exception message can name paths (ST-007 keeps output free of such detail).
+                console.WriteLine("Could not read or write the key or trace files (" + CaptureErrors.FileFailed + "); the capture stopped.");
+                return 1;
             }
         }
         finally
@@ -163,11 +181,12 @@ public sealed class CaptureCommand
         string stopReason;
         string? runError;
         long written;
+        long bytes;
         using (FileStream file = OwnerFiles.CreateOwnerOnlyFile(observationsPath))
         using (var text = new StreamWriter(file, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
         {
             var writer = new JsonlObservationWriter(text);
-            stopReason = CaptureRunner.Run(handle, builder, writer, limits, clock, cancellation, out runError);
+            stopReason = CaptureRunner.Run(handle, builder, writer, limits, clock, cancellation, out runError, out bytes);
             written = writer.LinesWritten;
         }
 
@@ -183,6 +202,7 @@ public sealed class CaptureCommand
             StopReason = stopReason,
             PrivilegesDropped = dropped,
             ObservationsWritten = written,
+            ObservationBytes = bytes,
             Parse = builder.Counters,
             Statistics = handle.Statistics(),
             Errors = runError is null ? [] : [runError],

@@ -70,3 +70,14 @@ python3 -I tools/golden/pseudonyms.py
 - `dotnet test SecretTrace.slnx -c Release`: 71 passed. Breaks (`--allow-uncommitted`): baseline 71 passed; all 85 made every
   expected test fail. Clean rerun from commit 3ec0a91 (no `--allow-uncommitted`): baseline 71 passed, all 85 seen failing;
   that is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-13, Claude's cloud Linux workspace, M3 output cap and retention (uncommitted tree on beb2a4c)
+
+- `dotnet test SecretTrace.slnx -c Release`: no warnings or errors; 82 passed (71 earlier, 11 new or replaced), 0 failed.
+  The million-frame soak test takes most of the roughly 19 s.
+- 20 new breaks (OUT-a..f, SOAK-a/b, RET-a..i, SES2-a, ROOT-a, FILEERR-a), 105 in all. Changed: LIM-e's old text now includes
+  `--max-output`, because the old text was no longer unique; SES-a/b/e and OUT-c expect the version 2 golden test.
+- Breaks, first run (`--allow-uncommitted`): baseline 82 passed; 104 of 105 made every expected test fail. FILE-c (a shared
+  trace directory allowed) did not: the new retention check also refuses a shared directory, so the capture still stopped.
+  FILE-c now breaks both checks; run alone, its expected tests fail.
+- The clean run from the M3 commit is to be recorded in [break-run.json](break-run.json) before the PR.

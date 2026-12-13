@@ -94,4 +94,30 @@ public sealed class CapturePrivilegeTests
         Assert.IsEmpty(kit.Libc.Calls);
         StringAssert.Contains(kit.Session(), "\"privilegesDropped\":false");
     }
+
+    [TestMethod]
+    public void KeygenAndPrune_RefuseToRunAsRoot()
+    {
+        string root = Directory.CreateTempSubdirectory("secrettrace-test-").FullName;
+        try
+        {
+            string key = Path.Combine(root, "pseudonym.key");
+            foreach (string[] args in new[] { new[] { "keygen", "--key", key }, new[] { "prune", "--out", root } })
+            {
+                var console = new StringWriter();
+
+                int exit = Cli.Program.Run(args, console, new LibpcapAdapter(new FakeLibpcap()), () => throw new InvalidOperationException(), default, isRoot: () => true);
+
+                Assert.AreEqual(2, exit, args[0]);
+                StringAssert.Contains(console.ToString(), "without sudo");
+            }
+
+            Assert.IsFalse(File.Exists(key));
+            Assert.AreEqual(0, Cli.Program.Run(["keygen", "--key", key], new StringWriter(), new LibpcapAdapter(new FakeLibpcap()), () => throw new InvalidOperationException(), default, isRoot: () => false));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
 }

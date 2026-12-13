@@ -142,4 +142,23 @@ public sealed class CapturePrivacyTests
         Assert.AreEqual(1, kit.Run(), "oversized key");
         Assert.IsEmpty(kit.OutputFiles());
     }
+
+    [TestMethod]
+    public void FileErrors_StopWithAFixedMessageThatNamesNoPath()
+    {
+        using var kit = new CaptureTestKit();
+        kit.WriteSyntheticKey();
+        string blocked = Path.Combine(kit.Root, SecretMarker);
+        File.WriteAllText(blocked, ""); // a file where the trace directory should be: creating the directory fails
+        var command = new CaptureCommand(new LibpcapAdapter(kit.Pcap), new Privileges(kit.Libc, kit.Environment), kit.Clock);
+        var console = new StringWriter();
+        kit.Pcap.Reads.Enqueue(FakeRead.End());
+
+        int exit = command.Execute(new CaptureRequest("eth0", kit.KeyPath, Path.Combine(blocked, "trace"), new CaptureLimits()), console, default);
+
+        Assert.AreEqual(1, exit);
+        StringAssert.Contains(console.ToString(), "file-failed");
+        Assert.DoesNotContain(SecretMarker, console.ToString());
+        Assert.AreEqual(1, kit.Pcap.CloseCount);
+    }
 }

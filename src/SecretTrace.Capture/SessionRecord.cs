@@ -13,17 +13,18 @@ public static class StopReasons
     public const string Duration = "duration";
     public const string Cancelled = "cancelled";
     public const string Ended = "ended";
+    public const string OutputCap = "output-cap";
     public const string Error = "error";
 }
 
 /// <summary>
-/// The session record of one capture (ST-004, ST-006, docs/OBSERVATION_SCHEMA.md "Session record version 1"):
+/// The session record of one capture (ST-004, ST-006, docs/OBSERVATION_SCHEMA.md "Session record version 2"):
 /// limits, link type, clock, counters, libpcap's drop statistics, errors and the fixed visibility statement.
 /// It holds no address, MAC, payload or libpcap error text.
 /// </summary>
 public sealed record SessionRecord
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>The only visibility this tool claims: what the one named interface delivered, never the whole LAN.</summary>
     public const string Visibility = "selected-interface-only";
@@ -38,6 +39,8 @@ public sealed record SessionRecord
     public required string StopReason { get; init; }
     public bool PrivilegesDropped { get; init; }
     public long ObservationsWritten { get; init; }
+    public long ObservationBytes { get; init; }
+    public int RetentionDeleted { get; init; }
     public ParseCounters? Parse { get; init; }
     public LibpcapStatistics? Statistics { get; init; }
     public IReadOnlyList<string> Errors { get; init; } = [];
@@ -60,6 +63,7 @@ public sealed record SessionRecord
             json.WriteNumber("durationSeconds", Limits.DurationSeconds);
             json.WriteNumber("packetCount", Limits.PacketCount);
             json.WriteNumber("snapLength", Limits.SnapLength);
+            json.WriteNumber("maxOutputBytes", Limits.MaxOutputBytes);
             json.WriteEndObject();
             json.WriteStartObject("clock");
             json.WriteString("source", "libpcap");
@@ -70,6 +74,8 @@ public sealed record SessionRecord
             json.WriteString("stopReason", StopReason);
             json.WriteBoolean("privilegesDropped", PrivilegesDropped);
             json.WriteNumber("observationsWritten", ObservationsWritten);
+            json.WriteNumber("observationBytes", ObservationBytes);
+            json.WriteNumber("retentionDeleted", RetentionDeleted);
             if (Parse is { } p)
             {
                 json.WriteStartObject("parse");

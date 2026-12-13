@@ -22,7 +22,7 @@ public enum PrivilegeState
 /// SUDO_GID): setgroups(0, NULL), setgid, then setuid, the order setuid(2) requires. Every file (key, output,
 /// session record) is then opened as the owner. No setcap, group membership or service is used.
 /// </summary>
-internal sealed class Privileges
+public sealed class Privileges
 {
     private readonly ILibc libc;
     private readonly Func<string, string?> environment;

@@ -5,7 +5,7 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Current state
 
-- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). M3 (limits, reproducibility, baseline) is next. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
+- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). **M3 in progress** (plan approved 2026-12-12 23:22 UTC; retention: rolling 7 days, baseline included). M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
 - **README:** revision 0.2, approved by the owner 2026-12-12 (revision table in README).
 - **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
 - **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. Capture adapter: own minimal libpcap binding, no SharpPcap (owner decision, 2026-12-12 19:16 UTC).
@@ -29,10 +29,19 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-Plan M3 (ST-008 output size cap, ST-013 retention and deletion boundary, baseline collection) with requirement IDs and get the
-owner's approval before implementing. ST-004 still needs the owner's read of the Windows-host evidence.
+With the owner's approval, push the M3 change and open a pull request. Then the owner runs, on win10dev: a capture with a small
+`--max-output`, `secrettrace prune`, and baseline captures (one `sudo` capture of up to 1 hour at a time). Session record v2 needs
+the owner's approval.
 
 ## Session log
+
+### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace, M3
+
+- Owner approved the M3 plan and chose a rolling 7-day retention window that includes baseline captures.
+- Added the output cap (`--max-output`, 10,000,000 bytes default, 1,000,000,000 cap), session record v2, retention (`prune`, and
+  pruning before each capture), and a 1,000,000-frame soak test (flat memory, byte-identical output).
+- ST-012 reviewed by a separate Claude agent (docs/findings/2026-12-12-ST-012-runtime-review.md); its privilege concern fixed.
+- 82 of 82 tests pass. Nothing pushed yet; nothing run on win10dev yet.
 
 ### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace, M1
 
