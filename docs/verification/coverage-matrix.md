@@ -66,7 +66,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-003 | V-003 | CaptureTests.Capture_StopsWhenTheDurationIsReached | unit | RUN-b, SES-e | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks | unit | WAKE-a, WAKE-b | PASS |
 | ST-003 | V-003 | CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType | unit | SEQ-a, LT-a, DIR-a | PASS |
-| ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionOneByteForByte | unit | SES-a, SES-b, SES-e | PASS |
+| ST-006 | V-006 | SessionTests.SessionRecord_MatchesVersionTwoByteForByte | unit | SES-a, SES-b, SES-e, OUT-c, SES2-a | NOT RUN |
 | ST-004 | V-004 | SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable | unit | SES-c | PASS |
 | ST-004 | V-004 | SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface | unit | SES-a, SES-b | PASS |
 | ST-004 | V-004 | SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted | unit | SES-d | PASS |
@@ -79,12 +79,23 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-008 | V-008 | CapturePrivilegeTests.Capture_GivesUpRootAfterOpeningAndBeforeReadingOrWritingAnything | unit | PRIVS-f | PASS |
 | ST-008 | V-008 | CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten | unit | SES-h, PRIVS-e | PASS |
 | ST-008 | V-008 | CapturePrivilegeTests.NotRoot_CapturesWithoutTryingToChangeAccount | unit | PRIVS-g | PASS |
+| ST-008 | V-008 | CapturePrivilegeTests.KeygenAndPrune_RefuseToRunAsRoot | unit | ROOT-a | NOT RUN |
 | ST-007 | V-007 | CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs | unit | LEAK-a | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten | unit | CAP-e, ERR-a | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten | unit | FILE-a, FILE-b | PASS |
 | ST-013 | V-013 | CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused | unit | FILE-c | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey | unit | KEY-c, KEY-d | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys | unit | KEY-a, KEY-b | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.FileErrors_StopWithAFixedMessageThatNamesNoPath | unit | FILEERR-a | NOT RUN |
+| ST-008 | V-008 | LimitsTests.OutputCap_DefaultsToTenMillionBytes_WithAOneBillionByteCap | unit | OUT-c, OUT-d | NOT RUN |
+| ST-008 | V-008 | LimitsTests.Cli_ReadsAndChecksTheOutputCap | unit | OUT-d, OUT-e | NOT RUN |
+| ST-008 | V-008 | LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap | unit | OUT-a, OUT-b, OUT-f | NOT RUN |
+| ST-008 | V-008 | LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible | unit | SOAK-a, SOAK-b | NOT RUN |
+| ST-013 | V-013 | RetentionTests.Prune_DeletesOwnCapturesOlderThanSevenDaysAndKeepsTheRest | unit | RET-a, RET-b | NOT RUN |
+| ST-013 | V-013 | RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks | unit | RET-c, RET-d, RET-e | NOT RUN |
+| ST-013 | V-013 | RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory | unit | RET-f, RET-g | NOT RUN |
+| ST-013 | V-013 | RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany | unit | RET-h | NOT RUN |
+| ST-013 | V-013 | RetentionTests.CliPrune_ReportsWhatItDeleted | unit | RET-i | NOT RUN |
 
 ## Requirement status
 
@@ -96,6 +107,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-003 | PASS | Unit tests and breaks (clean commit 3ec0a91) and live V-003 on win10dev: limits honored, promiscuous off; the duration overrun found at a169039 is fixed and a quiet 10 s capture ended at 10.05 s on d27c291 (finding 2026-12-12-M1-01). Milestone acceptance is the owner's call. |
 | ST-004 | NOT RUN | Unit part PASS. Live: session records report libpcap counters as given; eth0 shows WSL's own traffic; a Windows-host HTTPS request was not seen in one run (findings 2026-12-12-ST-004 and M1-01). Needs owner review of the evidence. |
 | ST-007 | NOT RUN | Parser, JSONL and now the capture path (key file, owner-only files, no libpcap error text, no addresses in the interface list or session record) pass their unit tests and breaks. Not yet run live on win10dev. |
-| ST-008 | NOT RUN | Live on win10dev: permission failure, giving up root and Ctrl+C cancellation PASS (finding 2026-12-12-M1-01). The output size cap (10 MB default, 1 GB hard cap) is not implemented yet (M3), so the requirement as a whole is not yet run. |
-| ST-013 | NOT RUN | Only the owner-only trace directory check exists (unit PASS). Retention and deletion are M3. |
+| ST-008 | NOT RUN | Live on win10dev (M1): permission failure, giving up root and Ctrl+C PASS. M3 unit tests and breaks: output cap, 1,000,000-frame soak with flat memory, keygen/prune refuse root, fixed message on file errors. The output cap has not yet run live. |
+| ST-013 | NOT RUN | M3 unit tests and breaks: 7-day boundary, own names only, no links, no subfolders, no shared or linked directory. Not yet run live on win10dev. |
+| ST-012 | PASS | Independent code review by a separate Claude agent, 2026-12-12 (docs/findings/2026-12-12-ST-012-runtime-review.md): no packages, network, telemetry, injection or system changes at runtime. Its one concern (keygen/prune under sudo) is fixed and tested. |
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |

@@ -41,3 +41,21 @@ The record is one line of UTF-8 JSON ended by one LF, fields in this order, no s
 | `libpcapStats` | `{"received","dropped","interfaceDropped"}` exactly as `pcap_stats` returned them at the end, `null` if unavailable. Their meaning depends on the platform; see pcap_stats(3PCAP). Never filled with invented zeros. |
 | `errors`, `warnings` | fixed codes only (`permission-denied`, `no-such-device`, `interface-not-up`, `activate-failed`, `create-failed`, `setup-failed`, `read-failed`; `activate-warning`). libpcap's own error text is never written, because it can name devices or addresses. |
 | `visibility` | always `selected-interface-only`: the capture shows only what reached that one interface. On Windows 10, WSL2 uses NAT, so that is WSL's own traffic, not the Windows host's or other devices' (ST-004). |
+
+## Session record version 2 (proposed in M3, 2026-12-12; needs owner approval)
+Written by Claude (Claude Opus 5.5) for ST-008 and ST-013. Replaces version 1 for every new capture. The same as version 1
+except:
+
+| Change | Meaning |
+|---|---|
+| `sessionSchemaVersion` | `2` |
+| `limits.maxOutputBytes` | new, after `snapLength`: the output cap used, in bytes (default 10,000,000; at most 1,000,000,000; 1 MB = 1,000,000 bytes) |
+| `stopReason` | may also be `output-cap`: the next line would have made the `.jsonl` file larger than `maxOutputBytes`, so it was not written |
+| `observationBytes` | new, after `observationsWritten`: the size of the `.jsonl` file in bytes |
+| `retentionDeleted` | new, after `observationBytes`: how many expired capture files (ST-013) were deleted before this capture started |
+
+Retention (ST-013, owner decision 2026-12-12: a rolling 7-day window, baseline captures included): before each capture, and with
+`secrettrace prune --out DIR`, files named exactly `c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl` or `.session.json` (8 lower-case hex
+digits) directly inside the trace directory are deleted once the time in their name is more than 7 days ago. Nothing else is
+deleted: not other names, subdirectories, symbolic links or files outside the directory. A trace directory that is a symbolic link
+or that the group or others can use is refused.

@@ -36,6 +36,18 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
     public Action? BlockWhenIdle { get; set; }
 
     public int MaxBlockedSteps { get; set; } = 600;
+
+    private int repeatRemaining;
+    private IntPtr repeatHeader;
+    private IntPtr repeatData;
+
+    /// <summary>Returns the same frame <paramref name="count"/> times from one allocation, for long runs (soak tests).</summary>
+    public void RepeatFrame(byte[] frame, int count)
+    {
+        repeatHeader = Struct(new PcapPacketHeader { Seconds = 1_765_000_000, CapturedLength = (uint)frame.Length, WireLength = (uint)frame.Length });
+        repeatData = Bytes(frame);
+        repeatRemaining = count;
+    }
     public int BreakCount { get; private set; }
     private bool breakRequested;
 
@@ -143,6 +155,15 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
 
     public int NextEx(IntPtr handle, out IntPtr header, out IntPtr data)
     {
+        if (repeatRemaining > 0 && !breakRequested)
+        {
+            // Not recorded in Calls, so a long run does not grow the fake itself.
+            repeatRemaining--;
+            header = repeatHeader;
+            data = repeatData;
+            return 1;
+        }
+
         Calls.Add("next_ex");
         header = IntPtr.Zero;
         data = IntPtr.Zero;

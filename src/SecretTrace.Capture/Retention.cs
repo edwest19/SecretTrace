@@ -1,0 +1,84 @@
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace SecretTrace.Capture;
+
+/// <summary>What one prune did.</summary>
+public sealed record PruneResult(int Deleted, int Kept, string? Error);
+
+/// <summary>
+/// ST-013 retention: captures are kept for 7 days, then deleted (owner decision 2026-12-12: a rolling 7-day baseline).
+/// The deletion boundary is strict. Only regular files directly inside the trace directory whose names are exactly
+/// SecretTrace's own (<c>c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl</c> or <c>.session.json</c>) are candidates; their age comes
+/// from the capture id in the name, not from file times. Subdirectories, symbolic links, any other name and anything
+/// outside the directory are never touched, and a trace directory that is a link or that others can use is refused.
+/// </summary>
+public static partial class Retention
+{
+    public static readonly TimeSpan KeepFor = TimeSpan.FromDays(7);
+
+    private const UnixFileMode GroupOrOther =
+        UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
+        | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
+
+    public static PruneResult Prune(string traceDirectory, DateTimeOffset now)
+    {
+        var directory = new DirectoryInfo(traceDirectory);
+        if (!directory.Exists)
+        {
+            return new PruneResult(0, 0, "The trace directory does not exist.");
+        }
+
+        if (directory.LinkTarget is not null)
+        {
+            return new PruneResult(0, 0, "The trace directory is a symbolic link; nothing was deleted.");
+        }
+
+        if ((directory.UnixFileMode & GroupOrOther) != 0)
+        {
+            return new PruneResult(0, 0, "The trace directory must be usable only by its owner (chmod 700); nothing was deleted.");
+        }
+
+        int deleted = 0;
+        int kept = 0;
+        foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos("*", new EnumerationOptions
+        {
+            RecurseSubdirectories = false,
+            AttributesToSkip = 0,
+            IgnoreInaccessible = true,
+            MatchType = MatchType.Simple,
+        }))
+        {
+            if (entry is not FileInfo file || file.LinkTarget is not null || !TryReadCaptureTime(file.Name, out DateTimeOffset captured))
+            {
+                continue;
+            }
+
+            if (now - captured > KeepFor)
+            {
+                file.Delete();
+                deleted++;
+            }
+            else
+            {
+                kept++;
+            }
+        }
+
+        return new PruneResult(deleted, kept, null);
+    }
+
+    /// <summary>Reads the start time from a name SecretTrace gives its own files; false for any other name.</summary>
+    internal static bool TryReadCaptureTime(string name, out DateTimeOffset captured)
+    {
+        captured = default;
+        Match match = OwnFileName().Match(name);
+        return match.Success && DateTimeOffset.TryParseExact(
+            match.Groups[1].Value, "yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out captured);
+    }
+
+    [GeneratedRegex(@"\Ac-(\d{8}T\d{6}Z)-[0-9a-f]{8}\.(?:jsonl|session\.json)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex OwnFileName();
+}

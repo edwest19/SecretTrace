@@ -26,6 +26,12 @@ sudo dotnet ~/.local/lib/secrettrace/secrettrace.dll capture --interface eth0 --
 ```
 
 `~` is expanded by the owner's shell before sudo runs, so the paths are the owner's. Defaults: 60 s, 1,000 packets,
-128 bytes; caps: 3,600 s, 1,000,000 packets, 262,144 bytes (libpcap's maximum). `interfaces` prints names and
+128 bytes, 10,000,000 bytes of output (`--max-output`); caps: 3,600 s, 1,000,000 packets, 262,144 bytes (libpcap's maximum),
+1,000,000,000 bytes of output. `interfaces` prints names and
 up/running/loopback state only, never addresses. Ctrl+C or SIGTERM stops a capture cleanly and still writes the
-session record. Output size (ST-008's 10 MB default cap) and retention (ST-013) are not implemented yet (M3).
+session record. Each capture first deletes its own capture files older than 7 days (ST-013); `secrettrace prune --out DIR`
+does the same on its own (docs/OBSERVATION_SCHEMA.md, "Session record version 2").
+
+Baseline collection (M3, owner decision 2026-12-12: rolling 7 days): the owner runs captures of up to 1 hour each, one `sudo`
+command at a time; nothing is scheduled, because nothing may run as root on its own (README "Privileges"). The files stay on
+win10dev; only counts and session records are shared.

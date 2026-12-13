@@ -3,7 +3,7 @@ namespace SecretTrace.Capture;
 
 /// <summary>
 /// The explicit bounds of one capture (ST-003): duration, packet count and snap length, with the README defaults
-/// and hard caps. Promiscuous mode is not a setting: it is always off.
+/// and hard caps, and the size of the observations file (ST-008). Promiscuous mode is not a setting: it is always off.
 /// </summary>
 public sealed record CaptureLimits
 {
@@ -16,9 +16,14 @@ public sealed record CaptureLimits
     /// <summary>libpcap's largest snap length (MAXIMUM_SNAPLEN in libpcap 1.10.4's pcap-int.h).</summary>
     public const int MaxSnapLength = 262144;
 
+    /// <summary>ST-008 output cap per capture: 10 MB by default, 1 GB at most (decimal: 1 MB = 1,000,000 bytes).</summary>
+    public const long DefaultMaxOutputBytes = 10_000_000;
+    public const long MaxOutputBytesCap = 1_000_000_000;
+
     public int DurationSeconds { get; init; } = DefaultDurationSeconds;
     public int PacketCount { get; init; } = DefaultPacketCount;
     public int SnapLength { get; init; } = DefaultSnapLength;
+    public long MaxOutputBytes { get; init; } = DefaultMaxOutputBytes;
 
     /// <summary>Null when the limits are valid, otherwise a fixed message naming the limit (never the value given).</summary>
     public string? Validate()
@@ -36,6 +41,11 @@ public sealed record CaptureLimits
         if (SnapLength is < 1 or > MaxSnapLength)
         {
             return $"The snap length must be 1 to {MaxSnapLength} bytes.";
+        }
+
+        if (MaxOutputBytes is < 1 or > MaxOutputBytesCap)
+        {
+            return $"The output cap must be 1 to {MaxOutputBytesCap} bytes.";
         }
 
         return null;

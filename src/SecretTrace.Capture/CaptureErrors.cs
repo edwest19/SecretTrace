@@ -18,6 +18,7 @@ public static class CaptureErrors
     public const string ActivateFailed = "activate-failed";
     public const string ReadFailed = "read-failed";
     public const string ActivateWarning = "activate-warning";
+    public const string FileFailed = "file-failed";
 
     internal static string FromActivate(int status) => status switch
     {

@@ -776,8 +776,8 @@
   "edits": [
    {
     "file": "src/SecretTrace.Cli/Program.cs",
-    "old": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\")",
-    "new": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\", \"--promisc\")"
+    "old": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\", \"--max-output\")",
+    "new": "Only(options, \"--interface\", \"--key\", \"--out\", \"--duration\", \"--count\", \"--snaplen\", \"--max-output\", \"--promisc\")"
    }
   ]
  },
@@ -891,7 +891,7 @@
   "requirement": "ST-004",
   "what": "the session record says promiscuous mode was on",
   "expect": [
-   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "SessionTests.SessionRecord_MatchesVersionTwoByteForByte",
    "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface"
   ],
   "edits": [
@@ -907,7 +907,7 @@
   "requirement": "ST-004",
   "what": "the session record claims LAN visibility",
   "expect": [
-   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "SessionTests.SessionRecord_MatchesVersionTwoByteForByte",
    "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface"
   ],
   "edits": [
@@ -953,7 +953,7 @@
   "requirement": "ST-006",
   "what": "session timestamps have three fractional digits",
   "expect": [
-   "SessionTests.SessionRecord_MatchesVersionOneByteForByte",
+   "SessionTests.SessionRecord_MatchesVersionTwoByteForByte",
    "CaptureTests.Capture_StopsWhenTheDurationIsReached"
   ],
   "edits": [
@@ -1208,7 +1208,7 @@
  {
   "id": "FILE-c",
   "requirement": "ST-013",
-  "what": "a trace directory others can read is accepted",
+  "what": "a trace directory others can read is accepted (both owner-only checks removed: the capture's and the prune's)",
   "expect": [
    "CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused"
   ],
@@ -1217,6 +1217,11 @@
     "file": "src/SecretTrace.Capture/OwnerFiles.cs",
     "old": "return (File.GetUnixFileMode(path) & GroupOrOther) != 0",
     "new": "return (File.GetUnixFileMode(path) & UnixFileMode.OtherWrite) != 0"
+   },
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "if ((directory.UnixFileMode & GroupOrOther) != 0)",
+    "new": "if ((directory.UnixFileMode & UnixFileMode.OtherWrite) != 0)"
    }
   ]
  },
@@ -1293,6 +1298,313 @@
     "file": "src/SecretTrace.Capture/CaptureRunner.cs",
     "old": "                case ReadOutcome.Ended when cancellation.IsCancellationRequested:\n                    return StopReasons.Cancelled;\n",
     "new": ""
+   }
+  ]
+ },
+ {
+  "id": "OUT-a",
+  "requirement": "ST-008",
+  "what": "a line that exactly fills the output cap is refused",
+  "expect": [
+   "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "if (outputBytes + lineBytes > limits.MaxOutputBytes)",
+    "new": "if (outputBytes + lineBytes >= limits.MaxOutputBytes)"
+   }
+  ]
+ },
+ {
+  "id": "OUT-b",
+  "requirement": "ST-008",
+  "what": "the line feed is not counted against the output cap",
+  "expect": [
+   "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "ObservationJsonl.Serialize(observation)) + 1; // + LF",
+    "new": "ObservationJsonl.Serialize(observation)); // + LF"
+   }
+  ]
+ },
+ {
+  "id": "OUT-c",
+  "requirement": "ST-008",
+  "what": "the default output cap is 10 MiB instead of 10 MB",
+  "expect": [
+   "LimitsTests.OutputCap_DefaultsToTenMillionBytes_WithAOneBillionByteCap",
+   "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "public const long DefaultMaxOutputBytes = 10_000_000;",
+    "new": "public const long DefaultMaxOutputBytes = 10_485_760;"
+   }
+  ]
+ },
+ {
+  "id": "OUT-d",
+  "requirement": "ST-008",
+  "what": "the 1 GB hard cap on output is not checked",
+  "expect": [
+   "LimitsTests.OutputCap_DefaultsToTenMillionBytes_WithAOneBillionByteCap",
+   "LimitsTests.Cli_ReadsAndChecksTheOutputCap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureLimits.cs",
+    "old": "MaxOutputBytes is < 1 or > MaxOutputBytesCap",
+    "new": "MaxOutputBytes is < 1"
+   }
+  ]
+ },
+ {
+  "id": "OUT-e",
+  "requirement": "ST-008",
+  "what": "the CLI reads --max-output but ignores it",
+  "expect": [
+   "LimitsTests.Cli_ReadsAndChecksTheOutputCap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "SnapLength = snap, MaxOutputBytes = maxOutput };",
+    "new": "SnapLength = snap };"
+   }
+  ]
+ },
+ {
+  "id": "OUT-f",
+  "requirement": "ST-008",
+  "what": "the session record reports the line count as the byte count",
+  "expect": [
+   "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/SessionRecord.cs",
+    "old": "json.WriteNumber(\"observationBytes\", ObservationBytes);",
+    "new": "json.WriteNumber(\"observationBytes\", ObservationsWritten);"
+   }
+  ]
+ },
+ {
+  "id": "SOAK-a",
+  "requirement": "ST-008",
+  "what": "every frame's bytes are kept, so memory grows with the frame count",
+  "expect": [
+   "LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "    private readonly byte[] buffer;\n",
+    "new": "    private readonly byte[] buffer;\n    private readonly List<byte[]> kept = [];\n"
+   },
+   {
+    "file": "src/SecretTrace.Capture/CaptureHandle.cs",
+    "old": "        data = buffer.AsMemory(0, captured);",
+    "new": "        kept.Add(buffer[..captured]);\n        data = buffer.AsMemory(0, captured);"
+   }
+  ]
+ },
+ {
+  "id": "SOAK-b",
+  "requirement": "ST-006",
+  "what": "the observation time comes from the wall clock instead of the frame",
+  "expect": [
+   "LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "new CapturedFrame(sequence, timestamp, handle.LinkType",
+    "new": "new CapturedFrame(sequence, DateTimeOffset.UtcNow, handle.LinkType"
+   }
+  ]
+ },
+ {
+  "id": "RET-a",
+  "requirement": "ST-013",
+  "what": "a capture exactly 7 days old is deleted",
+  "expect": [
+   "RetentionTests.Prune_DeletesOwnCapturesOlderThanSevenDaysAndKeepsTheRest"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "if (now - captured > KeepFor)",
+    "new": "if (now - captured >= KeepFor)"
+   }
+  ]
+ },
+ {
+  "id": "RET-b",
+  "requirement": "ST-013",
+  "what": "captures are kept for 6 days",
+  "expect": [
+   "RetentionTests.Prune_DeletesOwnCapturesOlderThanSevenDaysAndKeepsTheRest"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "TimeSpan.FromDays(7)",
+    "new": "TimeSpan.FromDays(6)"
+   }
+  ]
+ },
+ {
+  "id": "RET-c",
+  "requirement": "ST-013",
+  "what": "symbolic links with a capture name are deleted",
+  "expect": [
+   "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "entry is not FileInfo file || file.LinkTarget is not null ||",
+    "new": "entry is not FileInfo file ||"
+   }
+  ]
+ },
+ {
+  "id": "RET-d",
+  "requirement": "ST-013",
+  "what": "the file name match accepts upper-case and 7-digit ids",
+  "expect": [
+   "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "-[0-9a-f]{8}\\.",
+    "new": "-[0-9a-fA-F]{7,8}\\."
+   }
+  ]
+ },
+ {
+  "id": "RET-e",
+  "requirement": "ST-013",
+  "what": "pruning recurses into subdirectories",
+  "expect": [
+   "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "RecurseSubdirectories = false,",
+    "new": "RecurseSubdirectories = true,"
+   }
+  ]
+ },
+ {
+  "id": "RET-f",
+  "requirement": "ST-013",
+  "what": "a trace directory that is a symbolic link is pruned",
+  "expect": [
+   "RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "if (directory.LinkTarget is not null)",
+    "new": "if (directory.LinkTarget is null && directory.LinkTarget is not null)"
+   }
+  ]
+ },
+ {
+  "id": "RET-g",
+  "requirement": "ST-013",
+  "what": "a group-readable trace directory is pruned",
+  "expect": [
+   "RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "if ((directory.UnixFileMode & GroupOrOther) != 0)",
+    "new": "if ((directory.UnixFileMode & UnixFileMode.OtherWrite) != 0)"
+   }
+  ]
+ },
+ {
+  "id": "RET-h",
+  "requirement": "ST-013",
+  "what": "a capture no longer prunes before writing",
+  "expect": [
+   "RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "PruneResult pruned = Retention.Prune(request.OutputDirectory, started);",
+    "new": "PruneResult pruned = new(0, 0, null);"
+   }
+  ]
+ },
+ {
+  "id": "RET-i",
+  "requirement": "ST-013",
+  "what": "the prune command reports the kept count as deleted",
+  "expect": [
+   "RetentionTests.CliPrune_ReportsWhatItDeleted"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "$\"Deleted {pruned.Deleted} capture files",
+    "new": "$\"Deleted {pruned.Kept} capture files"
+   }
+  ]
+ },
+ {
+  "id": "SES2-a",
+  "requirement": "ST-006",
+  "what": "the session record says version 1",
+  "expect": [
+   "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/SessionRecord.cs",
+    "old": "public const int Version = 2;",
+    "new": "public const int Version = 1;"
+   }
+  ]
+ },
+ {
+  "id": "ROOT-a",
+  "requirement": "ST-008",
+  "what": "keygen and prune run as root",
+  "expect": [
+   "CapturePrivilegeTests.KeygenAndPrune_RefuseToRunAsRoot"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "(isRoot?.Invoke() ?? false)",
+    "new": "(isRoot is null)"
+   }
+  ]
+ },
+ {
+  "id": "FILEERR-a",
+  "requirement": "ST-007",
+  "what": "file errors during a capture are no longer caught, so the exception text (with paths) reaches the console",
+  "expect": [
+   "CapturePrivacyTests.FileErrors_StopWithAFixedMessageThatNamesNoPath"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureCommand.cs",
+    "old": "catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)",
+    "new": "catch (Exception ex) when (ex is OutOfMemoryException)"
    }
   ]
  }

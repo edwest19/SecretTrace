@@ -7,7 +7,8 @@ namespace SecretTrace.Cli;
 /// <summary>
 /// secrettrace interfaces
 /// secrettrace keygen --key FILE
-/// secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES]
+/// secrettrace prune --out DIR
+/// secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]
 /// </summary>
 internal static class Program
 {
@@ -15,8 +16,9 @@ internal static class Program
         "Usage:\n"
         + "  secrettrace interfaces\n"
         + "  secrettrace keygen --key FILE\n"
-        + "  secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES]\n"
-        + "Capture is passive: promiscuous mode is always off. Defaults: 60 s, 1000 packets, 128 bytes.\n";
+        + "  secrettrace prune --out DIR\n"
+        + "  secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]\n"
+        + "Capture is passive: promiscuous mode is always off. Defaults: 60 s, 1000 packets, 128 bytes, 10,000,000 bytes of output.\n";
 
     private static int Main(string[] args)
     {
@@ -32,10 +34,11 @@ internal static class Program
             cancellation.Cancel();
         });
 
-        return Run(args, Console.Out, new LibpcapAdapter(), () => new CaptureCommand(), cancellation.Token);
+        return Run(args, Console.Out, new LibpcapAdapter(), () => new CaptureCommand(), cancellation.Token,
+            isRoot: () => new Privileges().Check() != PrivilegeState.NotRoot);
     }
 
-    internal static int Run(string[] args, TextWriter console, LibpcapAdapter adapter, Func<CaptureCommand> captureCommand, CancellationToken cancellation)
+    internal static int Run(string[] args, TextWriter console, LibpcapAdapter adapter, Func<CaptureCommand> captureCommand, CancellationToken cancellation, Func<bool>? isRoot = null)
     {
         if (args.Length == 0)
         {
@@ -49,6 +52,14 @@ internal static class Program
             return 2;
         }
 
+        // keygen and prune only touch the owner's own files, so they never run as root (README "Privileges"): a key or
+        // a deletion made as root would leave root-owned files or act with more rights than needed.
+        if (args[0] is "keygen" or "prune" && (isRoot?.Invoke() ?? false))
+        {
+            console.WriteLine("Run keygen and prune without sudo, as your own account.");
+            return 2;
+        }
+
         switch (args[0])
         {
             case "interfaces" when options.Count == 0:
@@ -57,11 +68,15 @@ internal static class Program
                 string? keyError = OwnerFiles.CreateKey(keyPath);
                 console.WriteLine(keyError ?? "Created a new 32-byte pseudonym key, readable only by you. Keep it outside the repository.");
                 return keyError is null ? 0 : 1;
-            case "capture" when Only(options, "--interface", "--key", "--out", "--duration", "--count", "--snaplen")
+            case "prune" when Only(options, "--out") && options.TryGetValue("--out", out string? traceDirectory):
+                PruneResult pruned = Retention.Prune(traceDirectory, DateTimeOffset.UtcNow);
+                console.WriteLine(pruned.Error ?? $"Deleted {pruned.Deleted} capture files older than 7 days; kept {pruned.Kept}.");
+                return pruned.Error is null ? 0 : 1;
+            case "capture" when Only(options, "--interface", "--key", "--out", "--duration", "--count", "--snaplen", "--max-output")
                 && options.TryGetValue("--key", out string? key) && options.TryGetValue("--out", out string? output):
                 if (!TryReadLimits(options, out CaptureLimits? limits))
                 {
-                    console.WriteLine("--duration, --count and --snaplen take whole numbers.");
+                    console.WriteLine("--duration, --count, --snaplen and --max-output take whole numbers.");
                     return 2;
                 }
 
@@ -113,13 +128,25 @@ internal static class Program
         limits = new CaptureLimits();
         if (!TryReadInt(options, "--duration", CaptureLimits.DefaultDurationSeconds, out int duration)
             || !TryReadInt(options, "--count", CaptureLimits.DefaultPacketCount, out int count)
-            || !TryReadInt(options, "--snaplen", CaptureLimits.DefaultSnapLength, out int snap))
+            || !TryReadInt(options, "--snaplen", CaptureLimits.DefaultSnapLength, out int snap)
+            || !TryReadLong(options, "--max-output", CaptureLimits.DefaultMaxOutputBytes, out long maxOutput))
         {
             return false;
         }
 
-        limits = new CaptureLimits { DurationSeconds = duration, PacketCount = count, SnapLength = snap };
+        limits = new CaptureLimits { DurationSeconds = duration, PacketCount = count, SnapLength = snap, MaxOutputBytes = maxOutput };
         return true;
+    }
+
+    private static bool TryReadLong(Dictionary<string, string> options, string name, long fallback, out long value)
+    {
+        if (!options.TryGetValue(name, out string? text))
+        {
+            value = fallback;
+            return true;
+        }
+
+        return long.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out value);
     }
 
     private static bool TryReadInt(Dictionary<string, string> options, string name, int fallback, out int value)
