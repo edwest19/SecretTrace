@@ -60,7 +60,7 @@ live run; then the M4 plan (ST-011).
 - Owner switched win10dev to `main` (3669108): 82 of 82 passed.
 - Owner approved the plan and dropping link type 101. Fixed D1 (README revision 0.5, `LinkTypes.Raw` = 12), added status
   rows for ST-001, ST-009 and ST-011 and a test that every README requirement has one (P2), caught file errors in
-  `prune` with a fixed message (the known M3 gap), merged the review's draft CLAUDE.md (the owner's copy) with this session's additions (I1, I3, I4, I7, I8, I9) and this section (I6).
+  `prune` with a fixed message (the known M3 gap), merged the review's draft CLAUDE.md (the owner's copy) with this session's additions (I1, I3, I4, I7, I8, I9), and rewrote this section (I6).
   4 tests and 4 breaks added; 86 of 86 pass in the cloud workspace (SDK 10.0.405).
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M3 approval
