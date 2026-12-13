@@ -9,19 +9,19 @@ Rewritten in full each session; dated history is in the session log below.
 
 - **Milestones:** M0, M1, M2 (parser and JSONL) and M3 are merged; M0, M1 and M3 have recorded owner approval in the README
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
-  **M4 (ST-011)** is built on branch `claude/project-thread-vywl0p` and waits for its pull request and the owner's merge.
-- **README:** revision 0.6 (2026-12-13, in the M4 pull request): SecretModel's HMM core is copied into SecretTrace.Model;
+  M4 (ST-011) was merged by the owner on 2026-12-13 at 22:00 UTC (PR #14, main 6bd47cd), which approves M4 and README 0.6.
+- **README:** revision 0.6 (2026-12-13, approved by the merge of PR #14): SecretModel's HMM core is copied into SecretTrace.Model;
   ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
-- **Last commit read:** 9c448af on `main` (PR #13 merged: ST-004 PASS).
+- **Last commit read:** 6bd47cd on `main` (PR #14 merged: M4).
 - **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
   HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
   (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
-  also deletes `ID.symbols.jsonl`. 136 tests; 145 breaks, all seen failing in the clean run from d4bfd64. Not run on
-  win10dev yet.
+  also deletes `ID.symbols.jsonl`. 136 tests; 145 breaks, all seen failing in the clean run from d4bfd64. On win10dev,
+  136 of 136 tests pass and `symbols` gave 1 sequence of 615 symbols from baseline capture 1 (finding 2026-12-13-M4-01).
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
-  10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` was on
-  `main` at 3ff9162 with 86 of 86 tests passing (2026-12-13).
+  10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
+  `main` at 6bd47cd with 136 of 136 tests passing, republished to `~/.local/lib/secrettrace` (2026-12-13).
 - **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; the capture adapter is
   an own minimal libpcap binding (owner decisions, 2026-12-12).
 - **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status".
@@ -42,13 +42,12 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. M4 pull request: merging it approves M4 and README revision 0.6 (standing rule).
-2. Symbol contract details the owner may want to change before M5: the wire-length bins (100, 300, 1000 bytes, chosen
+1. Symbol contract details the owner may want to change before M5: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
-3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
+2. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
-4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
+3. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
 
 ## Blockers
 
@@ -56,12 +55,16 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-After the M4 merge: the owner pulls, tests and republishes on win10dev and runs `secrettrace symbols` on one baseline
-capture, pasting back only the printed counts. Baseline captures continue (one `sudo` capture of up to 1 hour at a time;
-docs/PACKET_CAPTURE.md); ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC);
-the ST-007 live run; then the M5 plan (training and evaluation on real baseline data).
+The M5 plan (training and evaluation on the real baseline), presented with requirement IDs before any code. Baseline captures
+continue (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md), and `symbols` can be run on each. ST-013 live
+deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC); the ST-007 live run.
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M4 on win10dev
+
+- Owner merged PR #14 (M4, README 0.6) at 22:00 UTC, then on win10dev pulled 6bd47cd, ran 136 of 136 tests, republished and ran
+  `symbols` on baseline capture 1: 1 sequence, 615 symbols, 0 left out (finding 2026-12-13-M4-01).
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M4
 
