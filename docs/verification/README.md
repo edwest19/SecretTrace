@@ -82,3 +82,15 @@ python3 -I tools/golden/pseudonyms.py
   FILE-c now breaks both checks; run alone, its expected tests fail.
 - Breaks, clean run from commit 5c4b261 (no `--allow-uncommitted`): baseline 82 passed; all 105 breaks made every expected
   test fail. This is the run recorded in [break-run.json](break-run.json).
+
+### 2026-12-13, Claude's cloud Linux workspace, ST-009 follow-up (D1, P2, prune file errors)
+
+- .NET SDK 10.0.405 in user space. `dotnet test SecretTrace.slnx -c Release`: 86 passed (82 earlier, 4 new), 0 failed.
+  Before the matrix was updated, the new `CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement` failed naming ST-001,
+  ST-009 and ST-011, the three rows the review found missing.
+- 4 new breaks (LT-b, PRUNEERR-a, PRUNEERR-b, VER-c), 109 in all. First run of the 4 (`--allow-uncommitted`): baseline 86
+  passed; each made its expected tests fail.
+- Breaks, clean run from commit 706a8e6 (no `--allow-uncommitted`): baseline 86 passed; all 109 breaks made every expected
+  test fail. This is the run recorded in [break-run.json](break-run.json).
+- The prune test injects the failing delete, because a permission failure cannot be made in a workspace that runs as root.
+  No raw-IP interface was captured; live raw-IP capture on win10dev is NOT RUN.

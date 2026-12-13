@@ -1607,5 +1607,66 @@
     "new": "catch (Exception ex) when (ex is OutOfMemoryException)"
    }
   ]
+ },
+ {
+  "id": "LT-b",
+  "requirement": "ST-005",
+  "what": "raw IP is matched as savefile LINKTYPE_RAW 101 again, so frames from a live raw-IP handle (DLT_RAW 12) are counted as unsupported",
+  "expect": [
+   "HeaderParserTests.LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux",
+   "CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/LinkTypes.cs",
+    "old": "public const int Raw = 12;",
+    "new": "public const int Raw = 101;"
+   }
+  ]
+ },
+ {
+  "id": "PRUNEERR-a",
+  "requirement": "ST-008",
+  "what": "file errors during a prune are no longer caught, so the exception (and its text, with paths) escapes",
+  "expect": [
+   "RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)",
+    "new": "catch (Exception ex) when (ex is OutOfMemoryException)"
+   }
+  ]
+ },
+ {
+  "id": "PRUNEERR-b",
+  "requirement": "ST-008",
+  "what": "a failed prune shows the exception's own text, which can name a path",
+  "expect": [
+   "RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/Retention.cs",
+    "old": "return new PruneResult(deleted, kept, DeleteFailed(deleted));",
+    "new": "return new PruneResult(deleted, kept, ex.Message);"
+   }
+  ]
+ },
+ {
+  "id": "VER-c",
+  "requirement": "ST-010",
+  "what": "a README requirement loses its row in the matrix's requirement status table",
+  "expect": [
+   "VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement"
+  ],
+  "edits": [
+   {
+    "file": "docs/verification/coverage-matrix.md",
+    "old": "| ST-001 | PASS |",
+    "new": "| (removed) | PASS |"
+   }
+  ]
  }
 ]

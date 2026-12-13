@@ -119,6 +119,46 @@ public sealed class RetentionTests
         Assert.IsEmpty(Directory.GetFileSystemEntries(folder.TraceDirectory));
     }
 
+    /// <summary>
+    /// A delete that fails (a file the owner cannot remove, a full or read-only file system) stops the prune with a fixed
+    /// message: no exception escapes, the exception's text (which can name a path) is never shown, and the files already
+    /// deleted are counted. The failing delete is injected, because a permission failure cannot be made under root.
+    /// </summary>
+    [TestMethod]
+    public void Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath()
+    {
+        foreach (Func<string, Exception> failure in new Func<string, Exception>[]
+        {
+            text => new IOException(text),
+            text => new UnauthorizedAccessException(text),
+        })
+        {
+            using var folder = new TempFolder();
+            folder.Trace("c-20200101T000000Z-0a0b0c0d.jsonl");
+            folder.Trace("c-20200101T000000Z-0a0b0c0d.session.json");
+            int calls = 0;
+
+            PruneResult result = Retention.Prune(folder.TraceDirectory, Now, file =>
+            {
+                if (++calls == 2)
+                {
+                    throw failure($"{SyntheticFrames.SecretMarker} {file.FullName}");
+                }
+
+                file.Delete();
+            });
+
+            Assert.AreEqual(1, result.Deleted);
+            Assert.IsNotNull(result.Error);
+            Assert.AreEqual(
+                "A file in the trace directory could not be read or deleted (file-failed); 1 capture files were deleted before that.",
+                result.Error);
+            Assert.DoesNotContain(SyntheticFrames.SecretMarker, result.Error);
+            Assert.DoesNotContain(folder.Root, result.Error);
+            Assert.HasCount(1, Directory.GetFileSystemEntries(folder.TraceDirectory));
+        }
+    }
+
     private sealed class TempFolder : IDisposable
     {
         public TempFolder()

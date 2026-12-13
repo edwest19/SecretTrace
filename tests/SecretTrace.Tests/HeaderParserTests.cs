@@ -58,6 +58,24 @@ public sealed class HeaderParserTests
         Assert.IsNull(three.IpVersion);
     }
 
+    /// <summary>
+    /// The supported link types are the DLT values <c>pcap_datalink()</c> returns on Linux. Expected numbers come from
+    /// https://www.tcpdump.org/linktypes.html (LINKTYPE_RAW 101 is stored as DLT_RAW, 12 on Linux) and libpcap 1.10.4's
+    /// pcap/dlt.h, as probed in docs/findings/2026-12-13-ST-009-independent-review.md (D1); not from the C# under test.
+    /// </summary>
+    [TestMethod]
+    public void LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux()
+    {
+        int[] supported = [1, 12, 113, 228, 229, 276];
+        foreach (int value in supported)
+        {
+            Assert.IsTrue(LinkTypes.IsSupported(value), $"link type {value}");
+        }
+
+        Assert.IsFalse(LinkTypes.IsSupported(101), "101 is the savefile number; a live handle never reports it on Linux");
+        Assert.IsFalse(LinkTypes.IsSupported(14), "14 is DLT_RAW only on OpenBSD");
+    }
+
     [TestMethod]
     public void OtherLinkTypes_LinuxCookedAndRawIp_AreParsed()
     {
