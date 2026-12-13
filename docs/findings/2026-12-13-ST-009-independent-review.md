@@ -293,4 +293,4 @@ Conclusion / status / next safe action:
   Then a session implements the agreed D1 fix with tests and a break, through a pull request. A useful check after the new
   CLAUDE.md is committed: start a fresh Claude Code session with only "Read CLAUDE.md and begin" and record where it goes.
 
-Owner approval:
+Owner approval: accepted by the owner (edwest19) on 2026-12-13 at 17:54 UTC, in the project thread: ST-009 is PASS. D1, I1, I3, I4, I6 to I9 and P2 were addressed in PR #10 (merged 2026-12-13). D2, I2, I5, P1, P3, P4 and P5 are still open.

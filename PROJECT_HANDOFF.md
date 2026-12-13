@@ -11,7 +11,8 @@ Rewritten in full each session; dated history is in the session log below.
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
 - **README:** revision 0.5 (2026-12-13): ST-005 raw IP is link type 12 (`DLT_RAW`), not 101. Owner approved in the
   project thread.
-- **Last commit read:** 3669108 on `main` (PR #9, the owner's ST-009 independent review).
+- **Last commit read:** 99d2fe7 on `main` (PR #10 merged: ST-009 follow-up).
+- **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
   `main` (3669108); 82 of 82 tests passed there on 2026-12-13.
@@ -45,12 +46,16 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner reviews and merges the ST-009 follow-up PR (D1, matrix rows, prune file errors, CLAUDE.md). Then, in the
-owner's order: baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md);
+In the owner's order: baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md);
 ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19); the owner's read of ST-004; the ST-007
 live run; then the M4 plan (ST-011).
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-009 acceptance
+
+- Owner approved and merged PR #10 (main 99d2fe7) and accepted ST-009 as PASS at 17:54 UTC. Recorded in the review's
+  approval line, the coverage matrix and this handoff.
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, ST-009 follow-up
 
