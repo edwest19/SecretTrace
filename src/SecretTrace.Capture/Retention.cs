@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; file errors caught 2026-12-13. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; file errors caught 2026-12-13; symbol files are own names from M4, 2026-12-13. AI-generated.
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -10,7 +10,7 @@ public sealed record PruneResult(int Deleted, int Kept, string? Error);
 /// <summary>
 /// ST-013 retention: captures are kept for 7 days, then deleted (owner decision 2026-12-12: a rolling 7-day baseline).
 /// The deletion boundary is strict. Only regular files directly inside the trace directory whose names are exactly
-/// SecretTrace's own (<c>c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl</c> or <c>.session.json</c>) are candidates; their age comes
+/// SecretTrace's own (<c>c-yyyyMMddTHHmmssZ-xxxxxxxx.jsonl</c>, <c>.session.json</c> or, from M4, <c>.symbols.jsonl</c>) are candidates; their age comes
 /// from the capture id in the name, not from file times. Subdirectories, symbolic links, any other name and anything
 /// outside the directory are never touched, and a trace directory that is a link or that others can use is refused.
 /// A file that cannot be read or deleted stops the prune with a fixed message that names no path (ST-008).
@@ -85,6 +85,9 @@ public static partial class Retention
     private static string DeleteFailed(int deleted) =>
         $"A file in the trace directory could not be read or deleted (file-failed); {deleted} capture files were deleted before that.";
 
+    /// <summary>True when the text is exactly a capture id SecretTrace gives (<c>c-yyyyMMddTHHmmssZ-xxxxxxxx</c>).</summary>
+    public static bool IsCaptureId(string text) => !text.Contains('.') && TryReadCaptureTime(text + ".jsonl", out _);
+
     /// <summary>Reads the start time from a name SecretTrace gives its own files; false for any other name.</summary>
     internal static bool TryReadCaptureTime(string name, out DateTimeOffset captured)
     {
@@ -95,6 +98,6 @@ public static partial class Retention
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out captured);
     }
 
-    [GeneratedRegex(@"\Ac-(\d{8}T\d{6}Z)-[0-9a-f]{8}\.(?:jsonl|session\.json)\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\Ac-(\d{8}T\d{6}Z)-[0-9a-f]{8}\.(?:jsonl|session\.json|symbols\.jsonl)\z", RegexOptions.CultureInvariant)]
     private static partial Regex OwnFileName();
 }

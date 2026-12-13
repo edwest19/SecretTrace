@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; requirement status check added 2026-12-13. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; requirement status check added 2026-12-13; class names with digits matched 2026-12-13 (M4). AI-generated.
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -76,7 +76,8 @@ public sealed partial class VerificationTests
         throw new InvalidOperationException("SecretTrace.slnx was not found above the test output folder.");
     }
 
-    [GeneratedRegex(@"\b[A-Za-z]+Tests\.[A-Za-z0-9_]+\b")]
+    // A class name may hold digits (SplitMix64Tests, M4).
+    [GeneratedRegex(@"\b[A-Za-z][A-Za-z0-9]*Tests\.[A-Za-z0-9_]+\b")]
     private static partial Regex TestReference();
 
     [GeneratedRegex(@"^\| (ST-\d{3}) \| ", RegexOptions.Multiline)]
