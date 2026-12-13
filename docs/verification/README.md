@@ -80,4 +80,5 @@ python3 -I tools/golden/pseudonyms.py
 - Breaks, first run (`--allow-uncommitted`): baseline 82 passed; 104 of 105 made every expected test fail. FILE-c (a shared
   trace directory allowed) did not: the new retention check also refuses a shared directory, so the capture still stopped.
   FILE-c now breaks both checks; run alone, its expected tests fail.
-- The clean run from the M3 commit is to be recorded in [break-run.json](break-run.json) before the PR.
+- Breaks, clean run from commit 5c4b261 (no `--allow-uncommitted`): baseline 82 passed; all 105 breaks made every expected
+  test fail. This is the run recorded in [break-run.json](break-run.json).
