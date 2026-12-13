@@ -42,7 +42,7 @@ The record is one line of UTF-8 JSON ended by one LF, fields in this order, no s
 | `errors`, `warnings` | fixed codes only (`permission-denied`, `no-such-device`, `interface-not-up`, `activate-failed`, `create-failed`, `setup-failed`, `read-failed`; `activate-warning`). libpcap's own error text is never written, because it can name devices or addresses. |
 | `visibility` | always `selected-interface-only`: the capture shows only what reached that one interface. On Windows 10, WSL2 uses NAT, so that is WSL's own traffic, not the Windows host's or other devices' (ST-004). |
 
-## Session record version 2 (proposed in M3, 2026-12-12; needs owner approval)
+## Session record version 2 (owner approved 2026-12-13, README revision 0.4)
 Written by Claude (Claude Opus 5.5) for ST-008 and ST-013. Replaces version 1 for every new capture. The same as version 1
 except:
 

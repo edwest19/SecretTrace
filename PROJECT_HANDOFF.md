@@ -5,11 +5,11 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Current state
 
-- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). **M3 in progress** (plan approved 2026-12-12 23:22 UTC; retention: rolling 7 days, baseline included). M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
-- **README:** revision 0.2, approved by the owner 2026-12-12 (revision table in README).
+- **Milestone:** M0 approved by the owner 2026-12-12. **M1 approved by the owner 2026-12-12** (PR #5 merged; README revision 0.3). **M3 approved by the owner 2026-12-13** (PR #7 merged; README revision 0.4; session record version 2). From 2026-12-13, the owner's merge of a milestone PR is the owner's approval of that milestone. M2 (parser and JSONL) was allowed to run first and is merged (PR #1); see docs/verification/coverage-matrix.md for its status.
+- **README:** revision 0.4, approved by the owner 2026-12-13 (revision table in README).
 - **ST-001:** met for win10dev, accepted by the owner 2026-12-12 (PR #2, docs/findings/2026-12-12-ST-001-environment-probe.md).
 - **Dependencies:** SecretTrace.Core takes no packages (owner decision 2026-12-12); tests use MSTest 4.0.2. Capture adapter: own minimal libpcap binding, no SharpPcap (owner decision, 2026-12-12 19:16 UTC).
-- **Last commit read:** 3b0a3ec on `main`.
+- **Last commit read:** f8a6a6b on `main`.
 
 ## Owner decisions, 2026-12-12
 
@@ -29,11 +29,17 @@ Read this after README.md and before any work. Update it at the end of every ses
 
 ## Next safe action
 
-With the owner's approval, push the M3 change and open a pull request. Then the owner runs, on win10dev: a capture with a small
-`--max-output`, `secrettrace prune`, and baseline captures (one `sudo` capture of up to 1 hour at a time). Session record v2 needs
-the owner's approval.
+The owner runs baseline captures on win10dev (one `sudo` capture of up to 1 hour at a time; docs/PACKET_CAPTURE.md). Open items:
+ST-013 live deletion (seen once the first baseline files are older than 7 days); ST-004 needs the owner's read of the visibility
+evidence; ST-007 live run; IO errors inside standalone `prune` are not yet caught. Then plan M4 (HMM/adapter decision).
 
 ## Session log
+
+### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M3 approval
+
+- PR #7 merged by the owner 01:57 UTC. Owner ran the live checks on win10dev (docs/findings/2026-12-13-M3-01-live-output-cap-and-prune.md):
+  output cap PASS, prune as owner PASS, prune under sudo refused. Owner approved M3 and session record v2 at 02:05 UTC, and said a
+  merged milestone PR counts as approval from now on. Recorded as README revision 0.4.
 
 ### 2026-12-12, Claude (Claude Opus 5.5), cloud workspace, M3
 
