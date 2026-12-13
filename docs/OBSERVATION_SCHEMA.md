@@ -94,3 +94,31 @@ order:
 `firstSequence` and `startUtc` are the `sequence` and `timestampUtc` of the sequence's first symbol. The command runs
 without sudo, as the owner, and refuses root. It writes nothing if any line breaks the observation schema, and its
 messages name no path and repeat no value from the file. Retention (ST-013) deletes the symbol file with its capture.
+
+## Baseline model and scores (owner approved plan 2026-12-13, README revision 0.7)
+Written by Claude (Claude Opus 5.5) for ST-014 to ST-016, M5.
+
+`secrettrace train --out DIR --model FILE [--until ID]` reads every `c-yyyyMMddTHHmmssZ-xxxxxxxx.symbols.jsonl` directly in
+the owner-only trace directory, in name order (time order), up to and including capture `ID` when `--until` is given. Each line
+must be exactly what `symbols` writes (contract version 1, symbols 0 to 239, canonical form); otherwise no model is written and the
+message names the file's position, the line number and the field, never the value. It trains one HMM from SplitMix64 seed 1, 5
+states and 240 symbols, at most 50 Baum-Welch iterations, stopping when the total log-likelihood rises by less than 1e-6. Then
+the emission floor: every emission row becomes `0.999 * b + 0.001 / 240`, so a symbol never seen in training keeps a small
+probability. The model is written to `FILE` in the `secretmodel-hmm` version 1 format (docs/formats/hmm-model-v1.md), owner-only
+(mode 600), never overwritten. Retention does not delete model files (owner choice 2026-12-13, "keep for now").
+
+`secrettrace score --out DIR --model FILE --capture ID` scores each sequence of `DIR/ID.symbols.jsonl` as its natural-log
+likelihood divided by its length (higher is more typical) and prints, with four decimals:
+
+```
+Sequence 1: 615 symbols, average log-likelihood per symbol -1.2345
+Probe all-239: 60 symbols, average log-likelihood per symbol -12.3456
+Probe alternating-239-0: 60 symbols, average log-likelihood per symbol -7.8901
+Probe uniform-random: 60 symbols, average log-likelihood per symbol -9.0123
+Summary: 1 sequences; lowest -1.2345, median -1.2345, highest -1.2345.
+```
+
+(The numbers above are an example of the form only.) The probes are fixed synthetic sequences of 60 symbols: all symbol 239;
+239 and 0 alternating; and SplitMix64 seed 1, each output modulo 240. A threshold is chosen afterwards, as a percentile of
+held-out scores, and reported in a finding; nothing alerts or blocks, and a low score is not proof of intrusion.
+

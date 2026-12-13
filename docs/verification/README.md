@@ -108,3 +108,13 @@ python3 -I tools/golden/pseudonyms.py
 - Breaks, clean run from commit d4bfd64 (no `--allow-uncommitted`): baseline 136 passed; all 145 breaks made every
   expected test fail. This is the run recorded in [break-run.json](break-run.json).
 - Not run on win10dev: the `symbols` command on a real capture.
+
+### 2026-12-13, Claude's cloud Linux workspace, M5 code (ST-014 to ST-016: train, score, probes)
+
+- .NET SDK 10.0.405 in user space. `dotnet test SecretTrace.slnx -c Release`: 146 passed (136 earlier, 10 new), 0 failed. The
+  new bad-line case first failed with an exception: the symbol reader asked a JSON string for a number, which throws. Fixed
+  (the value kind is checked first) and covered by SYMR-d.
+- 16 new breaks (MOD-a to MOD-f, SYMR-a to SYMR-d, TRAIN-a, TRAIN-b, SCORE-a to SCORE-c, ROOT-c), 161 in all. First run of the
+  16 (`--allow-uncommitted`): baseline 146 passed; 15 made their expected tests fail; SCORE-b did not build (unused `e`, the
+  same mistake as SYM-l). SCORE-b was changed to keep `e` and rerun alone: its expected test failed.
+- All data is synthetic. Not run on win10dev: training and scoring on real baseline captures.

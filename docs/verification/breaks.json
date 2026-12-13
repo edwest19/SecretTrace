@@ -2249,5 +2249,249 @@
     "new": "@\"\\b[A-Za-z]+Tests\\."
    }
   ]
+ },
+ {
+  "id": "MOD-a",
+  "requirement": "ST-014",
+  "what": "the emission floor is zero, so a symbol never seen in training is impossible",
+  "expect": [
+   "ModelTests.Floor_HasTheDocumentedValues_AndKeepsEveryRowADistribution",
+   "ModelTests.Train_MakesUnseenSymbolsPossible_AndIsDeterministic"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "public const double FloorWeight = 0.001;",
+    "new": "public const double FloorWeight = 0.0;"
+   }
+  ]
+ },
+ {
+  "id": "MOD-b",
+  "requirement": "ST-014",
+  "what": "the floor is added without dividing by the symbol count, so rows no longer sum to 1",
+  "expect": [
+   "ModelTests.Floor_HasTheDocumentedValues_AndKeepsEveryRowADistribution",
+   "ModelTests.Train_MakesUnseenSymbolsPossible_AndIsDeterministic"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "+ FloorWeight / m;",
+    "new": "+ FloorWeight;"
+   }
+  ]
+ },
+ {
+  "id": "MOD-c",
+  "requirement": "ST-015",
+  "what": "the score is the whole log-likelihood, not the average per symbol",
+  "expect": [
+   "ModelTests.AverageLogLikelihood_IsTheLogLikelihoodPerSymbol"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "return model.LogLikelihood(symbols) / symbols.Length;",
+    "new": "return model.LogLikelihood(symbols);"
+   }
+  ]
+ },
+ {
+  "id": "MOD-d",
+  "requirement": "ST-016",
+  "what": "the random probe uses another seed",
+  "expect": [
+   "ModelTests.Probes_AreTheDocumentedFixedSequences"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "var random = new SplitMix64(1);",
+    "new": "var random = new SplitMix64(2);"
+   }
+  ]
+ },
+ {
+  "id": "MOD-e",
+  "requirement": "ST-016",
+  "what": "the all-239 probe is made of a typical symbol",
+  "expect": [
+   "ModelTests.Probes_AreTheDocumentedFixedSequences"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "Enumerable.Repeat(239, 60)",
+    "new": "Enumerable.Repeat(16, 60)"
+   }
+  ]
+ },
+ {
+  "id": "SYMR-a",
+  "requirement": "ST-014",
+  "what": "the reader accepts symbols above 239",
+  "expect": [
+   "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "|| symbol >= SymbolContract.SymbolCount)",
+    "new": ")"
+   }
+  ]
+ },
+ {
+  "id": "SYMR-b",
+  "requirement": "ST-014",
+  "what": "the reader no longer insists on the canonical form",
+  "expect": [
+   "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "if (Serialize(sequence) != line)",
+    "new": "if (Serialize(sequence) != line && line.Length < 0)"
+   }
+  ]
+ },
+ {
+  "id": "SYMR-c",
+  "requirement": "ST-014",
+  "what": "the reader accepts any contract version",
+  "expect": [
+   "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "|| version != SymbolContract.Version)",
+    "new": ")"
+   }
+  ]
+ },
+ {
+  "id": "SYMR-d",
+  "requirement": "ST-014",
+  "what": "the reader asks a string for a number, which throws instead of rejecting the line",
+  "expect": [
+   "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho",
+   "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "return element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out value);",
+    "new": "return element.TryGetInt32(out value);"
+   }
+  ]
+ },
+ {
+  "id": "TRAIN-a",
+  "requirement": "ST-014",
+  "what": "--until is ignored, so held-out captures are trained on",
+  "expect": [
+   "ModelTests.CliTrain_WritesAnOwnerOnlyModelOnce_HonoursUntil_AndRetentionKeepsTheModel"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "&& (last is null || t <= last))",
+    "new": ")"
+   }
+  ]
+ },
+ {
+  "id": "TRAIN-b",
+  "requirement": "ST-014",
+  "what": "the model file is created with the default mode and may overwrite",
+  "expect": [
+   "ModelTests.CliTrain_WritesAnOwnerOnlyModelOnce_HonoursUntil_AndRetentionKeepsTheModel"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "using (FileStream stream = OwnerFiles.CreateOwnerOnlyFile(modelPath))",
+    "new": "using (FileStream stream = new FileStream(modelPath, FileMode.Create))"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-a",
+  "requirement": "ST-015",
+  "what": "score does not check the model's symbol count",
+  "expect": [
+   "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "if (model.SymbolCount != SymbolContract.SymbolCount)",
+    "new": "if (model.SymbolCount < 0)"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-b",
+  "requirement": "ST-015",
+  "what": "a bad symbol line is echoed in the message",
+  "expect": [
+   "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "does not follow the symbol format ({e.Field}).",
+    "new": "does not follow the symbol format ({line} {e.Field})."
+   }
+  ]
+ },
+ {
+  "id": "ROOT-c",
+  "requirement": "ST-008",
+  "what": "train and score may run as root",
+  "expect": [
+   "ModelTests.CliTrainAndScore_RefuseToRunAsRoot"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "\"symbols\" or \"train\" or \"score\" &&",
+    "new": "\"symbols\" &&"
+   }
+  ]
+ },
+ {
+  "id": "SCORE-c",
+  "requirement": "ST-015",
+  "what": "sequence scores are printed with two decimals instead of four",
+  "expect": [
+   "ModelTests.CliScore_PrintsOnlyCountsAndScores"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "average log-likelihood per symbol {score:F4}\"));",
+    "new": "average log-likelihood per symbol {score:F2}\"));"
+   }
+  ]
+ },
+ {
+  "id": "MOD-f",
+  "requirement": "ST-016",
+  "what": "the score's sign is flipped, so odd sequences rank above typical ones",
+  "expect": [
+   "ModelTests.HeldOutTypicalSequences_ScoreAboveEveryProbe",
+   "ModelTests.AverageLogLikelihood_IsTheLogLikelihoodPerSymbol"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "return model.LogLikelihood(symbols) / symbols.Length;",
+    "new": "return -model.LogLikelihood(symbols) / symbols.Length;"
+   }
+  ]
  }
 ]

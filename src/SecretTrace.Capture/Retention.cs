@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; file errors caught 2026-12-13; symbol files are own names from M4, 2026-12-13. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; file errors caught 2026-12-13; symbol files are own names from M4, 2026-12-13; capture-time reader public for M5. AI-generated.
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -89,7 +89,7 @@ public static partial class Retention
     public static bool IsCaptureId(string text) => !text.Contains('.') && TryReadCaptureTime(text + ".jsonl", out _);
 
     /// <summary>Reads the start time from a name SecretTrace gives its own files; false for any other name.</summary>
-    internal static bool TryReadCaptureTime(string name, out DateTimeOffset captured)
+    public static bool TryReadCaptureTime(string name, out DateTimeOffset captured)
     {
         captured = default;
         Match match = OwnFileName().Match(name);

@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; symbols command added 2026-12-13 (M4). AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; symbols command added 2026-12-13 (M4); train and score added 2026-12-13 (M5). AI-generated.
 using System.Runtime.InteropServices;
 using SecretTrace.Capture;
 
@@ -9,6 +9,8 @@ namespace SecretTrace.Cli;
 /// secrettrace keygen --key FILE
 /// secrettrace prune --out DIR
 /// secrettrace symbols --out DIR --capture ID
+/// secrettrace train --out DIR --model FILE [--until ID]
+/// secrettrace score --out DIR --model FILE --capture ID
 /// secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]
 /// </summary>
 internal static class Program
@@ -19,6 +21,8 @@ internal static class Program
         + "  secrettrace keygen --key FILE\n"
         + "  secrettrace prune --out DIR\n"
         + "  secrettrace symbols --out DIR --capture ID\n"
+        + "  secrettrace train --out DIR --model FILE [--until ID]\n"
+        + "  secrettrace score --out DIR --model FILE --capture ID\n"
         + "  secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]\n"
         + "Capture is passive: promiscuous mode is always off. Defaults: 60 s, 1000 packets, 128 bytes, 10,000,000 bytes of output.\n";
 
@@ -54,11 +58,12 @@ internal static class Program
             return 2;
         }
 
-        // keygen, prune and symbols only touch the owner's own files, so they never run as root (README "Privileges"): a
-        // key, a deletion or a symbol file made as root would leave root-owned files or act with more rights than needed.
-        if (args[0] is "keygen" or "prune" or "symbols" && (isRoot?.Invoke() ?? false))
+        // keygen, prune, symbols, train and score only touch the owner's own files, so they never run as root (README
+        // "Privileges"): a key, a deletion, a symbol or model file made as root would leave root-owned files or act with
+        // more rights than needed.
+        if (args[0] is "keygen" or "prune" or "symbols" or "train" or "score" && (isRoot?.Invoke() ?? false))
         {
-            console.WriteLine("Run keygen, prune and symbols without sudo, as your own account.");
+            console.WriteLine("Run keygen, prune, symbols, train and score without sudo, as your own account.");
             return 2;
         }
 
@@ -77,6 +82,14 @@ internal static class Program
             case "symbols" when Only(options, "--out", "--capture")
                 && options.TryGetValue("--out", out string? symbolsDirectory) && options.TryGetValue("--capture", out string? captureId):
                 return SymbolsCommand.Run(symbolsDirectory, captureId, console);
+            case "train" when Only(options, "--out", "--model", "--until")
+                && options.TryGetValue("--out", out string? trainDirectory) && options.TryGetValue("--model", out string? trainModel):
+                options.TryGetValue("--until", out string? until);
+                return ModelCommands.Train(trainDirectory, trainModel, until, console);
+            case "score" when Only(options, "--out", "--model", "--capture")
+                && options.TryGetValue("--out", out string? scoreDirectory) && options.TryGetValue("--model", out string? scoreModel)
+                && options.TryGetValue("--capture", out string? scoreCapture):
+                return ModelCommands.Score(scoreDirectory, scoreModel, scoreCapture, console);
             case "capture" when Only(options, "--interface", "--key", "--out", "--duration", "--count", "--snaplen", "--max-output")
                 && options.TryGetValue("--key", out string? key) && options.TryGetValue("--out", out string? output):
                 if (!TryReadLimits(options, out CaptureLimits? limits))
