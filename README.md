@@ -2,7 +2,9 @@
 
 Passive network metadata collection for experimental behavioral modeling on Linux using C# and .NET. The long-term goal is a free, open-source intrusion detection aid for a home network, built from WSL2 network metadata and hidden Markov models. Part of the SecretBank research environment; SecretModel is the source of the HMM work. This repository is standalone and replaces the earlier `tools/SecretTrace` prototype in SecretBank.
 
-Status: approved specification, revision 0.7, 2026-12-13; this is the baseline. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
+Status: approved specification, revision 0.8, 2026-12-14; this is the baseline. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
+
+To evaluate, install and operate SecretTrace with the AI assistant you trust, start with OPERATING.md. It is guidance, not part of this specification; where the two differ, this README wins.
 
 ## Revisions
 
@@ -15,6 +17,7 @@ Status: approved specification, revision 0.7, 2026-12-13; this is the baseline. 
 | 0.5 | 2026-12-13 | ST-005: raw IP is link type 12 (`DLT_RAW`, the value `pcap_datalink()` returns on Linux), not 101 (`LINKTYPE_RAW`, the savefile number, which a live handle never reports). Link types are the values `pcap_datalink()` returns. From docs/findings/2026-12-13-ST-009-independent-review.md, D1. | Approved by the owner (edwest19), 2026-12-13 ("drop 101 as recommended") |
 | 0.6 | 2026-12-13 | M4: where the HMM code lives is decided: SecretModel's HMM core (HiddenMarkovModel, the `secretmodel-hmm` model file, SplitMix64) is copied into a new SecretTrace.Model project, with its golden tests, and is tailored to network data here (src/SecretTrace.Model/PROVENANCE.md). ST-011 names symbol contract version 1 (240 symbols) and the 60 s sequence split in docs/OBSERVATION_SCHEMA.md, and the offline `secrettrace symbols` command. Scope: the HMM core is no longer excluded; training on real data, thresholds and alerts remain M5. | Copy decision and M4 plan approved by the owner (edwest19), 2026-12-13 ("Copy SecretModel's HMM core here"; "ok great plan claude approved please proceed"); the wording is approved by the owner's merge of the M4 pull request |
 | 0.7 | 2026-12-13 | M5: new requirements ST-014 (train a baseline HMM offline, with an emission floor), ST-015 (score captures, printing only counts and scores) and ST-016 (evaluation against held-out captures and fixed synthetic probes; a threshold is a reported number, not an alert). Model files are not deleted by retention (owner choice, "keep for now"). | M5 plan approved by the owner (edwest19), 2026-12-13 ("yes ok plan is approved"); the wording is approved by the owner's merge of the M5 pull request |
+| 0.8 | 2026-12-14 | A pointer to OPERATING.md (operating documentation for people and the AI they trust). No requirement changed. | Approved by the owner (edwest19), 2026-12-14 |
 
 A revision is approved when the owner's name and date are entered in this table. Changes to the requirements require owner approval.
 
