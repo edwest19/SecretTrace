@@ -10,11 +10,15 @@ Rewritten in full each session; dated history is in the session log below.
 - **Milestones:** M0, M1, M2 (parser and JSONL) and M3 are merged; M0, M1 and M3 have recorded owner approval in the README
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
   M4 (ST-011) was merged by the owner on 2026-12-13 at 22:00 UTC (PR #14, main 6bd47cd), which approves M4 and README 0.6.
-  **M5 (ST-014 to ST-016)** code is built on branch `claude/project-thread-vywl0p` (plan approved 2026-12-13 22:14 UTC) and waits
-  for its pull request; the live evaluation waits for the owner's baseline captures.
+  **M5 (ST-014 to ST-016)** was merged by the owner (PR #16, main 2f61f04), which approves the M5 code and README 0.7; the live
+  evaluation (ST-016) waits for the owner's baseline captures.
+- **OPERATING.md** (2026-12-14): operating documentation for people and the AI they trust: the owner's evaluation prompt,
+  a table of claims with evidence and checks, and the install and operate commands run on win10dev. Backup, recovery and
+  uninstall are marked untested. Approved by the owner 2026-12-14 23:20 UTC; on branch `claude/project-thread-jyzjyn`.
+  README does not point to it yet (a README revision, needs owner approval).
 - **README:** revision 0.7 in the M5 pull request (train, score, evaluation); 0.6 (approved by the merge of PR #14): SecretModel's HMM core is copied into SecretTrace.Model;
   ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
-- **Last commit read:** 0ea034a on `main` (PR #15 merged: M4-01 finding).
+- **Last commit read:** 2f61f04 on `main` (PR #16 merged: M5).
 - **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
   HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
   (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
@@ -50,14 +54,14 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. M5 pull request: merging it approves the M5 code and README 0.7; the live evaluation and its threshold come after the
-   captures, in a finding.
+1. The M5 live evaluation and its threshold come after the captures, in a finding (M5 code merged, PR #16).
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
 4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
+5. A pull request for OPERATING.md, and whether README gets a one-line pointer to it (a README revision).
 
 ## Blockers
 
@@ -71,6 +75,13 @@ them and the proposed threshold in a finding. ST-013 live deletion once a captur
 2026-12-19 22:40 UTC); the ST-007 live run.
 
 ## Session log
+
+### 2026-12-14, Claude (Claude Opus 5.5), cloud workspace, OPERATING.md
+
+- Studied SecretPrinter's docs/operating.md, its README section for AI reviewers, and its git-ignored session handoffs (not
+  in the repository, not seen). Owner chose one plain-Markdown OPERATING.md for people and AIs over a separate AI-only file.
+  Wrote it from the owner's draft; every command is one recorded in a finding; untested steps are marked. No code changed;
+  nothing run on win10dev (a baseline capture was running there).
 
 ### 2026-12-13, Claude (Claude Opus 5.5), cloud workspace, M5 code
 
