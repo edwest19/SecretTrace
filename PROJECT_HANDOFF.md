@@ -22,7 +22,8 @@ Rewritten in full each session; dated history is in the session log below.
   136 of 136 tests pass and `symbols` gave 1 sequence of 615 symbols from baseline capture 1 (finding 2026-12-13-M4-01).
 - **M5 contents:** `secrettrace train --out DIR --model FILE [--until ID]` (seed 1, 5 states, 50 iterations, emission floor
   0.001, owner-only model, kept by retention) and `secrettrace score --out DIR --model FILE --capture ID` (counts, scores and
-  three fixed synthetic probes only); strict symbol line reader. 146 tests, 161 breaks. Synthetic data only so far.
+  three fixed synthetic probes only); strict symbol line reader. 146 tests, 161 breaks, all seen failing in the clean run from e781b7c.
+  Synthetic data only so far.
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on

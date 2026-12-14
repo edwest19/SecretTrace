@@ -119,4 +119,6 @@ python3 -I tools/golden/pseudonyms.py
   same mistake as SYM-l). SCORE-b was changed to keep `e` and rerun alone: its expected test failed.
 - The first full run from a3e2648 stopped at ROOT-b: adding train and score to the root check had changed the line ROOT-b
   edits. Its old text was updated (it still removes `symbols` from the check), seen failing alone, and the full run repeated.
+- Breaks, clean run from commit e781b7c (no `--allow-uncommitted`): baseline 146 passed; all 161 breaks made every expected
+  test fail. This is the run recorded in [break-run.json](break-run.json).
 - All data is synthetic. Not run on win10dev: training and scoring on real baseline captures.
