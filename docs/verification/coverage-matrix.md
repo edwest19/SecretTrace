@@ -136,6 +136,16 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-013 | V-013 | SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt | unit | SYM-e, SYM-h, SYM-m, RET-j | PASS |
 | ST-007 | V-007 | SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting | unit | SYM-k, SYM-l | PASS |
 | ST-008 | V-008 | SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory | unit | SYM-n, ROOT-b | PASS |
+| ST-014 | V-014 | ModelTests.Floor_HasTheDocumentedValues_AndKeepsEveryRowADistribution | unit | MOD-a, MOD-b | PASS |
+| ST-014 | V-014 | ModelTests.Train_MakesUnseenSymbolsPossible_AndIsDeterministic | unit | MOD-a, MOD-b | PASS |
+| ST-014 | V-014 | ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho | unit | SYMR-a, SYMR-b, SYMR-c, SYMR-d | PASS |
+| ST-014 | V-014 | ModelTests.CliTrain_WritesAnOwnerOnlyModelOnce_HonoursUntil_AndRetentionKeepsTheModel | unit | TRAIN-a, TRAIN-b | PASS |
+| ST-015 | V-015 | ModelTests.AverageLogLikelihood_IsTheLogLikelihoodPerSymbol | unit | MOD-c, MOD-f | PASS |
+| ST-015 | V-015 | ModelTests.CliScore_PrintsOnlyCountsAndScores | unit | SCORE-c | PASS |
+| ST-015 | V-015 | ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho | unit | SYMR-d, SCORE-a, SCORE-b | PASS |
+| ST-016 | V-016 | ModelTests.Probes_AreTheDocumentedFixedSequences | unit | MOD-d, MOD-e | PASS |
+| ST-016 | V-016 | ModelTests.HeldOutTypicalSequences_ScoreAboveEveryProbe | unit | MOD-f | PASS |
+| ST-008 | V-008 | ModelTests.CliTrainAndScore_RefuseToRunAsRoot | unit | ROOT-c | PASS |
 
 ## Requirement status
 
@@ -154,3 +164,6 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-010 | PASS | Clean build and full test run, `dotnet test SecretTrace.slnx -c Release`, 2026-12-12; golden fixture reproduced byte for byte; matrix checked by VerificationTests. Milestone acceptance is still the owner's call. |
 | ST-009 | PASS | Owner-run probes and checks on win10dev (findings 2026-12-12-ST-001, 2026-12-12-M1-01, 2026-12-13-M3-01) and an independent review by a fresh Claude session the owner started, which chose its own questions (docs/findings/2026-12-13-ST-009-independent-review.md, merged as PR #9). The owner accepted ST-009 as PASS on 2026-12-13 (recorded in that finding's approval line). |
 | ST-011 | PASS | M4 (2026-12-13): symbol contract version 1, the 60 s sequence split, the `symbols` command and the HMM core copied from SecretModel, with SecretModel's golden tests. Unit tests pass and every break was seen failing in the clean run from commit d4bfd64 (break-run.json). V-011 is a unit check on synthetic data; on win10dev (main 6bd47cd) 136 of 136 tests passed and `symbols` turned baseline capture 1 into 1 sequence of 615 symbols (docs/findings/2026-12-13-M4-01-symbols-on-baseline-1.md). |
+| ST-014 | PASS | M5 (2026-12-13): `secrettrace train`, emission floor and the strict symbol reader. Unit tests on synthetic data, every break seen failing in the clean run from e781b7c (break-run.json). Not run on win10dev yet. |
+| ST-015 | PASS | M5: `secrettrace score`. Unit tests on synthetic data, every break seen failing in the clean run from e781b7c. Not run on win10dev yet. |
+| ST-016 | NOT RUN | M5: probes and held-out scoring pass their unit tests and breaks on synthetic data only. Live evaluation needs the owner's baseline captures (about 10 one-hour captures over 3 days, 2026-12-13 onward). |
