@@ -15,7 +15,7 @@ Rewritten in full each session; dated history is in the session log below.
 - **OPERATING.md** (2026-12-14): operating documentation for people and the AI they trust: the owner's evaluation prompt,
   a table of claims with evidence and checks, and the install and operate commands run on win10dev. Backup, recovery and
   uninstall are marked untested. Approved by the owner 2026-12-14 23:20 UTC; on branch `claude/project-thread-jyzjyn`.
-  README does not point to it yet (a README revision, needs owner approval).
+  README revision 0.8 points to it (owner approved the pointer 2026-12-14 23:22 UTC).
 - **README:** revision 0.7 in the M5 pull request (train, score, evaluation); 0.6 (approved by the merge of PR #14): SecretModel's HMM core is copied into SecretTrace.Model;
   ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
 - **Last commit read:** 2f61f04 on `main` (PR #16 merged: M5).
@@ -61,7 +61,7 @@ Rewritten in full each session; dated history is in the session log below.
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
 4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
-5. A pull request for OPERATING.md, and whether README gets a one-line pointer to it (a README revision).
+5. Merge of the OPERATING.md pull request (README 0.8).
 
 ## Blockers
 
