@@ -11,14 +11,14 @@ Rewritten in full each session; dated history is in the session log below.
   revision table. The owner's merge of a milestone PR is the owner's approval of that milestone (from 2026-12-13).
   M4 (ST-011) was merged by the owner on 2026-12-13 at 22:00 UTC (PR #14, main 6bd47cd), which approves M4 and README 0.6.
   **M5 (ST-014 to ST-016)** was merged by the owner (PR #16, main 2f61f04), which approves the M5 code and README 0.7; the live
-  evaluation (ST-016) waits for the owner's baseline captures.
+  evaluation (ST-016) ran on win10dev on 2026-12-15 (finding 2026-12-15-M5-01, in the pull request after PR #17).
 - **OPERATING.md** (2026-12-14): operating documentation for people and the AI they trust: the owner's evaluation prompt,
   a table of claims with evidence and checks, and the install and operate commands run on win10dev. Backup, recovery and
-  uninstall are marked untested. Approved by the owner 2026-12-14 23:20 UTC; on branch `claude/project-thread-jyzjyn`.
-  README revision 0.8 points to it (owner approved the pointer 2026-12-14 23:22 UTC).
+  uninstall are marked untested. Approved by the owner 2026-12-14 23:20 UTC; merged as PR #17 (main c12a86d). README revision 0.8 points to it.
+  Its claims table still says ST-016 is NOT RUN and no real-data run was done; the matrix is newer (OPERATING.md says so).
 - **README:** revision 0.7 in the M5 pull request (train, score, evaluation); 0.6 (approved by the merge of PR #14): SecretModel's HMM core is copied into SecretTrace.Model;
   ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
-- **Last commit read:** 2f61f04 on `main` (PR #16 merged: M5).
+- **Last commit read:** c12a86d on `main` (PR #17 merged: OPERATING.md, README 0.8).
 - **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
   HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
   (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
@@ -27,7 +27,11 @@ Rewritten in full each session; dated history is in the session log below.
 - **M5 contents:** `secrettrace train --out DIR --model FILE [--until ID]` (seed 1, 5 states, 50 iterations, emission floor
   0.001, owner-only model, kept by retention) and `secrettrace score --out DIR --model FILE --capture ID` (counts, scores and
   three fixed synthetic probes only); strict symbol line reader. 146 tests, 161 breaks, all seen failing in the clean run from e781b7c.
-  Synthetic data only so far.
+  On win10dev (2026-12-15, main c12a86d): 146 of 146 tests; model `baseline-1.hmm.json` trained on 8 baseline hours
+  (`--until c-20261214T205736Z-33557cb5`), 4 held-out hours scored. Held-out sequences of 5+ symbols: -0.11 to -1.42, except one
+  at -10.60 (the only TCP in the data); probes -11.6 to -12.4. Provisional threshold: 5+ symbols and below -5.
+- **Baseline:** 12 one-hour captures, 2026-12-13 18:07 UTC to 2026-12-15 04:05 UTC, 0 dropped (findings M3-02 and M5-01). The two
+  30-second test captures' symbol files were deleted by the owner; their capture files expire with retention.
 - **ST-009:** the owner accepted it as PASS on 2026-12-13 at 17:54 UTC (approval line of docs/findings/2026-12-13-ST-009-independent-review.md).
 - **Run machine:** win10dev (Surface Laptop, Windows 10 build 19045, WSL 3.0.1.0, Ubuntu 24.04.5 under WSL2, .NET SDK
   10.0.116, tcpdump 4.99.4, libpcap 1.10.4). WSL on Windows 10 is NAT only. The owner's clone `~/src/SecretTrace` is on
@@ -54,14 +58,15 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. The M5 live evaluation and its threshold come after the captures, in a finding (M5 code merged, PR #16).
+1. What next for M5 (finding 2026-12-15-M5-01): train again with more than 50 iterations, on all 12 hours, or with some TCP
+   in the baseline; whether to adopt the provisional threshold; how to score new captures routinely.
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
 4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
-5. Merge of the OPERATING.md pull request (README 0.8).
+5. Update OPERATING.md's claims table (lines on `train`/`score` and ST-016) now that a real-data run exists.
 
 ## Blockers
 
@@ -69,12 +74,16 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner collects about 10 one-hour baseline captures over 3 days on win10dev and runs `symbols` on each. Then, with the M5
-code merged: `train --until` an earlier capture, `score` each later capture, and paste back the printed lines; Claude records
-them and the proposed threshold in a finding. ST-013 live deletion once a capture is older than 7 days (from about
-2026-12-19 22:40 UTC); the ST-007 live run.
+Ask the owner which follow-up to M5-01 to run (open decision 1); each is offline and needs no sudo. Baseline captures can continue.
+ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC, the 2026-12-12 test captures); the ST-007 live run.
 
 ## Session log
+
+### 2026-12-15, Claude (Claude Opus 5.5), cloud workspace, M5 evaluation
+
+- Owner pasted captures 2 to 12 and ran the first evaluation on win10dev: train on 8 hours, score 4 held-out hours and one training
+  hour. Recorded in finding 2026-12-15-M5-01; ST-014 to ST-016 rows updated. The one low-scoring held-out sequence is the only TCP
+  in the data; its source is not recorded. Nothing run in the cloud workspace but the tests.
 
 ### 2026-12-14, Claude (Claude Opus 5.5), cloud workspace, OPERATING.md
 
