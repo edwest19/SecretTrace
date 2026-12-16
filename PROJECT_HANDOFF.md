@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4) and 2026-12-15 (train --iterations). AI-generated. -->
 # Project handoff
 
 Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
@@ -18,13 +18,22 @@ Rewritten in full each session; dated history is in the session log below.
   Its claims table still says ST-016 is NOT RUN and no real-data run was done; the matrix is newer (OPERATING.md says so).
 - **README:** revision 0.7 in the M5 pull request (train, score, evaluation); 0.6 (approved by the merge of PR #14): SecretModel's HMM core is copied into SecretTrace.Model;
   ST-011 names symbol contract version 1 and the `symbols` command; Scope no longer excludes the HMM core.
-- **Last commit read:** c12a86d on `main` (PR #17 merged: OPERATING.md, README 0.8).
+- **Last commit read:** 2107ca5 on `main` (PR #18 merged: finding M5-01 and this handoff).
+- **In progress (2026-12-15), branch `claude/train-iterations`, not committed:** `secrettrace train --iterations N` (ST-014,
+  README revision 0.9 proposed): the Baum-Welch limit, 1 to 10,000, default 50 (the same model as before without the option).
+  Plan approved by the owner 2026-12-15 ("approved, keep default 50, cap 10,000, go ahead"). Code, one new test (seen failing
+  before the change), breaks ITER-a to ITER-d (165 in all), README 0.9, OBSERVATION_SCHEMA and the matrix are done on
+  kubuntu-laptop; 147 of 147 tests pass there. Committed as ffded74 with the owner's OK; the clean full break run from ffded74
+  (2026-12-16): baseline 147 passed, all 165 breaks seen failing. The owner approved pushing and opening the pull request once
+  the run was done; the README 0.9 wording is approved by the owner's merge of it.
+- **kubuntu-laptop** (owner's name for it, 2026-12-15): the owner's Kubuntu 26.04 laptop, where Claude Code runs locally; .NET
+  SDK 10.0.405 in `~/.dotnet` (user space), clone `/home/e/SecretTrace`. Development and tests only; no capture has run there.
 - **M4 contents:** SecretTrace.Model (no packages): symbol contract version 1 (240 symbols), 60 s sequence split, and
   HiddenMarkovModel, the `secretmodel-hmm` model file and SplitMix64 copied from SecretModel at 764c395
   (src/SecretTrace.Model/PROVENANCE.md). `secrettrace symbols --out DIR --capture ID` (offline, refuses root). Retention
   also deletes `ID.symbols.jsonl`. 136 tests; 145 breaks, all seen failing in the clean run from d4bfd64. On win10dev,
   136 of 136 tests pass and `symbols` gave 1 sequence of 615 symbols from baseline capture 1 (finding 2026-12-13-M4-01).
-- **M5 contents:** `secrettrace train --out DIR --model FILE [--until ID]` (seed 1, 5 states, 50 iterations, emission floor
+- **M5 contents:** `secrettrace train --out DIR --model FILE [--until ID]` (seed 1, 5 states, at most 50 iterations, emission floor
   0.001, owner-only model, kept by retention) and `secrettrace score --out DIR --model FILE --capture ID` (counts, scores and
   three fixed synthetic probes only); strict symbol line reader. 146 tests, 161 breaks, all seen failing in the clean run from e781b7c.
   On win10dev (2026-12-15, main c12a86d): 146 of 146 tests; model `baseline-1.hmm.json` trained on 8 baseline hours
@@ -58,15 +67,19 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. What next for M5 (finding 2026-12-15-M5-01): train again with more than 50 iterations, on all 12 hours, or with some TCP
-   in the baseline; whether to adopt the provisional threshold; how to score new captures routinely.
+1. What next for M5 (finding 2026-12-15-M5-01): more iterations is being built (`--iterations`, in progress above); still open:
+   train on all 12 hours, or with some TCP in the baseline; whether to adopt the provisional threshold; how to score new
+   captures routinely.
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
    `pcap_open_offline`), I2 (a committed prompt per milestone), I5 (status lines on background docs), P1 (an M2 finding
    and approval record), P3 (the empty approval lines in the ST-004, ST-012 and ST-009 findings), P5 (SDK pinning).
 4. docs/MANIFESTO.md still says "SecretModel learns"; it is background and the owner's text, so it is left as is.
-5. Update OPERATING.md's claims table (lines on `train`/`score` and ST-016) now that a real-data run exists.
+5. Update OPERATING.md's claims table (lines on `train`/`score` and ST-016) now that a real-data run exists, and its `train`
+   command line (section 5) for `--iterations` (left unchanged on 2026-12-15; the owner did not choose).
+6. CLAUDE.md "Before any work" step 4 names requirement IDs ST-001 to ST-013, but the README now has ST-014 to ST-016
+   (found 2026-12-15). The owner chose to leave CLAUDE.md as is for now (2026-12-15).
 
 ## Blockers
 
@@ -74,10 +87,22 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-Ask the owner which follow-up to M5-01 to run (open decision 1); each is offline and needs no sudo. Baseline captures can continue.
+The owner reviews and merges the `--iterations` pull request (README 0.9). After the merge, on win10dev
+(owner-run, offline, no sudo): pull, test, publish, then train `baseline-2.hmm.json` with `--until c-20261214T205736Z-33557cb5
+--iterations 10000` and score the same four held-out captures (finding M5-02). Baseline captures can continue.
 ST-013 live deletion once a capture is older than 7 days (from about 2026-12-19 22:40 UTC, the 2026-12-12 test captures); the ST-007 live run.
 
 ## Session log
+
+### 2026-12-15 to 2026-12-16, Claude (Claude Opus 5.5), kubuntu-laptop, `train --iterations`
+
+- First session on kubuntu-laptop (the owner's Kubuntu 26.04 laptop; the owner named it): with the owner's OK, cloned the repository and installed .NET SDK 10.0.405 in user space (no
+  sudo). 146 of 146 tests passed on `main` at 2107ca5.
+- Owner approved the plan (default 50, cap 10,000). Wrote the test first and saw it fail; added the option; 147 of 147 pass. Four
+  breaks, each seen failing in an uncommitted run of those four. README 0.9 drafted, unapproved until the merge. With the
+  owner's OK: committed ffded74; full break run from it (165 of 165, 2026-12-16); installed gh 2.107.0 in `~/.local/bin` (no
+  sudo, checksum checked; the owner logged it in and git uses it for github.com); pushed and opened the pull request. Nothing run
+  on win10dev. The owner named the laptop kubuntu-laptop and chose to leave CLAUDE.md as is for now.
 
 ### 2026-12-15, Claude (Claude Opus 5.5), cloud workspace, M5 evaluation
 

@@ -152,6 +152,41 @@ public sealed class ModelTests
         StringAssert.Contains(none.ToString(), "no symbol files");
     }
 
+    // Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-15 (ST-014, README revision 0.9: --iterations). AI-generated.
+    [TestMethod]
+    public void CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues()
+    {
+        using var folder = new TraceFolder();
+        folder.WriteSymbols(Early, Typical(seed: 3, count: 4));
+        string Model(string name) => Path.Combine(folder.Directory, name + ".hmm.json");
+        string Train(string name, params string[] extra)
+        {
+            var console = new StringWriter();
+            Assert.AreEqual(0, RunCli(["train", "--out", folder.Directory, "--model", Model(name), .. extra], console), name);
+            return console.ToString();
+        }
+
+        StringAssert.Contains(Train("one", "--iterations", "1"), ": 1 iterations, not converged, ");
+
+        // Without the option the limit is still 50: the same output and the same model as --iterations 50.
+        Assert.AreEqual(Train("fifty", "--iterations", "50"), Train("default"));
+        CollectionAssert.AreEqual(File.ReadAllBytes(Model("fifty")), File.ReadAllBytes(Model("default")));
+
+        // The cap lets training run until it converges, and the same files and limit still give the same model.
+        string converged = Train("cap", "--iterations", "10000");
+        StringAssert.Matches(converged, new System.Text.RegularExpressions.Regex(@": \d+ iterations, converged, "));
+        Assert.AreEqual(converged, Train("cap-again", "--iterations", "10000"));
+        CollectionAssert.AreEqual(File.ReadAllBytes(Model("cap")), File.ReadAllBytes(Model("cap-again")));
+
+        foreach (string bad in new[] { "0", "10001", "-5", "1.5", "abc", "", SyntheticFrames.SecretMarker })
+        {
+            var console = new StringWriter();
+            Assert.AreEqual(2, RunCli(["train", "--out", folder.Directory, "--model", Model("bad"), "--iterations", bad], console), bad);
+            Assert.AreEqual("--iterations takes a whole number from 1 to 10000. No model was written.\n", console.ToString(), bad);
+            Assert.IsFalse(File.Exists(Model("bad")), bad);
+        }
+    }
+
     [TestMethod]
     public void CliScore_PrintsOnlyCountsAndScores()
     {

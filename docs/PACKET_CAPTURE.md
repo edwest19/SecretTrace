@@ -36,7 +36,7 @@ Symbols (M4, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll
 turns one capture into symbol sequences in `ID.symbols.jsonl`, an owner-only file deleted with its capture
 (docs/OBSERVATION_SCHEMA.md, "Symbol contract version 1").
 
-Model (M5, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll train --out ~/.local/share/secrettrace --model FILE [--until ID]`
+Model (M5, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll train --out ~/.local/share/secrettrace --model FILE [--until ID] [--iterations N]`
 trains one owner-only model from the symbol files; `... score --out ~/.local/share/secrettrace --model FILE --capture ID` prints only
 counts and scores (docs/OBSERVATION_SCHEMA.md, "Baseline model and scores"). Model files are kept by retention.
 

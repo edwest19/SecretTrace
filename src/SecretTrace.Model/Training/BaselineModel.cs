@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan). AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan); iteration limit added 2026-12-15 (README revision 0.9). AI-generated.
 using SecretTrace.Model.Hmm;
 using SecretTrace.Model.Symbols;
 
@@ -19,7 +19,11 @@ public static class BaselineModel
 {
     public const ulong Seed = 1;
     public const int StateCount = 5;
+    /// <summary>The default limit on Baum-Welch iterations (README ST-014).</summary>
     public const int MaxIterations = 50;
+
+    /// <summary>The largest limit <c>train --iterations</c> accepts (README ST-014, revision 0.9).</summary>
+    public const int MaxIterationsCap = 10_000;
     public const double Tolerance = 1e-6;
 
     /// <summary>
@@ -29,12 +33,17 @@ public static class BaselineModel
     /// </summary>
     public const double FloorWeight = 0.001;
 
-    /// <summary>Trains from a fixed seed, so the same sequences in the same order give the same model.</summary>
-    public static BaselineTraining Train(IReadOnlyList<int[]> sequences)
+    /// <summary>
+    /// Trains from a fixed seed for at most <paramref name="maxIterations"/> iterations (1 to <see cref="MaxIterationsCap"/>),
+    /// stopping earlier when it converges, so the same sequences in the same order and the same limit give the same model.
+    /// </summary>
+    public static BaselineTraining Train(IReadOnlyList<int[]> sequences, int maxIterations = MaxIterations)
     {
         ArgumentNullException.ThrowIfNull(sequences);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxIterations, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxIterations, MaxIterationsCap);
         HiddenMarkovModel start = HiddenMarkovModel.CreateRandom(Seed, StateCount, SymbolContract.SymbolCount);
-        HmmTrainingResult result = start.Train(sequences, MaxIterations, Tolerance);
+        HmmTrainingResult result = start.Train(sequences, maxIterations, Tolerance);
         long symbols = sequences.Sum(s => (long)s.Length);
         return new BaselineTraining(ApplyFloor(result.Model), result.Iterations, result.Converged, result.LogLikelihoods[^1], symbols);
     }

@@ -122,3 +122,23 @@ python3 -I tools/golden/pseudonyms.py
 - Breaks, clean run from commit e781b7c (no `--allow-uncommitted`): baseline 146 passed; all 161 breaks made every expected
   test fail. This is the run recorded in [break-run.json](break-run.json).
 - All data is synthetic. Not run on win10dev: training and scoring on real baseline captures.
+
+### 2026-12-15, kubuntu-laptop, ST-014 `train --iterations` (uncommitted tree on 2107ca5)
+
+- Written by Claude Opus 5.5 (Anthropic), 2026-12-15. AI-generated. kubuntu-laptop is the owner's Kubuntu 26.04 laptop (the owner's
+  name for it), a third place results come from, besides Claude's cloud workspace and win10dev. .NET SDK 10.0.405 installed in user space (`dotnet-install.sh --channel 10.0
+  --install-dir ~/.dotnet`, no sudo; the owner approved the install). Python 3.14.4.
+- `dotnet test SecretTrace.slnx -c Release` on `main` at 2107ca5, unchanged: 146 passed, 0 failed.
+- The new test `ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues` was written first and run on the unchanged
+  code: it failed, because `train --iterations 1` exited 2 (unknown option, usage printed) where 0 was expected.
+- After the change: 147 passed, 0 failed. Before the matrix row was added, `CoverageMatrix_ListsEveryTestAndOnlyRealTests`
+  failed naming the new test.
+- 4 new breaks (ITER-a to ITER-d), 165 in all. Run of the 4 (`--ids`, `--allow-uncommitted`): baseline 147 passed; each made the
+  new test fail and no other. ITER-c (0 not refused by `train`) fails through the model's own range check, which throws, not
+  through a wrong message.
+- Committed as ffded74 with the owner's OK. Breaks, clean run from commit ffded74 (no `--allow-uncommitted`), finished
+  2026-12-16 on kubuntu-laptop (Linux 7.0.0-48, glibc 2.43, SDK 10.0.405), 113 minutes: baseline 147 passed; all 165 breaks
+  built and made every expected test fail. This is the run recorded in [break-run.json](break-run.json). A first start of this
+  run was stopped by Claude after a few minutes, before any record was kept, to change its `--where` text to the owner's name
+  for the laptop.
+- Not run on win10dev: training with `--iterations` on real baseline captures.

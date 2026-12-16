@@ -98,11 +98,13 @@ messages name no path and repeat no value from the file. Retention (ST-013) dele
 ## Baseline model and scores (owner approved plan 2026-12-13, README revision 0.7)
 Written by Claude (Claude Opus 5.5) for ST-014 to ST-016, M5.
 
-`secrettrace train --out DIR --model FILE [--until ID]` reads every `c-yyyyMMddTHHmmssZ-xxxxxxxx.symbols.jsonl` directly in
+`secrettrace train --out DIR --model FILE [--until ID] [--iterations N]` reads every `c-yyyyMMddTHHmmssZ-xxxxxxxx.symbols.jsonl` directly in
 the owner-only trace directory, in name order (time order), up to and including capture `ID` when `--until` is given. Each line
 must be exactly what `symbols` writes (contract version 1, symbols 0 to 239, canonical form); otherwise no model is written and the
 message names the file's position, the line number and the field, never the value. It trains one HMM from SplitMix64 seed 1, 5
-states and 240 symbols, at most 50 Baum-Welch iterations, stopping when the total log-likelihood rises by less than 1e-6. Then
+states and 240 symbols, at most 50 Baum-Welch iterations (or at most N, 1 to 10,000, with `--iterations N`; README revision 0.9,
+proposed 2026-12-15), stopping when the total log-likelihood rises by less than 1e-6. Any other `--iterations` value is refused
+with exit code 2, without echoing it, and no model is written. Then
 the emission floor: every emission row becomes `0.999 * b + 0.001 / 240`, so a symbol never seen in training keeps a small
 probability. The model is written to `FILE` in the `secretmodel-hmm` version 1 format (docs/formats/hmm-model-v1.md), owner-only
 (mode 600), never overwritten. Retention does not delete model files (owner choice 2026-12-13, "keep for now").

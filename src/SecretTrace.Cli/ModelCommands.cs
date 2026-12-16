@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan). AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan); train --iterations added 2026-12-15. AI-generated.
 using System.Globalization;
 using SecretTrace.Capture;
 using SecretTrace.Model.Hmm;
@@ -8,7 +8,7 @@ using SecretTrace.Model.Training;
 namespace SecretTrace.Cli;
 
 /// <summary>
-/// <c>secrettrace train --out DIR --model FILE [--until ID]</c> (ST-014) and
+/// <c>secrettrace train --out DIR --model FILE [--until ID] [--iterations N]</c> (ST-014) and
 /// <c>secrettrace score --out DIR --model FILE --capture ID</c> (ST-015, ST-016). Both are offline, need no privileges and
 /// run as the owner. Their messages name no path and echo no value read from a file; <c>score</c> prints only counts and
 /// average log-likelihoods, never symbols.
@@ -24,7 +24,7 @@ internal static class ModelCommands
         UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
         | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
 
-    public static int Train(string traceDirectory, string modelPath, string? until, TextWriter console)
+    public static int Train(string traceDirectory, string modelPath, string? until, int maxIterations, TextWriter console)
     {
         DateTimeOffset? last = null;
         if (until is not null)
@@ -71,7 +71,7 @@ internal static class ModelCommands
                 return 1;
             }
 
-            BaselineTraining trained = BaselineModel.Train(sequences);
+            BaselineTraining trained = BaselineModel.Train(sequences, maxIterations);
             byte[] bytes = HmmModelFile.Write(trained.Model);
             using (FileStream stream = OwnerFiles.CreateOwnerOnlyFile(modelPath))
             {
