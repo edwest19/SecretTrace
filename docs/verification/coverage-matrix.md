@@ -152,7 +152,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 
 | Requirement | Status | Why |
 |---|---|---|
-| ST-001 | PASS | Environment probe on win10dev, accepted by the owner 2026-12-12 (docs/findings/2026-12-12-ST-001-environment-probe.md, PR #2). |
+| ST-001 | PASS | Environment probe on win10dev, accepted by the owner 2026-12-12 (docs/findings/2026-12-12-ST-001-environment-probe.md, PR #2). BANK-MONITOR (added in README revision 0.10, 2026-12-16): environment probe NOT RUN. |
 | ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. Raw IP was matched as 101, the savefile number, while a live handle reports DLT_RAW 12 (ST-009 review D1, 2026-12-13); fixed in README revision 0.5 and re-tested with break LT-b. No raw-IP interface has been captured live on win10dev. |
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. |
 | ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |

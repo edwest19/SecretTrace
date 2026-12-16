@@ -1,5 +1,6 @@
+<!-- Machine names corrected by Claude Opus 5.5 (Anthropic), 2026-12-16 (README revision 0.10). -->
 # Linux environment
-Target: Ubuntu 24.04 LTS under WSL2 on Windows 10. For now the run machine is win10dev, a Surface Laptop, standing in for the Lenovo T460 (owner decision, 2026-12-12; see docs/findings/2026-12-12-ST-001-environment-probe.md). .NET 10 SDK. Verify support and installed versions before setup. Keep source under ~/src/SecretTrace, not /mnt/c. Keep private traces outside repository, e.g. ~/.local/share/secrettrace with restrictive permissions.
+Run machines (README ST-001): win10dev, a Surface Laptop, with Ubuntu 24.04 LTS under WSL2 on Windows 10 (docs/findings/2026-12-12-ST-001-environment-probe.md); and BANK-MONITOR, a Dell Inspiron 15-3567 (FIOS-CCA-01) running Kubuntu 26.04 natively (from 2026-12-16; its environment probe is not yet recorded). The Lenovo T460 is BANK-VAULT and is never a run machine. On BANK-MONITOR there is no WSL; `dotnet` in `~/.dotnet` is not on sudo's PATH, so a capture names it in full. .NET 10 SDK. Verify support and installed versions before setup. Keep source under ~/src/SecretTrace, not /mnt/c. Keep private traces outside repository, e.g. ~/.local/share/secrettrace with restrictive permissions.
 
 Read-only discovery in PowerShell: `wsl --status`, `wsl -l -v`, `wsl --version` (may be unavailable on older WSL).
 
