@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-14, from the owner's draft "Operating SecretTrace With Your Trusted AI" and the repository as of main 2f61f04. AI-generated. Approved by the owner (edwest19) on 2026-12-14 at 23:20 UTC. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-14, from the owner's draft "Operating SecretTrace With Your Trusted AI" and the repository as of main 2f61f04. AI-generated. Approved by the owner (edwest19) on 2026-12-14 at 23:20 UTC. BANK-VAULT's machine corrected 2026-12-16 (README revision 0.10). -->
 # Operating SecretTrace with your trusted AI
 
 SecretTrace is an intentionally AI-generated project. README.md is its specification, written for people. This document
@@ -55,7 +55,7 @@ where this list and the matrix differ, the matrix is newer and this list is out 
 
 - **Where it may run.** Ubuntu 24.04 under WSL2 on Windows 10 is the only tested setup. Never run a capture on a machine
   that holds sensitive work you have not decided to observe. The project's own rule (README "Scope") is never to capture
-  on the owner's Dell (BANK-VAULT).
+  on the owner's banking machine (BANK-VAULT, a Lenovo T460).
 - **What it can see.** On Windows 10, only WSL's own traffic (section 2). It is not yet a home-network monitor.
 - **What it asks of you.** Installing needs `sudo` for apt. Every capture needs `sudo` for that one command.
 - **What it keeps.** A pseudonym key in `~/.config/secrettrace/`, and captures, symbol files and models in
