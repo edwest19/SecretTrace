@@ -1,6 +1,7 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; symbols command added 2026-12-13 (M4); train and score added 2026-12-13 (M5). AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; symbols command added 2026-12-13 (M4); train and score added 2026-12-13 (M5); train --iterations added 2026-12-15. AI-generated.
 using System.Runtime.InteropServices;
 using SecretTrace.Capture;
+using SecretTrace.Model.Training;
 
 namespace SecretTrace.Cli;
 
@@ -9,7 +10,7 @@ namespace SecretTrace.Cli;
 /// secrettrace keygen --key FILE
 /// secrettrace prune --out DIR
 /// secrettrace symbols --out DIR --capture ID
-/// secrettrace train --out DIR --model FILE [--until ID]
+/// secrettrace train --out DIR --model FILE [--until ID] [--iterations N]
 /// secrettrace score --out DIR --model FILE --capture ID
 /// secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]
 /// </summary>
@@ -21,7 +22,7 @@ internal static class Program
         + "  secrettrace keygen --key FILE\n"
         + "  secrettrace prune --out DIR\n"
         + "  secrettrace symbols --out DIR --capture ID\n"
-        + "  secrettrace train --out DIR --model FILE [--until ID]\n"
+        + "  secrettrace train --out DIR --model FILE [--until ID] [--iterations N]\n"
         + "  secrettrace score --out DIR --model FILE --capture ID\n"
         + "  secrettrace capture --interface NAME --key FILE --out DIR [--duration SECONDS] [--count PACKETS] [--snaplen BYTES] [--max-output BYTES]\n"
         + "Capture is passive: promiscuous mode is always off. Defaults: 60 s, 1000 packets, 128 bytes, 10,000,000 bytes of output.\n";
@@ -82,10 +83,18 @@ internal static class Program
             case "symbols" when Only(options, "--out", "--capture")
                 && options.TryGetValue("--out", out string? symbolsDirectory) && options.TryGetValue("--capture", out string? captureId):
                 return SymbolsCommand.Run(symbolsDirectory, captureId, console);
-            case "train" when Only(options, "--out", "--model", "--until")
+            case "train" when Only(options, "--out", "--model", "--until", "--iterations")
                 && options.TryGetValue("--out", out string? trainDirectory) && options.TryGetValue("--model", out string? trainModel):
                 options.TryGetValue("--until", out string? until);
-                return ModelCommands.Train(trainDirectory, trainModel, until, console);
+                if (!TryReadInt(options, "--iterations", BaselineModel.MaxIterations, out int iterations)
+                    || iterations < 1 || iterations > BaselineModel.MaxIterationsCap)
+                {
+                    // The value is never echoed: it is whatever was typed.
+                    console.WriteLine($"--iterations takes a whole number from 1 to {BaselineModel.MaxIterationsCap}. No model was written.");
+                    return 2;
+                }
+
+                return ModelCommands.Train(trainDirectory, trainModel, until, iterations, console);
             case "score" when Only(options, "--out", "--model", "--capture")
                 && options.TryGetValue("--out", out string? scoreDirectory) && options.TryGetValue("--model", out string? scoreModel)
                 && options.TryGetValue("--capture", out string? scoreCapture):

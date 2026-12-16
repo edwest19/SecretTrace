@@ -2493,5 +2493,70 @@
     "new": "return -model.LogLikelihood(symbols) / symbols.Length;"
    }
   ]
+ },
+ {
+  "id": "ITER-a",
+  "requirement": "ST-014",
+  "what": "--iterations is read but not used, so training always stops at 50",
+  "expect": [
+   "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/ModelCommands.cs",
+    "old": "BaselineModel.Train(sequences, maxIterations);",
+    "new": "BaselineModel.Train(sequences);"
+   }
+  ]
+ },
+ {
+  "id": "ITER-b",
+  "requirement": "ST-014",
+  "what": "the 10,000-iteration cap is not checked, so any larger limit trains",
+  "expect": [
+   "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "|| iterations < 1 || iterations > BaselineModel.MaxIterationsCap)",
+    "new": "|| iterations < 1)"
+   },
+   {
+    "file": "src/SecretTrace.Model/Training/BaselineModel.cs",
+    "old": "ArgumentOutOfRangeException.ThrowIfGreaterThan(maxIterations, MaxIterationsCap);",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ITER-c",
+  "requirement": "ST-014",
+  "what": "a limit of 0 is not refused by train with its message",
+  "expect": [
+   "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "|| iterations < 1 || iterations > BaselineModel.MaxIterationsCap)",
+    "new": "|| iterations > BaselineModel.MaxIterationsCap)"
+   }
+  ]
+ },
+ {
+  "id": "ITER-d",
+  "requirement": "ST-014",
+  "what": "the default limit without --iterations is no longer 50",
+  "expect": [
+   "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Cli/Program.cs",
+    "old": "TryReadInt(options, \"--iterations\", BaselineModel.MaxIterations,",
+    "new": "TryReadInt(options, \"--iterations\", 100,"
+   }
+  ]
  }
 ]
