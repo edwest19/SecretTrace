@@ -1,17 +1,18 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13; version 2 on 2026-12-18. AI-generated.
 using SecretTrace.Core;
 
 namespace SecretTrace.Model.Symbols;
 
 /// <summary>
-/// Symbol contract version 1 (README ST-011, docs/OBSERVATION_SCHEMA.md "Symbol contract version 1", owner approved
-/// 2026-12-13): each observation becomes one of 240 symbols,
+/// Symbol contract version 2 (README ST-011, revision 0.11; docs/OBSERVATION_SCHEMA.md "Symbol contract version 2"):
+/// the symbols of version 1 (owner approved 2026-12-13), with sequences of at most 300 s (<see cref="SymbolSequences"/>).
+/// Each observation becomes one of 240 symbols,
 /// <c>symbol = ((transport * 3 + direction) * 4 + destinationPortClass) * 4 + lengthBin</c>.
 /// Unknown values are symbols of their own, never guessed. An observation with no wire length has no symbol.
 /// </summary>
 public static class SymbolContract
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Index = position in this list.</summary>
     public static IReadOnlyList<string> TransportOrder { get; } =

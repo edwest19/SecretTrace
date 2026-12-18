@@ -61,6 +61,8 @@ deleted: not other names, subdirectories, symbolic links or files outside the di
 or that the group or others can use is refused.
 
 ## Symbol contract version 1 (owner approved 2026-12-13, README revision 0.6)
+Superseded by version 2 (below) for how sequences are cut; the symbols are unchanged.
+
 Written by Claude (Claude Opus 5.5) for ST-011, M4. Turns one observation into one symbol of an HMM alphabet of 240. It
 uses only four fields of an observation, each one already privacy-safe: `transport`, `direction`, `destinationPortClass`
 and `wireLength`. Pseudonyms, ports and times are not part of a symbol.
@@ -95,12 +97,31 @@ order:
 without sudo, as the owner, and refuses root. It writes nothing if any line breaks the observation schema, and its
 messages name no path and repeat no value from the file. Retention (ST-013) deletes the symbol file with its capture.
 
+## Symbol contract version 2 (README revision 0.11, proposed 2026-12-18)
+Written by Claude (Claude Opus 5.5) for ST-011, from finding 2026-12-18-M5-02. The 240 symbols, their formula, and the
+handling of observations with no `wireLength` are exactly those of version 1. Sequences: the symbols of one capture, in file
+order; a new sequence starts at a new capture, wherever two symbols are more than 60 seconds apart (a gap of exactly 60 s does
+not split), and at the first symbol 300 seconds or more after the first symbol of the current sequence (exactly 300 s starts a
+new sequence). So no sequence spans 300 s or more. The span is measured from the sequence's first symbol, not from the
+previous one, and an observation with no symbol never starts a sequence.
+
+`secrettrace symbols` writes the same line format as version 1, with `"symbolContractVersion":2`:
+
+```
+{"symbolContractVersion":2,"captureId":"c-20261213T180756Z-0a0b0c0d","firstSequence":0,"startUtc":"2026-12-13T18:07:56.000000Z","symbols":[16,59]}
+```
+
+`train` and `score` accept only version 2 lines; a version 1 symbol file is refused like any other bad line (the message names
+the field `symbolContractVersion`). To use a capture whose symbol file is version 1, delete that symbol file and run `symbols`
+again; the capture file itself is unchanged. A model file does not record the contract version; models trained on version 1
+sequences use the same 240 symbols but were trained on sequences cut differently.
+
 ## Baseline model and scores (owner approved plan 2026-12-13, README revision 0.7)
 Written by Claude (Claude Opus 5.5) for ST-014 to ST-016, M5.
 
 `secrettrace train --out DIR --model FILE [--until ID] [--iterations N]` reads every `c-yyyyMMddTHHmmssZ-xxxxxxxx.symbols.jsonl` directly in
 the owner-only trace directory, in name order (time order), up to and including capture `ID` when `--until` is given. Each line
-must be exactly what `symbols` writes (contract version 1, symbols 0 to 239, canonical form); otherwise no model is written and the
+must be exactly what `symbols` writes (contract version 2, symbols 0 to 239, canonical form); otherwise no model is written and the
 message names the file's position, the line number and the field, never the value. It trains one HMM from SplitMix64 seed 1, 5
 states and 240 symbols, at most 50 Baum-Welch iterations (or at most N, 1 to 10,000, with `--iterations N`; README revision 0.9,
 proposed 2026-12-15), stopping when the total log-likelihood rises by less than 1e-6. Any other `--iterations` value is refused

@@ -1,6 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13. AI-generated.
 // Expected values here come from the symbol contract as written in docs/OBSERVATION_SCHEMA.md ("Symbol contract
-// version 1"), worked by hand, never from the code under test.
+// version 1" and "version 2"), worked by hand, never from the code under test.
 using SecretTrace.Capture;
 using SecretTrace.Core;
 using SecretTrace.Model.Hmm;
@@ -111,13 +111,48 @@ public sealed class SymbolTests
         AssertSequence(result.Sequences[2], other, 5, T0.AddSeconds(121), [18]);
     }
 
+    /// <summary>
+    /// Contract version 2 (README revision 0.11): a sequence never spans 300 s or more. The first symbol 300 s or more
+    /// after the sequence's first symbol starts a new one; the span is measured from the first symbol, not the previous.
+    /// Added 2026-12-18 by Claude Opus 5.5 (Anthropic). AI-generated.
+    /// </summary>
+    [TestMethod]
+    public void Split_StartsANewSequence300SecondsAfterItsFirstSymbol()
+    {
+        const string other = "c-20261213T190000Z-11111111";
+        TimeSpan almost300 = TimeSpan.FromSeconds(300) - TimeSpan.FromTicks(1);
+        Observation[] observations =
+        [
+            Obs(1, T0, wireLength: 60),                                                 // 16
+            Obs(2, T0.AddSeconds(59), wireLength: 200),                                 // 17, gaps of 59 s never split
+            Obs(3, T0.AddSeconds(118), wireLength: 2000),                               // 19
+            Obs(4, T0.AddSeconds(177), wireLength: 60),                                 // 16
+            Obs(5, T0.AddSeconds(236), wireLength: 200),                                // 17
+            Obs(6, T0.AddSeconds(295), wireLength: 500),                                // 18
+            Obs(7, T0 + almost300, wireLength: 60),                                     // 299.9999999 s: same sequence, 16
+            Obs(8, T0.AddSeconds(300), wireLength: null),                               // no symbol: does not start one
+            Obs(9, T0.AddSeconds(300), wireLength: 200),                                // exactly 300 s: new sequence, 17
+            Obs(10, T0.AddSeconds(359), wireLength: 2000),                              // 19
+            Obs(11, T0.AddSeconds(360), wireLength: 500, captureId: other),             // new capture: new, 18
+        ];
+
+        SymbolSequenceResult result = SymbolSequences.Split(observations);
+
+        Assert.AreEqual(1, result.WithoutWireLength);
+        Assert.HasCount(3, result.Sequences);
+        AssertSequence(result.Sequences[0], CaptureId, 1, T0, [16, 17, 19, 16, 17, 18, 16]);
+        AssertSequence(result.Sequences[1], CaptureId, 9, T0.AddSeconds(300), [17, 19]);
+        AssertSequence(result.Sequences[2], other, 11, T0.AddSeconds(360), [18]);
+        StringAssert.StartsWith(SymbolSequences.Serialize(result.Sequences[1]), "{\"symbolContractVersion\":2,");
+    }
+
     [TestMethod]
     public void Serialize_GivesTheDocumentedLine()
     {
         var sequence = new SymbolSequence(CaptureId, 7, T0.AddTicks(1230), [16, 239, 0]);
 
         Assert.AreEqual(
-            "{\"symbolContractVersion\":1,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":7,"
+            "{\"symbolContractVersion\":2,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":7,"
             + "\"startUtc\":\"2026-12-13T18:07:56.000123Z\",\"symbols\":[16,239,0]}",
             SymbolSequences.Serialize(sequence));
     }
@@ -175,7 +210,7 @@ public sealed class SymbolTests
         Assert.AreEqual("Wrote 1 sequences, 2 symbols, from 3 observations; 1 without a wire length were left out.\n", console.ToString());
         string output = Path.Combine(folder.Directory, CaptureId + ".symbols.jsonl");
         Assert.AreEqual(
-            "{\"symbolContractVersion\":1,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":0,"
+            "{\"symbolContractVersion\":2,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":0,"
             + "\"startUtc\":\"2026-12-13T18:07:56.000000Z\",\"symbols\":[16,59]}\n",
             File.ReadAllText(output));
         Assert.AreEqual(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(output));

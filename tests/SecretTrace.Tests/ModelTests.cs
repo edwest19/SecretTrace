@@ -99,7 +99,8 @@ public sealed class ModelTests
 
         (string bad, string field)[] cases =
         [
-            (line.Replace("\"symbolContractVersion\":1", "\"symbolContractVersion\":2"), "symbolContractVersion"),
+            (line.Replace("\"symbolContractVersion\":2", "\"symbolContractVersion\":1"), "symbolContractVersion"),  // version 1 is refused (0.11)
+            (line.Replace("\"symbolContractVersion\":2", "\"symbolContractVersion\":3"), "symbolContractVersion"),
             (line.Replace("[16,239,0]", "[16,240,0]"), "symbols"),
             (line.Replace("[16,239,0]", "[16,-1,0]"), "symbols"),
             (line.Replace("[16,239,0]", "[]"), "symbols"),
