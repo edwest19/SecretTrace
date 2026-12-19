@@ -1,20 +1,24 @@
-<!-- Rewritten by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-16, from the owner's corrections in the project thread (README revision 0.10). AI-generated. -->
+<!-- Rewritten by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-19, from the owner's description in the project thread (README revision 0.12). AI-generated. -->
 # Network topology
-Owner-confirmed configuration, 2026-12-16 (corrects the 2026-12-11 record, which had the two machines reversed):
+Owner-described configuration, 2026-12-19 (replaces the 2026-12-16 record; the NETGEAR WNDR4300 access point is removed):
 
 ```text
 Internet
-  Verizon CR1000A (primary router)
-    NETGEAR WNDR4300 (NETGEAR12, access point; NOT v2)
-      |-- Ethernet: Lenovo T460 BANK-VAULT (FIOS-CCB-01, Windows 10 Pro; hardened SecretBank PC)
-      `-- Ethernet: Dell Inspiron 15-3567 BANK-MONITOR (FIOS-CCA-01, Kubuntu 26.04; SecretTrace, interface enp2s0)
+  Verizon CR1000A (primary router), three wired connections
+    |-- Ethernet: Dell XPS 8300 (FIOS-STB-01, Windows 10 Pro; a desktop PC, not a set-top box)
+    |-- Ethernet: Dell Inspiron 15-3567 BANK-MONITOR (FIOS-CCA-01, Kubuntu 26.04; SecretTrace, interface enp2s0)
+    `-- Ethernet: Netgate 1100 BANK-GATE (domain secretbank.home.arpa)
+          `-- Ethernet: Lenovo T460 BANK-VAULT (FIOS-CCB-01, Windows 10 Pro; hardened SecretBank PC)
 ```
-win10dev (a Surface Laptop, Windows 10, SecretTrace under WSL2 NAT) is the first run machine; where it connects is not recorded here.
+The host names are ones the owner chose. win10dev (a Surface Laptop, Windows 10, SecretTrace under WSL2 NAT) is the first run machine;
+where it connects is not recorded here.
 
-No wireless currently in use (BANK-MONITOR's wlp1s0 was down on 2026-12-16). BANK-MONITOR captures natively: it sees its own
-traffic and other devices' broadcast and multicast frames, not their unicast traffic (README ST-004). No full-network capture
-requirement; no port mirroring. No changes to BANK-VAULT, router or access point. DHCP and gateway details must be measured, not
-assumed.
+Measured on BANK-MONITOR, 2026-12-19: hostname FIOS-CCA-01, `enp2s0` up at 100 Mb/s with IPv4 and IPv6 default routes, `wlp1s0` down.
+Everything else above is the owner's description, not measured. The owner says these three are all the devices on the router's
+network (2026-12-19); BANK-GATE's router-side address is in the same subnet as BANK-MONITOR's, as expected. The subnet of BANK-GATE's
+own LAN, where BANK-VAULT is, is not recorded; it must differ from the router's for BANK-VAULT's routing to be reliable.
 
-Planned by the owner (2026-12-16), not yet in place: a Netgate 1100 in front of BANK-VAULT, with BANK-MONITOR on its router
-side. That will need its own README change when it happens.
+BANK-MONITOR captures natively: it sees its own traffic and the broadcast and multicast frames that reach its router port, not other
+devices' unicast traffic, and it is not expected to see BANK-VAULT's broadcasts (README ST-004). No capture has been run on this
+network yet. Captures before 2026-12-19 describe the old network. No full-network capture requirement; no port mirroring. Never
+capture on BANK-VAULT or BANK-GATE. SecretTrace changes nothing on BANK-VAULT, BANK-GATE or the router.

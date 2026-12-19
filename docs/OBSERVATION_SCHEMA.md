@@ -97,7 +97,7 @@ order:
 without sudo, as the owner, and refuses root. It writes nothing if any line breaks the observation schema, and its
 messages name no path and repeat no value from the file. Retention (ST-013) deletes the symbol file with its capture.
 
-## Symbol contract version 2 (README revision 0.11, proposed 2026-12-18)
+## Symbol contract version 2 (README revision 0.11, owner approved 2026-12-19)
 Written by Claude (Claude Opus 5.5) for ST-011, from finding 2026-12-18-M5-02. The 240 symbols, their formula, and the
 handling of observations with no `wireLength` are exactly those of version 1. Sequences: the symbols of one capture, in file
 order; a new sequence starts at a new capture, wherever two symbols are more than 60 seconds apart (a gap of exactly 60 s does

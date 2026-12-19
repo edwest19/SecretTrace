@@ -35,8 +35,8 @@ Do not resolve a contradiction yourself: propose a resolution for the owner.
 ## Machines and data
 - The run machine is named in PROJECT_HANDOFF.md (currently win10dev). You cannot see it: give the owner the commands, record the
   output they paste back, sanitized, and mark everything else NOT RUN. Any install or sudo command there is the owner's to run.
-- Never run capture on BANK-VAULT (the Lenovo T460, FIOS-CCB-01). BANK-MONITOR (the Dell, FIOS-CCA-01) is a run machine (README
-  revision 0.10, owner decision 2026-12-16).
+- Never run capture on BANK-VAULT (the Lenovo T460, FIOS-CCB-01) or on BANK-GATE (the Netgate 1100). BANK-MONITOR (the Dell,
+  FIOS-CCA-01) is a run machine (README revision 0.10, owner decision 2026-12-16).
 - Do not upload traces to AI services or GitHub; only counts and session records come back, with no addresses, MACs or names.
   Use synthetic fixtures for shared tests (`tests/**/Fixtures/`).
 
