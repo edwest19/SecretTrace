@@ -155,3 +155,17 @@ python3 -I tools/golden/pseudonyms.py
   2026-12-18 20:44 UTC on kubuntu-laptop (Linux 7.0.0-48, glibc 2.43, SDK 10.0.405), about 2 hours: baseline 148 passed; all 169
   breaks built and made every expected test fail. This is the run recorded in [break-run.json](break-run.json).
 - Not run: `symbols`, `train` or `score` on real captures with contract version 2 (M5-03).
+
+### 2026-12-19, BANK-MONITOR, ST-005 direction after an address change
+
+- Written by Claude Opus 5.5 (Anthropic), 2026-12-19. AI-generated.
+- The four tests of `AddressRefreshTests` were written first and run on the unchanged production code: 4 failed. After the change: 152
+  passed, 0 failed.
+- 6 new breaks (ADDR-a to ADDR-f), 175 in all. Run of the 6 (`--ids`, `--allow-uncommitted`): each made its expected tests fail.
+- Breaks, clean run from commit ece3ab3 (no `--allow-uncommitted`), 2026-12-19 20:41 to 21:53 UTC, 72 minutes: baseline 152 passed;
+  all 175 breaks built and made every expected test fail. The runner was started three times at once, each with a third of the
+  breaks (`--ids`) and its own work folder, on one clone of that commit. The three records, equal in commit, SDK and baseline, were
+  joined in the order of breaks.json into [break-run.json](break-run.json).
+- RUN-a has 151 results, not 152: with that break the million-frame test never ends, because its fake clock does not move, and the test
+  process crashes. Its expected test did fail. The run from 5825f38 has the same gap (147 of 148), which was not noted then.
+- Not run: a real capture during which BANK-MONITOR's address changes.

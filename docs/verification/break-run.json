@@ -1,11 +1,11 @@
 {
- "commit": "5825f387cf917966eb44e0639ea98b6916bd3da4",
- "date": "2026-12-18",
- "where": "kubuntu-laptop (the owner's Kubuntu 26.04 laptop)",
+ "commit": "ece3ab36975e90903e0eb48e4081edaa4a3a81aa",
+ "date": "2026-12-19",
+ "where": "BANK-MONITOR (the owner's Dell laptop, Kubuntu 26.04), three parallel parts",
  "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
  "sdk": "10.0.405",
  "baseline": {
-  "total_cases": 148,
+  "total_cases": 152,
   "failed_cases": 0
  },
  "breaks": [
@@ -13,67 +13,67 @@
    "id": "PARSE-a",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.VlanTags_OneAndTwoAreSkipped_ThreeIsMalformed"
    ],
    "expected_failures_seen": true,
-   "seconds": 49
+   "seconds": 72
   },
   {
    "id": "PARSE-b",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.Ipv4TotalLength_KeepsEthernetPaddingOutOfTheTransportHeader"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 74
   },
   {
    "id": "PARSE-c",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 66
   },
   {
    "id": "PARSE-d",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.TooManyIpv6ExtensionHeaders_IsMalformed"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "PARSE-e",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.LaterFragments_HaveNoPortsOrFlags"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 67
   },
   {
    "id": "PARSE-f",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "HeaderParserTests.NonIpAndUnsupportedLinkTypes_AreReportedNotGuessed",
@@ -81,13 +81,13 @@
     "SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 70
   },
   {
    "id": "JSONL-a",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 7,
    "failed_tests": [
     "CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType",
@@ -99,13 +99,13 @@
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 69
   },
   {
    "id": "JSONL-b",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 5,
    "failed_tests": [
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
@@ -115,13 +115,13 @@
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 71
   },
   {
    "id": "JSONL-c",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema",
@@ -130,49 +130,49 @@
     "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 75
   },
   {
    "id": "JSONL-d",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 57
   },
   {
    "id": "JSONL-e",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "JsonlTests.Writer_EndsLinesWithLfAndKeepsSequenceOrder"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 77
   },
   {
    "id": "JSONL-f",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "JsonlTests.Builder_DropsTimeFinerThanAMicrosecondAndConvertsToUtc"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 81
   },
   {
    "id": "PRIV-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 6,
    "failed_tests": [
     "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs",
@@ -183,109 +183,109 @@
     "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 56
   },
   {
    "id": "PRIV-b",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.FormatErrors_NeverEchoTheRejectedValue"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 78
   },
   {
    "id": "PRIV-c",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.Direction_IsKnownOnlyWhenExactlyOneEndIsLocal"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "PRIV-d",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.PortClasses_FollowTheIanaRangeBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 72
   },
   {
    "id": "PRIV-e",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.Pseudonyms_DependOnTheKeyAndRejectShortKeys"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 73
   },
   {
    "id": "PRIV-f",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.ParsedHeaders_IsNotPublic"
    ],
    "expected_failures_seen": true,
-   "seconds": 46
+   "seconds": 71
   },
   {
    "id": "PRIV-g",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.Pseudonymizer_CannotBeUsedAfterDispose"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 79
   },
   {
    "id": "PRIV-h",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "PrivacyTests.Builder_RejectsIdsThatCouldCarryFreeText"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 65
   },
   {
    "id": "VER-a",
    "requirement": "ST-010",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 71
   },
   {
    "id": "VER-b",
    "requirement": "ST-010",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
@@ -294,13 +294,13 @@
     "VerificationTests.GoldenRun_IsByteForByteReproducible"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 73
   },
   {
    "id": "PARSE-g",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "HeaderParserTests.EthernetIpv4Tcp_ReadsAddressesPortsAndFlags",
@@ -309,74 +309,78 @@
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 78
   },
   {
    "id": "PARSE-h",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
-   "failed_cases": 2,
+   "total_cases": 152,
+   "failed_cases": 6,
    "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn",
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds",
     "HeaderParserTests.EthernetIpv6Udp_ReadsAddressesAndPorts",
     "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 59
   },
   {
    "id": "PARSE-i",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.OtherLinkTypes_LinuxCookedAndRawIp_AreParsed"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 79
   },
   {
    "id": "PARSE-j",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.Ipv6ExtensionHeaders_AreWalkedToTheTransportHeader"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 61
   },
   {
    "id": "PARSE-k",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.IcmpAndOtherProtocols_AreNamed"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 78
   },
   {
    "id": "PARSE-l",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HeaderParserTests.MalformedHeaders_AreReported"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 76
   },
   {
    "id": "PARSE-m",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "HeaderParserTests.EveryTruncationOfAValidFrame_IsReportedWithoutThrowing",
@@ -384,37 +388,37 @@
     "PrivacyTests.SecretMarker_NeverAppearsForAnyLinkTypeOrTruncation"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 61
   },
   {
    "id": "JSONL-g",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "JsonlTests.RoundTrip_ReturnsEqualObservations"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 78
   },
   {
    "id": "JSONL-h",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "JsonlTests.Serialize_RefusesInvalidObservations"
    ],
    "expected_failures_seen": true,
-   "seconds": 40
+   "seconds": 70
   },
   {
    "id": "PRIV-i",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs",
@@ -423,297 +427,298 @@
     "PrivacyTests.SecretMarker_NeverAppearsInTheJsonl"
    ],
    "expected_failures_seen": true,
-   "seconds": 35
+   "seconds": 60
   },
   {
    "id": "CAP-a",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "InterfaceTests.Capture_RefusesAMissingUnknownOrAnyInterfaceBeforeOpeningAnything",
     "InterfaceTests.Select_RejectsTheAnyPseudoInterfaceEvenWhenListed"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 73
   },
   {
    "id": "CAP-b",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "InterfaceTests.Select_NeedsAnExactName"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 78
   },
   {
    "id": "CAP-c",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "InterfaceTests.Open_RefusesTheAnyPseudoInterfaceWithoutCallingLibpcap"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 70
   },
   {
    "id": "CAP-d",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
-   "failed_cases": 1,
+   "total_cases": 152,
+   "failed_cases": 2,
    "failed_tests": [
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds",
     "InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 61
   },
   {
    "id": "CAP-e",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten",
     "InterfaceTests.ListInterfaces_ReturnsNullWhenLibpcapFails"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 58
   },
   {
    "id": "CAP-f",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "InterfaceTests.InterfacesCommand_PrintsNamesAndStateButNoAddresses"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 77
   },
   {
    "id": "CAP-g",
    "requirement": "ST-002",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "InterfaceTests.InterfacesCommand_PrintsNamesAndStateButNoAddresses",
     "InterfaceTests.ListInterfaces_ReturnsLibpcapNamesFlagsAndAddresses_AndFreesTheList"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 80
   },
   {
    "id": "CAP-h",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Open_SetsPromiscuousOffAndTheSnapLengthBeforeActivating"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 72
   },
   {
    "id": "CAP-i",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Open_SetsPromiscuousOffAndTheSnapLengthBeforeActivating"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 77
   },
   {
    "id": "CAP-j",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.NativeStructs_MatchTheLibpcapHeaderLayoutOn64BitLinux"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 66
   },
   {
    "id": "CAP-k",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Sockaddr_ReadsOnlyIpv4AndIpv6_NeverALinkLayerAddress"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 57
   },
   {
    "id": "CAP-l",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 79
   },
   {
    "id": "CAP-m",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 81
   },
   {
    "id": "CAP-n",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Handle_ReadsTimeLengthsAndBytesFromThePacketHeader"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 78
   },
   {
    "id": "LIM-a",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Limits_DefaultToSixtySecondsAThousandPacketsAnd128Bytes",
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 64
   },
   {
    "id": "LIM-b",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything",
     "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 46
+   "seconds": 73
   },
   {
    "id": "LIM-c",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything",
     "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 67
   },
   {
    "id": "LIM-d",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything",
     "CaptureTests.Limits_EnforceTheHardCapsAtTheirBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 78
   },
   {
    "id": "LIM-e",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Cli_RefusesBadLimitsBeforeOpeningAnything"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 63
   },
   {
    "id": "RUN-a",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 147,
+   "total_cases": 151,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Capture_StopsAtThePacketCount"
    ],
    "expected_failures_seen": true,
-   "seconds": 118
+   "seconds": 100
   },
   {
    "id": "RUN-b",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks",
     "CaptureTests.Capture_StopsWhenTheDurationIsReached"
    ],
    "expected_failures_seen": true,
-   "seconds": 53
+   "seconds": 100
   },
   {
    "id": "RUN-c",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 80
   },
   {
    "id": "RUN-d",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.ReadError_StopsTheCaptureWithReadFailed"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 98
   },
   {
    "id": "SEQ-a",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "CaptureTests.Capture_StopsAtThePacketCount",
@@ -721,13 +726,13 @@
     "LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 111
   },
   {
    "id": "LT-a",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw",
@@ -735,75 +740,78 @@
     "SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 114
   },
   {
    "id": "DIR-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
-   "failed_cases": 1,
+   "total_cases": 152,
+   "failed_cases": 4,
    "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn",
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
     "CaptureTests.Capture_WritesObservationsInCaptureOrderWithTheHandlesLinkType"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 85
   },
   {
    "id": "SES-a",
    "requirement": "ST-004",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface",
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 84
   },
   {
    "id": "SES-b",
    "requirement": "ST-004",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "SessionTests.Capture_NeverClaimsMoreThanTheSelectedInterface",
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 55
   },
   {
    "id": "SES-c",
    "requirement": "ST-004",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.Statistics_AreReportedAsLibpcapGivesThem_OrNullWhenUnavailable"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 80
   },
   {
    "id": "SES-d",
    "requirement": "ST-004",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.UnsupportedLinkType_IsRecordedAndEveryFrameStillCounted"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 67
   },
   {
    "id": "SES-e",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks",
@@ -812,37 +820,37 @@
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 69
   },
   {
    "id": "SES-f",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.PermissionDenied_IsRecordedAsAFixedCode"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 67
   },
   {
    "id": "SES-g",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.PermissionDenied_IsRecordedAsAFixedCode"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 85
   },
   {
    "id": "SES-h",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "CapturePrivacyTests.FileErrors_StopWithAFixedMessageThatNamesNoPath",
@@ -850,149 +858,153 @@
     "SessionTests.Cancellation_StopsTheCaptureAndStillWritesTheSessionRecord"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "PRIVS-a",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivilegeTests.Drop_SetsGroupsThenGidThenUid_AndChecksRootCannotBeRegained"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 78
   },
   {
    "id": "PRIVS-b",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivilegeTests.Drop_SetsGroupsThenGidThenUid_AndChecksRootCannotBeRegained"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 76
   },
   {
    "id": "PRIVS-c",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 62
   },
   {
    "id": "PRIVS-d",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivilegeTests.RootWithoutSudo_IsRefusedBeforeOpeningAnything"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 69
   },
   {
    "id": "PRIVS-e",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 68
   },
   {
    "id": "PRIVS-f",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CapturePrivilegeTests.Capture_GivesUpRootAfterOpeningAndBeforeReadingOrWritingAnything",
     "CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 81
   },
   {
    "id": "PRIVS-g",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CapturePrivilegeTests.NotRoot_CapturesWithoutTryingToChangeAccount",
     "SessionTests.PermissionDenied_IsRecordedAsAFixedCode"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 82
   },
   {
    "id": "KEY-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 56
   },
   {
    "id": "KEY-b",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.KeyLoad_RefusesSharedShortMissingOrOversizedKeys"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 74
   },
   {
    "id": "KEY-c",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 53
   },
   {
    "id": "KEY-d",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.KeyGen_WritesThirtyTwoRandomOwnerOnlyBytes_AndNeverReplacesAKey"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 77
   },
   {
    "id": "FILE-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
-   "failed_cases": 23,
+   "total_cases": 152,
+   "failed_cases": 27,
    "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn",
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds",
     "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs",
     "CapturePrivacyTests.FileErrors_StopWithAFixedMessageThatNamesNoPath",
     "CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused",
@@ -1018,13 +1030,13 @@
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "FILE-b",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten",
@@ -1032,305 +1044,305 @@
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "FILE-c",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused",
     "RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 80
   },
   {
    "id": "ERR-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 58
   },
   {
    "id": "LEAK-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 66
   },
   {
    "id": "WAKE-a",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks",
     "SessionTests.Cancellation_WakesABlockedReadAtOnce"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 65
   },
   {
    "id": "WAKE-b",
    "requirement": "ST-003",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CaptureTests.Capture_OnAQuietInterface_EndsAtTheDurationEvenIfAReadBlocks"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 81
   },
   {
    "id": "WAKE-c",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.Cancellation_WakesABlockedReadAtOnce"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 65
   },
   {
    "id": "OUT-a",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 71
   },
   {
    "id": "OUT-b",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 77
   },
   {
    "id": "OUT-c",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "LimitsTests.OutputCap_DefaultsToTenMillionBytes_WithAOneBillionByteCap",
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 78
   },
   {
    "id": "OUT-d",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "LimitsTests.Cli_ReadsAndChecksTheOutputCap",
     "LimitsTests.OutputCap_DefaultsToTenMillionBytes_WithAOneBillionByteCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 79
   },
   {
    "id": "OUT-e",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.Cli_ReadsAndChecksTheOutputCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 61
   },
   {
    "id": "OUT-f",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.Capture_StopsBeforeALineWouldCrossTheOutputCap"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 70
   },
   {
    "id": "SOAK-a",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 81
   },
   {
    "id": "SOAK-b",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "LimitsTests.MillionFrameCapture_KeepsMemoryFlatAndIsByteForByteReproducible"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 68
   },
   {
    "id": "RET-a",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_DeletesOwnCapturesOlderThanSevenDaysAndKeepsTheRest"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 73
   },
   {
    "id": "RET-b",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_DeletesOwnCapturesOlderThanSevenDaysAndKeepsTheRest"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 71
   },
   {
    "id": "RET-c",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 67
   },
   {
    "id": "RET-d",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 73
   },
   {
    "id": "RET-e",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_NeverTouchesOtherNamesSubfoldersOrLinks"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 68
   },
   {
    "id": "RET-f",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 63
   },
   {
    "id": "RET-g",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_RefusesALinkedSharedOrMissingTraceDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 69
   },
   {
    "id": "RET-h",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Capture_DeletesExpiredCapturesFirstAndRecordsHowMany"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 74
   },
   {
    "id": "RET-i",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.CliPrune_ReportsWhatItDeleted"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 76
   },
   {
    "id": "SES2-a",
    "requirement": "ST-006",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SessionTests.SessionRecord_MatchesVersionTwoByteForByte"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 62
   },
   {
    "id": "ROOT-a",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "CapturePrivilegeTests.KeygenAndPrune_RefuseToRunAsRoot",
@@ -1339,74 +1351,74 @@
     "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 77
   },
   {
    "id": "FILEERR-a",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "CapturePrivacyTests.FileErrors_StopWithAFixedMessageThatNamesNoPath"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 74
   },
   {
    "id": "LT-b",
    "requirement": "ST-005",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "CaptureTests.Capture_OnARawIpInterface_ParsesTheFramesLibpcapReportsAsDltRaw",
     "HeaderParserTests.LinkTypes_AreTheValuesPcapDatalinkReturnsOnLinux"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 68
   },
   {
    "id": "PRUNEERR-a",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 63
   },
   {
    "id": "PRUNEERR-b",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "RetentionTests.Prune_WhenADeleteFails_StopsWithAFixedMessageThatNamesNoPath"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 79
   },
   {
    "id": "VER-c",
    "requirement": "ST-010",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "VerificationTests.CoverageMatrix_HasOneStatusRowForEveryReadmeRequirement"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 80
   },
   {
    "id": "HMM-001-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 8,
    "failed_tests": [
     "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
@@ -1419,13 +1431,13 @@
     "HiddenMarkovModelTests.StateWithNoExpectedVisits_KeepsItsRows_InsteadOfDividingByZero"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 64
   },
   {
    "id": "HMM-002-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 6,
    "failed_tests": [
     "HiddenMarkovModelTests.BaumWelch_LogLikelihoodNeverDecreases",
@@ -1436,13 +1448,13 @@
     "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 74
   },
   {
    "id": "HMM-003-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward",
@@ -1450,26 +1462,26 @@
     "HiddenMarkovModelTests.Viterbi_MatchesTheWikipediaWorkedExample"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 79
   },
   {
    "id": "HMM-004-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "ModelTests.Probes_AreTheDocumentedFixedSequences",
     "SplitMix64Tests.Outputs_MatchThePublishedReference"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 66
   },
   {
    "id": "HMM-005-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
@@ -1477,13 +1489,13 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 67
   },
   {
    "id": "HMM-006-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 15,
    "failed_tests": [
     "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
@@ -1503,13 +1515,13 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 65
   },
   {
    "id": "HMM-007-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 18,
    "failed_tests": [
     "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
@@ -1532,88 +1544,88 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 78
   },
   {
    "id": "HMM-008-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "ConditionalLikelihoodTests.FilteredState_IsADistribution_AndRejectsImpossibleSequences",
     "HiddenMarkovModelTests.Defaults_Are5StatesAnd512Symbols_AndBothAreConfigurable"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 69
   },
   {
    "id": "HMM-009-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HiddenMarkovModelTests.OneBaumWelchUpdate_MatchesExhaustiveExactEnumeration"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 77
   },
   {
    "id": "HMM-010-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HiddenMarkovModelTests.InvalidParameters_AreRejected"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 75
   },
   {
    "id": "HMM-010-b",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "HiddenMarkovModelTests.InvalidParameters_AreRejected",
     "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 61
   },
   {
    "id": "HMM-011-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 70
   },
   {
    "id": "HMM-012-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
     "ConditionalLikelihoodTests.ViterbiFromAFilteredState_StartsFromOneTransitionOnward"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 75
   },
   {
    "id": "HMM-012-b",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "ConditionalLikelihoodTests.ContinuingFromTheFilteredState_GivesTheSameStepsAsTheWholeSequence",
@@ -1621,37 +1633,37 @@
     "ConditionalLikelihoodTests.Steps_SumToTheLogLikelihood_AndMatchTheExactFixture"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 66
   },
   {
    "id": "HMM-X-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HiddenMarkovModelTests.DifferentSeeds_GiveDifferentModels"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 67
   },
   {
    "id": "HMM-X-b",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "HiddenMarkovModelTests.InvalidObservations_AreRejected"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 75
   },
   {
    "id": "HMM-X-c",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 7,
    "failed_tests": [
     "HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model",
@@ -1663,13 +1675,13 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 76
   },
   {
    "id": "HMM-X-d",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 8,
    "failed_tests": [
     "HmmModelFileTests.Read_RejectsFilesThatDontFollowTheFormat",
@@ -1682,25 +1694,25 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 65
   },
   {
    "id": "HMM-X-e",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 75
   },
   {
    "id": "SYM-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 6,
    "failed_tests": [
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt",
@@ -1711,13 +1723,13 @@
     "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 70
   },
   {
    "id": "SYM-b",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 6,
    "failed_tests": [
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt",
@@ -1728,37 +1740,37 @@
     "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 64
   },
   {
    "id": "SYM-c",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.LengthBins_HaveTheDocumentedBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 70
   },
   {
    "id": "SYM-d",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.LengthBins_HaveTheDocumentedBoundaries"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 71
   },
   {
    "id": "SYM-e",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 4,
    "failed_tests": [
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt",
@@ -1767,38 +1779,38 @@
     "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 69
   },
   {
    "id": "SYM-f",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 67
   },
   {
    "id": "SYM-g",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol",
     "SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 79
   },
   {
    "id": "SYM-h",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 7,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores",
@@ -1810,13 +1822,13 @@
     "SymbolTests.Serialize_GivesTheDocumentedLine"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 71
   },
   {
    "id": "SYM-i",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 7,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores",
@@ -1828,85 +1840,85 @@
     "SymbolTests.Hmm_TrainsOnContractSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 78
   },
   {
    "id": "SYM-j",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 68
   },
   {
    "id": "SYM-k",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 60
   },
   {
    "id": "SYM-l",
    "requirement": "ST-007",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.CliSymbols_RejectsABadCaptureIdOrLine_WithoutEchoAndWithoutWriting"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 74
   },
   {
    "id": "SYM-m",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 80
   },
   {
    "id": "SYM-n",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 69
   },
   {
    "id": "ROOT-b",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.CliSymbols_RefusesToRunAsRootOrInASharedDirectory"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 80
   },
   {
    "id": "RET-j",
    "requirement": "ST-013",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 5,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores",
@@ -1916,25 +1928,25 @@
     "SymbolTests.CliSymbols_WritesAnOwnerOnlyFileOnce_AndRetentionDeletesIt"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 66
   },
   {
    "id": "VER-d",
    "requirement": "ST-010",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "VerificationTests.CoverageMatrix_ListsEveryTestAndOnlyRealTests"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 73
   },
   {
    "id": "MOD-a",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores",
@@ -1942,13 +1954,13 @@
     "ModelTests.Train_MakesUnseenSymbolsPossible_AndIsDeterministic"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 79
   },
   {
    "id": "MOD-b",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 7,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores",
@@ -1960,170 +1972,170 @@
     "ModelTests.Train_MakesUnseenSymbolsPossible_AndIsDeterministic"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 63
   },
   {
    "id": "MOD-c",
    "requirement": "ST-015",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.AverageLogLikelihood_IsTheLogLikelihoodPerSymbol"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 68
   },
   {
    "id": "MOD-d",
    "requirement": "ST-016",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.Probes_AreTheDocumentedFixedSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 81
   },
   {
    "id": "MOD-e",
    "requirement": "ST-016",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.Probes_AreTheDocumentedFixedSequences"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 67
   },
   {
    "id": "SYMR-a",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 61
   },
   {
    "id": "SYMR-b",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 74
   },
   {
    "id": "SYMR-c",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 78
   },
   {
    "id": "SYMR-d",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 2,
    "failed_tests": [
     "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho",
     "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 63
   },
   {
    "id": "TRAIN-a",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_WritesAnOwnerOnlyModelOnce_HonoursUntil_AndRetentionKeepsTheModel"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 79
   },
   {
    "id": "TRAIN-b",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_WritesAnOwnerOnlyModelOnce_HonoursUntil_AndRetentionKeepsTheModel"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 72
   },
   {
    "id": "SCORE-a",
    "requirement": "ST-015",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 43
+   "seconds": 64
   },
   {
    "id": "SCORE-b",
    "requirement": "ST-015",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliScore_RejectsABadModelCaptureOrLine_WithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 74
   },
   {
    "id": "ROOT-c",
    "requirement": "ST-008",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrainAndScore_RefuseToRunAsRoot"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 76
   },
   {
    "id": "SCORE-c",
    "requirement": "ST-015",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliScore_PrintsOnlyCountsAndScores"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 55
   },
   {
    "id": "MOD-f",
    "requirement": "ST-016",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 3,
    "failed_tests": [
     "ModelTests.AverageLogLikelihood_IsTheLogLikelihoodPerSymbol",
@@ -2131,103 +2143,181 @@
     "ModelTests.HeldOutTypicalSequences_ScoreAboveEveryProbe"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 67
   },
   {
    "id": "ITER-a",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 62
   },
   {
    "id": "ITER-b",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 76
   },
   {
    "id": "ITER-c",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 78
   },
   {
    "id": "ITER-d",
    "requirement": "ST-014",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues"
    ],
    "expected_failures_seen": true,
-   "seconds": 45
+   "seconds": 78
   },
   {
    "id": "WIN-a",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 68
   },
   {
    "id": "WIN-b",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
    ],
    "expected_failures_seen": true,
-   "seconds": 44
+   "seconds": 75
   },
   {
    "id": "WIN-c",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
    ],
    "expected_failures_seen": true,
-   "seconds": 42
+   "seconds": 80
   },
   {
    "id": "WIN-d",
    "requirement": "ST-011",
    "build_exit": 0,
-   "total_cases": 148,
+   "total_cases": 152,
    "failed_cases": 1,
    "failed_tests": [
     "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
    ],
    "expected_failures_seen": true,
-   "seconds": 41
+   "seconds": 55
+  },
+  {
+   "id": "ADDR-a",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 4,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn",
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 57
+  },
+  {
+   "id": "ADDR-b",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 3,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 59
+  },
+  {
+   "id": "ADDR-c",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 1,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 75
+  },
+  {
+   "id": "ADDR-d",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 2,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+    "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 43
+  },
+  {
+   "id": "ADDR-e",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 1,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 69
+  },
+  {
+   "id": "ADDR-f",
+   "requirement": "ST-005",
+   "build_exit": 0,
+   "total_cases": 152,
+   "failed_cases": 1,
+   "failed_tests": [
+    "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn"
+   ],
+   "expected_failures_seen": true,
+   "seconds": 73
   }
  ]
 }

@@ -148,10 +148,10 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-016 | V-016 | ModelTests.Probes_AreTheDocumentedFixedSequences | unit | MOD-d, MOD-e | PASS |
 | ST-016 | V-016 | ModelTests.HeldOutTypicalSequences_ScoreAboveEveryProbe | unit | MOD-f | PASS |
 | ST-008 | V-008 | ModelTests.CliTrainAndScore_RefuseToRunAsRoot | unit | ROOT-c | PASS |
-| ST-005 | V-005 | AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds | unit | ADDR-a, ADDR-b, ADDR-c | NOT RUN |
-| ST-005 | V-005 | AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas | unit | ADDR-a, ADDR-d | NOT RUN |
-| ST-005 | V-005 | AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain | unit | ADDR-a, ADDR-e | NOT RUN |
-| ST-005 | V-005 | AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn | unit | ADDR-a, ADDR-f | NOT RUN |
+| ST-005 | V-005 | AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds | unit | ADDR-a, ADDR-b, ADDR-c | PASS |
+| ST-005 | V-005 | AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas | unit | ADDR-a, ADDR-d | PASS |
+| ST-005 | V-005 | AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain | unit | ADDR-a, ADDR-e | PASS |
+| ST-005 | V-005 | AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn | unit | ADDR-a, ADDR-f | PASS |
 
 ## Requirement status
 
@@ -159,7 +159,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 |---|---|---|
 | ST-001 | PASS | Environment probe on win10dev, accepted by the owner 2026-12-12 (docs/findings/2026-12-12-ST-001-environment-probe.md, PR #2). BANK-MONITOR (added in README revision 0.10): environment probe run by Claude on the machine, 2026-12-16 (docs/findings/2026-12-16-ST-001-bank-monitor-environment-probe.md); Kubuntu 26.04.1, kernel 7.0.0-48, .NET SDK 10.0.405, libpcap 1.10.6. |
 | ST-005 | PASS | Unit tests on synthetic frames, 2026-12-12: clean Release build, 34 of 34 tests passed, and each ST-005 test seen failing under its breaks (break-run.json). Says nothing about what a real WSL2 interface can see. Raw IP was matched as 101, the savefile number, while a live handle reports DLT_RAW 12 (ST-009 review D1, 2026-12-13); fixed in README revision 0.5 and re-tested with break LT-b. No raw-IP interface has been captured live on win10dev. |
-| ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. Known defect (finding 2026-12-19-M5-03): an address the machine gains during a capture is not recognised as its own, so that traffic gets `direction` unknown (780 frames in one of 13 captures). Not fixed; no test covers it. |
+| ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. Own addresses gained during a capture (defect of finding 2026-12-19-M5-03) are recognised after at most about 10 s: four tests, seen failing before the fix, and breaks ADDR-a to ADDR-f, all seen failing in the clean run from ece3ab3 on BANK-MONITOR, 2026-12-19 (break-run.json). Live, with a real address change during a capture: NOT RUN. |
 | ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |
 | ST-003 | PASS | Unit tests and breaks (clean commit 3ec0a91) and live V-003 on win10dev: limits honored, promiscuous off; the duration overrun found at a169039 is fixed and a quiet 10 s capture ended at 10.05 s on d27c291 (finding 2026-12-12-M1-01). Milestone acceptance is the owner's call. |
 | ST-004 | PASS | Unit part PASS (tests and breaks). Live on win10dev: WSL's own HTTPS traffic seen (22 TCP, finding 2026-12-12-M1-01); five Windows-host HTTPS requests during a 30 s capture gave no TCP (docs/findings/2026-12-13-ST-004-windows-host-check.md); session records report libpcap counters as given and say `selected-interface-only`. Holds for WSL NAT on Windows 10. BANK-MONITOR, native wired Ethernet, 2026-12-16 (owner-run 30 s capture, finding 2026-12-16-M1-02): own TCP plus 15 frames of unknown direction (non-IP, ICMPv6, one UDP), consistent with others' broadcast and multicast; no unicast between other machines. README 0.12 (proposed 2026-12-19): on the owner's new network (BANK-VAULT behind a Netgate 1100) live visibility is NOT RUN. |
