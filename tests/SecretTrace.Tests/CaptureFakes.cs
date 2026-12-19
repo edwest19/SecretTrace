@@ -27,6 +27,11 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
     /// <summary>Runs on every read that finds no queued packet (a libpcap timeout), e.g. to advance a clock.</summary>
     public Action? OnTimeout { get; set; }
 
+    /// <summary>Runs before every read, with the number of reads so far, e.g. to change the interface's addresses.</summary>
+    public Action<int>? BeforeRead { get; set; }
+
+    private int readCount;
+
     /// <summary>
     /// When set, a read that finds no queued packet blocks the way Linux libpcap does on a quiet interface: it does not
     /// time out, but waits until pcap_breakloop is called. Waiting is simulated by running this action (e.g. moving a
@@ -164,6 +169,7 @@ internal sealed class FakeLibpcap : ILibpcap, IDisposable
             return 1;
         }
 
+        BeforeRead?.Invoke(readCount++);
         Calls.Add("next_ex");
         header = IntPtr.Zero;
         data = IntPtr.Zero;

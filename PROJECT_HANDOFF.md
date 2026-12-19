@@ -7,12 +7,11 @@ Read this first, before README.md and any work (CLAUDE.md). Update it at the end
 
 Rewritten in full each session; dated history is in the session log below.
 
-- **In progress:** branch `claude/m5-03-netgate-network`, from `main` at dd4bc3e: finding 2026-12-19-M5-03, README 0.12 and the new
-  network's records. Documents only, no code change. If this text is on `main`, the owner has merged it, which approves README 0.12.
+- **In progress:** branch `claude/direction-address-refresh`, from `main` at dfa03bc: the direction fix. If this text is on `main`, the
+  owner has merged it.
 - **Milestones:** M0 to M4 are merged and approved. M5 code (ST-014 to ST-016) is merged (PR #16); M5 evaluations continue. The
   owner's merge of a milestone pull request is the owner's approval of that milestone (from 2026-12-13).
-- **README:** revision 0.11 is approved (PR #23, merged 2026-12-19 20:09 UTC). Revision 0.12 is proposed: the new network, in ST-004 and
-  Scope.
+- **README:** revision 0.12 (the new network) is approved (PR #24, merged 2026-12-19 20:32 UTC). Nothing is proposed.
 - **Network (owner's description, 2026-12-19; docs/NETWORK_TOPOLOGY.md):** the Verizon router has three wired connections: FIOS-STB-01
   (Dell XPS 8300 tower, Windows 10 Pro), BANK-MONITOR, and BANK-GATE (Netgate 1100, domain secretbank.home.arpa) with BANK-VAULT
   behind it. The WNDR4300 is removed. No capture has been run on this network yet.
@@ -28,18 +27,19 @@ Rewritten in full each session; dated history is in the session log below.
   sequences an hour. Model `bank-monitor-m5-03-i50.hmm.json` (kept in the trace folder with the two M5-02 models). 48 held-out
   windows: median -2.4329, lowest -4.8690; probes -9.67 to -12.39. The rule fixed beforehand gives a threshold of -3.6709; Claude
   recommends not adopting it (next point).
-- **Known defect, not fixed:** a capture reads the machine's own addresses once, when it starts. When BANK-MONITOR gains a new IPv6
-  temporary address during a capture, about once a day, its own traffic on that address gets `direction` unknown. This caused hour 9's
-  low scores (780 frames); no other capture so far is affected.
+- **Direction defect, fixed in code (ece3ab3), not yet seen live:** a capture read the machine's own addresses once, so after a new IPv6
+  temporary address, about once a day, its own traffic got `direction` unknown (hour 9 of the old baseline). A capture now reads them
+  again, at most every 10 s, and keeps the old ones. The published program on BANK-MONITOR (dd4bc3e) does not have the fix yet.
 - **win10dev:** 12 baseline captures and model `baseline-1.hmm.json` (finding 2026-12-15-M5-01). Its symbol files are version 1 and
   its baseline expires around 2026-12-22.
-- **Tests and breaks:** 148 tests; 169 breaks, all seen failing in the clean run from 5825f38 (break-run.json); no code changed since.
+- **Tests and breaks:** 152 tests; 175 breaks, all seen failing in the clean run from ece3ab3 (break-run.json).
 - **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; own minimal libpcap binding.
 - **OPERATING.md** is approved (2026-12-14) but its claims table and `train` line are out of date (open decision 5).
 - **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status". ST-007 and ST-013 are still NOT RUN live.
 
 ## Owner decisions
 
+- 2026-12-19: plan for the direction fix approved ("yes approved"): addresses read again every 10 s, old ones kept.
 - 2026-12-19: network changed: Netgate 1100 (BANK-GATE) in front of BANK-VAULT, WNDR4300 removed. Host names confirmed: BANK-VAULT
   FIOS-CCB-01, BANK-MONITOR FIOS-CCA-01, Dell XPS 8300 FIOS-STB-01. M5-03 and README 0.12 plan approved, including deletion of the 13
   version-1 symbol files.
@@ -65,9 +65,8 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. M5 (finding 2026-12-19-M5-03): whether to fix the direction defect before a new baseline (Claude recommends it); whether to leave
-   the threshold of -3.6709 unadopted (Claude recommends it); whether to keep the default of 50 iterations; how to score new
-   captures routinely.
+1. M5 (finding 2026-12-19-M5-03): whether to leave the threshold of -3.6709 unadopted (Claude recommends it); whether to keep the
+   default of 50 iterations; how to score new captures routinely.
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
@@ -88,17 +87,23 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner reviews the changes on `claude/m5-03-netgate-network` and merges its pull request. Then, as a new plan for the owner's OK: fix
-the direction defect (a test that fails first, a break, and a decision on how addresses gained during a capture are learned). After
-that, on the new network: a 30 s test capture run by the owner (ST-004), then a new baseline in a separate trace folder, because
-`train` reads every earlier symbol file in its folder. The owner should also check that BANK-GATE's LAN uses a different subnet from
-the Verizon router's.
+The owner reviews and merges the pull request of `claude/direction-address-refresh`. Then, on BANK-MONITOR: Claude publishes `main` to
+`~/.local/lib/secrettrace`; the owner runs a 30 s test capture on the new network (ST-004: what is visible, and that nothing is
+dropped); then the owner records a new baseline in its own folder, `~/.local/share/secrettrace-netgate`, because `train` reads every
+earlier symbol file in its folder. The fix is proven live only once an address changes during a capture. The owner should also check
+that BANK-GATE's LAN uses a different subnet from the Verizon router's.
 
 Still worth doing: the ST-007 live run, and ST-013 live deletion, which is possible on BANK-MONITOR from 2026-12-23 23:02 UTC. Any
 `capture` or `prune` on the old trace folder after that deletes expired baseline files; M5-03 no longer needs them, but a test of the
 defect fix on real data might.
 
 ## Session log
+
+### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, direction fix
+
+- Owner merged PR #24 (main dfa03bc) and approved the plan. Claude wrote four tests (all failed), then the fix, with 6 breaks; 152 of 152
+  tests pass. Measured here without root: listing the interfaces takes about 0.2 ms (median of 300, slowest 40 ms). Full break run from
+  ece3ab3 in three parallel parts. No capture, sudo or network change; nothing published.
 
 ### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, M5-03 and the new network
 

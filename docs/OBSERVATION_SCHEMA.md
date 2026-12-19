@@ -13,6 +13,11 @@ Implemented in SecretTrace.Core (`ObservationJsonl`, `ObservationRules`); the co
 - `timestampUtc` is UTC with exactly six fractional digits, e.g. `2026-12-11T00:00:00.000000Z`. Finer precision is dropped.
 - Every frame gets a record, including non-IP frames such as ARP and frames on unsupported link types; those have `ipVersion` null and every IP and transport field unknown.
 - `tcpFlags` is the 8-bit TCP flags byte (CWR to FIN), present only when `transport` is `tcp` and the TCP header was captured.
+- `direction` is `out` when only the source is one of the machine's own addresses on the captured interface, `in` when only the
+  destination is, and `unknown` otherwise. The own addresses are read when the capture starts and, from 2026-12-19, again before
+  a frame is labelled once 10 s have passed since the last reading; addresses gained are added, and none is removed until the
+  capture ends. Traffic on a new address can be `unknown` for up to about 10 s. Captures made by earlier builds read the addresses only
+  once (finding 2026-12-19-M5-03).
 - `sourceId`/`destinationId` are `p-` plus the first 8 bytes of HMAC-SHA256(local key, address bytes) in lowercase hex.
 - `transport` is `other` for an IP protocol that is not TCP, UDP or ICMP (ICMPv6 inside IPv6), and `unknown` when it could not be read. Ports are `unknown` for non-first fragments, truncated transport headers and protocols without ports.
 - `capturedLength` is never larger than `wireLength`. `sequence` is a nonnegative integer that strictly increases within a file.

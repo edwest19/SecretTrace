@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; own addresses re-read during a capture, 2026-12-19. AI-generated.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -176,7 +176,8 @@ public sealed class CaptureCommand
         CancellationToken cancellation)
     {
         using var pseudonymizer = new Pseudonymizer(key);
-        var builder = new ObservationBuilder(captureId, selected.Name, pseudonymizer, new DirectionResolver(selected.LocalAddresses));
+        var direction = new DirectionResolver(selected.LocalAddresses);
+        var builder = new ObservationBuilder(captureId, selected.Name, pseudonymizer, direction);
 
         string stopReason;
         string? runError;
@@ -186,7 +187,7 @@ public sealed class CaptureCommand
         using (var text = new StreamWriter(file, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
         {
             var writer = new JsonlObservationWriter(text);
-            stopReason = CaptureRunner.Run(handle, builder, writer, limits, clock, cancellation, out runError, out bytes);
+            stopReason = CaptureRunner.Run(handle, builder, writer, limits, clock, () => direction.Add(adapter.CurrentAddresses(selected.Name)), cancellation, out runError, out bytes);
             written = writer.LinesWritten;
         }
 

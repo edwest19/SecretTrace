@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; addresses can be added, 2026-12-19. AI-generated.
 using System.Net;
 
 namespace SecretTrace.Core;
@@ -15,6 +15,16 @@ public sealed class DirectionResolver
     {
         ArgumentNullException.ThrowIfNull(localAddresses);
         local = new HashSet<IPAddress>(localAddresses);
+    }
+
+    /// <summary>
+    /// Adds addresses the host gained since. None is ever removed: frames already on their way to or from an address the
+    /// host just gave up are still its own.
+    /// </summary>
+    public void Add(IEnumerable<IPAddress> localAddresses)
+    {
+        ArgumentNullException.ThrowIfNull(localAddresses);
+        local.UnionWith(localAddresses);
     }
 
     internal string Resolve(IPAddress? source, IPAddress? destination)

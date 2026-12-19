@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; own addresses re-read during a capture, 2026-12-19. AI-generated.
 using System.Text;
 using SecretTrace.Core;
 
@@ -11,16 +11,21 @@ namespace SecretTrace.Capture;
 /// (live on win10dev, 2026-12-12, a 30 s capture ran 47 s), so when the duration ends or cancellation is requested,
 /// a timer calls pcap_breakloop to wake it. On Linux libpcap 1.10.4 that wakes a waiting read at once; while packets
 /// keep arriving, libpcap checks for the break at the end of each buffer block, and this loop checks the deadline
-/// before every read.
+/// before every read. The machine's own addresses can change during a capture (IPv6 temporary addresses do, about once a
+/// day), so they are read again before a frame is labelled once <see cref="AddressRefreshInterval"/> has passed.
 /// </summary>
 internal static class CaptureRunner
 {
+    /// <summary>How old the list of the machine's own addresses may be when a frame's direction is decided.</summary>
+    internal static readonly TimeSpan AddressRefreshInterval = TimeSpan.FromSeconds(10);
+
     public static string Run(
         CaptureHandle handle,
         ObservationBuilder builder,
         JsonlObservationWriter writer,
         CaptureLimits limits,
         TimeProvider clock,
+        Action refreshAddresses,
         CancellationToken cancellation,
         out string? error,
         out long outputBytes)
@@ -29,6 +34,7 @@ internal static class CaptureRunner
         outputBytes = 0;
         TimeSpan duration = TimeSpan.FromSeconds(limits.DurationSeconds);
         long sequence = 0;
+        long addressesRead = clock.GetTimestamp();
 
         using var deadline = new CancellationTokenSource(duration, clock);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellation, deadline.Token);
@@ -54,6 +60,12 @@ internal static class CaptureRunner
             switch (handle.Next(out ReadOnlyMemory<byte> data, out DateTimeOffset timestamp, out int? wireLength))
             {
                 case ReadOutcome.Frame:
+                    if (clock.GetElapsedTime(addressesRead) >= AddressRefreshInterval)
+                    {
+                        refreshAddresses();
+                        addressesRead = clock.GetTimestamp();
+                    }
+
                     Observation observation = builder.Build(new CapturedFrame(sequence, timestamp, handle.LinkType, wireLength, data));
                     long lineBytes = Encoding.UTF8.GetByteCount(ObservationJsonl.Serialize(observation)) + 1; // + LF
                     if (outputBytes + lineBytes > limits.MaxOutputBytes)
