@@ -1995,7 +1995,7 @@
   "requirement": "ST-011",
   "what": "the encoder multiplies the port class by 3 instead of 4, so symbols collide",
   "expect": [
-   "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239",
+   "SymbolTests.SymbolContract_MapsAll288CombinationsToDistinctSymbols0To287",
    "SymbolTests.SymbolContract_KnownAnswers"
   ],
   "edits": [
@@ -2011,7 +2011,7 @@
   "requirement": "ST-011",
   "what": "tcp and udp swap places in the transport order",
   "expect": [
-   "SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239",
+   "SymbolTests.SymbolContract_MapsAll288CombinationsToDistinctSymbols0To287",
    "SymbolTests.SymbolContract_KnownAnswers"
   ],
   "edits": [
@@ -2125,8 +2125,8 @@
   "edits": [
    {
     "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
-    "old": "SymbolCount = 5 * 3 * 4 * LengthBinCount;",
-    "new": "SymbolCount = 5 * 3 * 4 * LengthBinCount - 1;"
+    "old": "SymbolCount = 6 * 3 * 4 * LengthBinCount;",
+    "new": "SymbolCount = 6 * 3 * 4 * LengthBinCount - 1;"
    }
   ]
  },
@@ -2140,8 +2140,8 @@
   "edits": [
    {
     "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
-    "old": "throw new ArgumentException(\"Not a value of symbol contract version 1.\", name);",
-    "new": "throw new ArgumentException(\"Not a value of symbol contract version 1: \" + value, name);"
+    "old": "throw new ArgumentException(\"Not a value of symbol contract version 3.\", name);",
+    "new": "throw new ArgumentException(\"Not a value of symbol contract version 3: \" + value, name);"
    }
   ]
  },
@@ -2607,7 +2607,7 @@
  {
   "id": "WIN-d",
   "requirement": "ST-011",
-  "what": "the reader also accepts contract version 1 lines",
+  "what": "the reader also accepts lines of earlier contract versions",
   "expect": [
    "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
   ],
@@ -2709,6 +2709,117 @@
     "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
     "old": "ListInterfaces()?.FirstOrDefault(i => i.Name == interfaceName)?.LocalAddresses ?? [];",
     "new": "ListInterfaces()?.SelectMany(i => i.LocalAddresses).ToList() ?? [];"
+   }
+  ]
+ },
+ {
+  "id": "ARP-a",
+  "requirement": "ST-005",
+  "what": "ARP is not read, as before README revision 0.13",
+  "expect": [
+   "HeaderParserTests.Arp_ReadsSenderAndTarget_OnEveryLinkTypeThatCarriesIt",
+   "HeaderParserTests.DamagedArp_IsCountedAndGivesNoAddresses",
+   "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+   "CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "            case EtherTypeArp: ParseArp(rest, result); break;\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ARP-b",
+  "requirement": "ST-005",
+  "what": "the ARP sender is read from the target's place",
+  "expect": [
+   "HeaderParserTests.Arp_ReadsSenderAndTarget_OnEveryLinkTypeThatCarriesIt",
+   "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "new IPAddress(arp.Slice(14, 4))",
+    "new": "new IPAddress(arp.Slice(24, 4))"
+   }
+  ]
+ },
+ {
+  "id": "ARP-c",
+  "requirement": "ST-005",
+  "what": "ARP for other hardware or protocols is read as IPv4 over Ethernet",
+  "expect": [
+   "HeaderParserTests.DamagedArp_IsCountedAndGivesNoAddresses"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "        if (!arp[..6].SequenceEqual(ArpEthernetIpv4)) { result.Outcome = ParseOutcome.Malformed; return; }\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ARP-d",
+  "requirement": "ST-005",
+  "what": "a cut-off ARP header counts as parsed",
+  "expect": [
+   "HeaderParserTests.DamagedArp_IsCountedAndGivesNoAddresses"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/HeaderParser.cs",
+    "old": "if (arp.Length < 28) { result.Outcome = ParseOutcome.Truncated; return; }",
+    "new": "if (arp.Length < 28) { return; }"
+   }
+  ]
+ },
+ {
+  "id": "ARP-e",
+  "requirement": "ST-006",
+  "what": "an ARP observation may claim an IP version",
+  "expect": [
+   "JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/ObservationRules.cs",
+    "old": "        if (observation.Transport == Transports.Arp && observation.IpVersion is not null) return \"ipVersion\";\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ARP-f",
+  "requirement": "ST-006",
+  "what": "observations still say schema version 1",
+  "expect": [
+   "JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte",
+   "JsonlTests.Serialize_WritesFieldsInTheFixedOrder"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/Observation.cs",
+    "old": "CurrentSchemaVersion = 2;",
+    "new": "CurrentSchemaVersion = 1;"
+   }
+  ]
+ },
+ {
+  "id": "ARP-g",
+  "requirement": "ST-011",
+  "what": "ARP takes the symbols that meant unknown transport",
+  "expect": [
+   "SymbolTests.SymbolContract_KnownAnswers",
+   "SymbolTests.SymbolContract_MapsAll288CombinationsToDistinctSymbols0To287"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolContract.cs",
+    "old": "Transports.Other, Transports.Unknown, Transports.Arp];",
+    "new": "Transports.Other, Transports.Arp, Transports.Unknown];"
    }
   ]
  }

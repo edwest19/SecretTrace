@@ -42,12 +42,12 @@ public sealed class ModelTests
 
         CollectionAssert.AreEqual(HmmModelFile.Write(first.Model), HmmModelFile.Write(second.Model));
         Assert.AreEqual(5, first.Model.StateCount);
-        Assert.AreEqual(240, first.Model.SymbolCount);
+        Assert.AreEqual(288, first.Model.SymbolCount);
         Assert.AreEqual(training.Sum(s => s.Length), first.SymbolCount);
         Assert.IsTrue(double.IsFinite(first.Model.LogLikelihood([239])));
         for (int state = 0; state < 5; state++)
         {
-            Assert.IsGreaterThanOrEqualTo(0.001 / 240 * (1 - 1e-12), first.Model.Emission(state, 239));
+            Assert.IsGreaterThanOrEqualTo(0.001 / 288 * (1 - 1e-12), first.Model.Emission(state, 239));
         }
     }
 
@@ -70,9 +70,9 @@ public sealed class ModelTests
         Assert.IsTrue(probes.All(p => p.Symbols.Length == 60));
         Assert.IsTrue(probes[0].Symbols.All(s => s == 239));
         CollectionAssert.AreEqual(new[] { 239, 0, 239, 0 }, probes[1].Symbols[..4]);
-        // SplitMix64 seed 1, each output mod 240, computed by an independent Python script from the reference definition.
-        CollectionAssert.AreEqual(new[] { 65, 199, 30, 155, 201 }, probes[2].Symbols[..5]);
-        Assert.AreEqual(146, probes[2].Symbols[^1]);
+        // SplitMix64 seed 1, each output mod 288, computed by an independent Python script from the reference definition.
+        CollectionAssert.AreEqual(new[] { 257, 7, 30, 11, 57 }, probes[2].Symbols[..5]);
+        Assert.AreEqual(50, probes[2].Symbols[^1]);
     }
 
     [TestMethod]
@@ -99,9 +99,9 @@ public sealed class ModelTests
 
         (string bad, string field)[] cases =
         [
-            (line.Replace("\"symbolContractVersion\":2", "\"symbolContractVersion\":1"), "symbolContractVersion"),  // version 1 is refused (0.11)
-            (line.Replace("\"symbolContractVersion\":2", "\"symbolContractVersion\":3"), "symbolContractVersion"),
-            (line.Replace("[16,239,0]", "[16,240,0]"), "symbols"),
+            (line.Replace("\"symbolContractVersion\":3", "\"symbolContractVersion\":2"), "symbolContractVersion"),  // version 2 is refused (0.13)
+            (line.Replace("\"symbolContractVersion\":3", "\"symbolContractVersion\":4"), "symbolContractVersion"),
+            (line.Replace("[16,239,0]", "[16,288,0]"), "symbols"),
             (line.Replace("[16,239,0]", "[16,-1,0]"), "symbols"),
             (line.Replace("[16,239,0]", "[]"), "symbols"),
             (line.Replace("[16,239,0]", "[\"16\"]"), "symbols"),
@@ -133,7 +133,7 @@ public sealed class ModelTests
 
         StringAssert.StartsWith(console.ToString(), "Trained on 1 captures, 4 sequences, 160 symbols: ");
         Assert.AreEqual(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(model));
-        Assert.AreEqual(240, HmmModelFile.Read(File.ReadAllBytes(model)).SymbolCount);
+        Assert.AreEqual(288, HmmModelFile.Read(File.ReadAllBytes(model)).SymbolCount);
 
         var second = new StringWriter();
         Assert.AreEqual(1, RunCli(["train", "--out", folder.Directory, "--model", model], second));
@@ -225,7 +225,7 @@ public sealed class ModelTests
         Assert.AreEqual(1, RunCli(["score", "--out", folder.Directory, "--model", wrongSize, "--capture", Early], console));
         Assert.AreEqual(1, RunCli(["score", "--out", folder.Directory, "--model", notModel, "--capture", Early], console));
         Assert.AreEqual(2, RunCli(["score", "--out", folder.Directory, "--model", notModel, "--capture", SyntheticFrames.SecretMarker], console));
-        StringAssert.Contains(console.ToString(), "not for symbol contract version 1 (model-invalid)");
+        StringAssert.Contains(console.ToString(), "not for symbol contract version 3 (model-invalid)");
 
         string model = Path.Combine(folder.Directory, "baseline.hmm.json");
         Assert.AreEqual(0, RunCli(["train", "--out", folder.Directory, "--model", model], console));

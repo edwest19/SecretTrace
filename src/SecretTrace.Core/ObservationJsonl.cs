@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; schema version 2, 2026-12-19. AI-generated.
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace SecretTrace.Core;
 
 /// <summary>
-/// Writes and reads schema version 1 observations as single JSONL lines (ST-006). The output is canonical:
+/// Writes and reads schema version 2 observations as single JSONL lines (ST-006). The output is canonical:
 /// fields always appear in <see cref="FieldOrder"/>, unknown values are explicit nulls, numbers are invariant
 /// integers and timestamps always have six fractional digits. The reader accepts only that canonical form.
 /// </summary>
@@ -15,10 +15,10 @@ public static class ObservationJsonl
     /// <summary>The UTC timestamp format: always six fractional digits and a literal Z.</summary>
     public const string TimestampFormat = "yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'";
 
-    /// <summary>The longest line the reader accepts, in characters. A canonical v1 line is far shorter.</summary>
+    /// <summary>The longest line the reader accepts, in characters. A canonical line is far shorter.</summary>
     public const int MaxLineLength = 1024;
 
-    /// <summary>Every field of schema version 1, in the order it is written.</summary>
+    /// <summary>Every field of schema version 2 (the same as version 1), in the order it is written.</summary>
     public static IReadOnlyList<string> FieldOrder { get; } =
     [
         "schemaVersion", "sequence", "timestampUtc", "captureId", "interfaceId", "direction", "ipVersion",

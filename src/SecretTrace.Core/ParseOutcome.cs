@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; ARP is parsed from 2026-12-19. AI-generated.
 namespace SecretTrace.Core;
 
 /// <summary>How far the parser got with a frame (ST-005).</summary>
@@ -16,6 +16,6 @@ public enum ParseOutcome
     /// <summary>The link type is not one the parser understands.</summary>
     UnsupportedLinkType,
 
-    /// <summary>The link layer carried something other than IPv4 or IPv6, such as ARP.</summary>
+    /// <summary>The link layer carried something other than IPv4, IPv6 or ARP, such as LLDP.</summary>
     NotIp,
 }

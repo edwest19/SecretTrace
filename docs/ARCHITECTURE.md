@@ -1,6 +1,6 @@
-<!-- Revised by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M4: SecretTrace.Model, owner decision on the HMM copy; M5: train and score); 2026-12-18 (symbol contract version 2). AI-generated edits. -->
+<!-- Revised by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M4: SecretTrace.Model, owner decision on the HMM copy; M5: train and score); 2026-12-18 (symbol contract version 2); 2026-12-19 (version 3). AI-generated edits. -->
 # Architecture
-Pipeline: selected WSL2 interface -> capture adapter -> bounded packet parser -> metadata normalization -> JSONL writer -> offline symbol encoder (`secrettrace symbols`, symbol contract version 2) -> `secrettrace train` (one baseline HMM, owner-only model file) -> `secrettrace score` (counts and scores only; M5).
+Pipeline: selected WSL2 interface -> capture adapter -> bounded packet parser -> metadata normalization -> JSONL writer -> offline symbol encoder (`secrettrace symbols`, symbol contract version 3) -> `secrettrace train` (one baseline HMM, owner-only model file) -> `secrettrace score` (counts and scores only; M5).
 
 Proposed projects: SecretTrace.Core (pure parsing/schema), SecretTrace.Capture (libpcap adapter), SecretTrace.Cli (operator controls), SecretTrace.Model (symbol contract, sequence split and the HMM core copied from SecretModel, from M4), tests, tools/InterfaceProbe and tools/CaptureProbe. Add projects only as justified. Separate capture privileges from offline processing. No database or service required. Use an injected packet source and clock for deterministic tests. Preserve raw packet order using a sequence number. Handle unsupported link types explicitly. Never assume Ethernet framing on every interface.
 

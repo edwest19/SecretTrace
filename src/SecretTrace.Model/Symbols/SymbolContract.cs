@@ -1,22 +1,22 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13; version 2 on 2026-12-18. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13; version 2 on 2026-12-18; version 3 (ARP) on 2026-12-19. AI-generated.
 using SecretTrace.Core;
 
 namespace SecretTrace.Model.Symbols;
 
 /// <summary>
-/// Symbol contract version 2 (README ST-011, revision 0.11; docs/OBSERVATION_SCHEMA.md "Symbol contract version 2"):
-/// the symbols of version 1 (owner approved 2026-12-13), with sequences of at most 300 s (<see cref="SymbolSequences"/>).
-/// Each observation becomes one of 240 symbols,
+/// Symbol contract version 3 (README ST-011, revision 0.13; docs/OBSERVATION_SCHEMA.md "Symbol contract version 3"):
+/// symbols 0 to 239 of version 1, then 48 for ARP, with the sequences of version 2 (<see cref="SymbolSequences"/>).
+/// Each observation becomes one of 288 symbols,
 /// <c>symbol = ((transport * 3 + direction) * 4 + destinationPortClass) * 4 + lengthBin</c>.
 /// Unknown values are symbols of their own, never guessed. An observation with no wire length has no symbol.
 /// </summary>
 public static class SymbolContract
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
-    /// <summary>Index = position in this list.</summary>
+    /// <summary>Index = position in this list. ARP is last, so the symbols of earlier versions keep their numbers.</summary>
     public static IReadOnlyList<string> TransportOrder { get; } =
-        [Transports.Tcp, Transports.Udp, Transports.Icmp, Transports.Other, Transports.Unknown];
+        [Transports.Tcp, Transports.Udp, Transports.Icmp, Transports.Other, Transports.Unknown, Transports.Arp];
 
     public static IReadOnlyList<string> DirectionOrder { get; } = [Directions.In, Directions.Out, Directions.Unknown];
 
@@ -28,7 +28,7 @@ public static class SymbolContract
 
     public const int LengthBinCount = 4;
 
-    public const int SymbolCount = 5 * 3 * 4 * LengthBinCount;
+    public const int SymbolCount = 6 * 3 * 4 * LengthBinCount;
 
     /// <summary>The wire-length bin: up to 100 bytes is 0, 101 to 300 is 1, 301 to 1000 is 2, more is 3.</summary>
     public static int LengthBin(int wireLength)
@@ -37,7 +37,7 @@ public static class SymbolContract
         return wireLength <= 100 ? 0 : wireLength <= 300 ? 1 : wireLength <= 1000 ? 2 : 3;
     }
 
-    /// <summary>The observation's symbol, 0 to 239, or null when its wire length is unknown.</summary>
+    /// <summary>The observation's symbol, 0 to 287, or null when its wire length is unknown.</summary>
     public static int? Encode(Observation observation)
     {
         ArgumentNullException.ThrowIfNull(observation);
@@ -74,6 +74,6 @@ public static class SymbolContract
         }
 
         // The value itself is not echoed (the observation schema's rule for rejected values).
-        throw new ArgumentException("Not a value of symbol contract version 1.", name);
+        throw new ArgumentException("Not a value of symbol contract version 3.", name);
     }
 }

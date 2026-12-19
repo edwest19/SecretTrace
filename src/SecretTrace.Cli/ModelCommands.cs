@@ -15,7 +15,7 @@ namespace SecretTrace.Cli;
 /// </summary>
 internal static class ModelCommands
 {
-    /// <summary>The largest model file read, in bytes. A 5-state, 240-symbol model is about 30 KB.</summary>
+    /// <summary>The largest model file read, in bytes. A 5-state, 288-symbol model is about 33 KB.</summary>
     internal const long MaxModelBytes = 10_000_000;
 
     private const string SymbolsSuffix = ".symbols.jsonl";
@@ -128,7 +128,7 @@ internal static class ModelCommands
 
             if (model.SymbolCount != SymbolContract.SymbolCount)
             {
-                console.WriteLine("The model is not for symbol contract version 1 (model-invalid).");
+                console.WriteLine("The model is not for symbol contract version 3 (model-invalid).");
                 return 1;
             }
 

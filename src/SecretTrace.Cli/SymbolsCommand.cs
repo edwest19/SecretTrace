@@ -7,7 +7,7 @@ namespace SecretTrace.Cli;
 
 /// <summary>
 /// <c>secrettrace symbols --out DIR --capture ID</c> (M4, ST-011): reads one capture's observations,
-/// <c>DIR/ID.jsonl</c>, and writes its symbol sequences (symbol contract version 1) to a new owner-only file,
+/// <c>DIR/ID.jsonl</c>, and writes its symbol sequences (symbol contract version 3) to a new owner-only file,
 /// <c>DIR/ID.symbols.jsonl</c>, which retention deletes with the capture (ST-013). Offline: it needs no privileges and
 /// runs as the owner. Nothing is written unless every line follows the observation schema. Messages name no path and
 /// echo no value from the file.

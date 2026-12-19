@@ -13,7 +13,7 @@ public sealed record SymbolSequence(string CaptureId, long FirstSequence, DateTi
 public sealed record SymbolSequenceResult(IReadOnlyList<SymbolSequence> Sequences, int WithoutWireLength);
 
 /// <summary>
-/// Splits observations into symbol sequences (symbol contract version 2, docs/OBSERVATION_SCHEMA.md): a new sequence
+/// Splits observations into symbol sequences (symbol contract version 3, docs/OBSERVATION_SCHEMA.md): a new sequence
 /// starts at a new capture, wherever two symbols are more than <see cref="MaxGap"/> apart, and at the first symbol
 /// <see cref="MaxSpan"/> or more after the sequence's first symbol, so no sequence spans 300 s. Observations with no
 /// wire length have no symbol; they are counted and left out, and the gap is measured between the symbols on either
@@ -106,7 +106,7 @@ public static class SymbolSequences
 
     /// <summary>
     /// Reads one line written by <see cref="Serialize"/> (M5). Strict: the fields, their order and the form must be exactly
-    /// what <see cref="Serialize"/> writes, the contract version must be 2 and every symbol 0 to 239. A line that breaks
+    /// what <see cref="Serialize"/> writes, the contract version must be 3 and every symbol 0 to 287. A line that breaks
     /// a rule throws <see cref="SymbolFormatException"/>, which names the field, never the value.
     /// </summary>
     public static SymbolSequence Deserialize(string line)

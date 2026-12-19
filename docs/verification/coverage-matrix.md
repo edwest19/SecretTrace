@@ -28,13 +28,13 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-005 | V-005 | HeaderParserTests.MalformedHeaders_AreReported | unit | PARSE-l | PASS |
 | ST-005 | V-005 | HeaderParserTests.Ipv4TotalLength_KeepsEthernetPaddingOutOfTheTransportHeader | unit | PARSE-b | PASS |
 | ST-005 | V-005 | HeaderParserTests.RandomBytes_NeverThrow | unit | PARSE-m | PASS |
-| ST-006 | V-006 | JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte | unit | JSONL-a | PASS |
-| ST-006 | V-006 | JsonlTests.Serialize_WritesFieldsInTheFixedOrder | unit | JSONL-a | PASS |
+| ST-006 | V-006 | JsonlTests.GoldenFrames_ProduceTheGoldenFileByteForByte | unit | JSONL-a, ARP-a, ARP-b, ARP-f | PASS |
+| ST-006 | V-006 | JsonlTests.Serialize_WritesFieldsInTheFixedOrder | unit | JSONL-a, ARP-f | PASS |
 | ST-006 | V-006 | JsonlTests.Serialize_WritesUnknownsAsExplicitNulls | unit | JSONL-b | PASS |
 | ST-006 | V-006 | JsonlTests.Timestamps_AlwaysHaveSixFractionalDigits | unit | JSONL-c | PASS |
 | ST-006 | V-006 | JsonlTests.Builder_DropsTimeFinerThanAMicrosecondAndConvertsToUtc | unit | JSONL-f | PASS |
 | ST-006 | V-006 | JsonlTests.RoundTrip_ReturnsEqualObservations | unit | JSONL-g | PASS |
-| ST-006 | V-006 | JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema | unit | JSONL-d | PASS |
+| ST-006 | V-006 | JsonlTests.Deserialize_RejectsLinesThatBreakTheSchema | unit | JSONL-d, ARP-e | PASS |
 | ST-006 | V-006 | JsonlTests.Serialize_RefusesInvalidObservations | unit | JSONL-h | PASS |
 | ST-006 | V-006 | JsonlTests.Writer_EndsLinesWithLfAndKeepsSequenceOrder | unit | JSONL-e | PASS |
 | ST-007 | V-007 | PrivacyTests.SecretMarker_NeverAppearsInTheJsonl | unit | PRIV-a, PRIV-i | PASS |
@@ -83,7 +83,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-008 | V-008 | CapturePrivilegeTests.FailedDrop_StopsWithNothingWritten | unit | SES-h, PRIVS-e | PASS |
 | ST-008 | V-008 | CapturePrivilegeTests.NotRoot_CapturesWithoutTryingToChangeAccount | unit | PRIVS-g | PASS |
 | ST-008 | V-008 | CapturePrivilegeTests.KeygenAndPrune_RefuseToRunAsRoot | unit | ROOT-a | PASS |
-| ST-007 | V-007 | CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs | unit | LEAK-a | PASS |
+| ST-007 | V-007 | CapturePrivacyTests.CaptureOutputs_NeverContainPayloadsAddressesOrMacs | unit | LEAK-a, ARP-a | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.LibpcapErrorText_IsNeverShownOrWritten | unit | CAP-e, ERR-a | PASS |
 | ST-007 | V-007 | CapturePrivacyTests.TraceFiles_AreOwnerOnlyAndNeverOverwritten | unit | FILE-a, FILE-b | PASS |
 | ST-013 | V-013 | CapturePrivacyTests.TraceDirectory_ThatOthersCanUse_IsRefused | unit | FILE-c | PASS |
@@ -126,8 +126,8 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-011 | V-011 | HmmModelFileTests.RoundTrip_IsBitExact_ForATrained5x512Model | unit | HMM-005-a, HMM-006-a, HMM-007-a | PASS |
 | ST-011 | V-011 | SplitMix64Tests.Outputs_MatchThePublishedReference | unit | HMM-004-a | PASS |
 | ST-011 | V-011 | SplitMix64Tests.UnitInterval_IsTopBitsPlusOneTimes2ToTheMinus53 | unit | HMM-X-e | PASS |
-| ST-011 | V-011 | SymbolTests.SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239 | unit | SYM-a, SYM-b | PASS |
-| ST-011 | V-011 | SymbolTests.SymbolContract_KnownAnswers | unit | SYM-a, SYM-b | PASS |
+| ST-011 | V-011 | SymbolTests.SymbolContract_MapsAll288CombinationsToDistinctSymbols0To287 | unit | SYM-a, SYM-b, ARP-g | PASS |
+| ST-011 | V-011 | SymbolTests.SymbolContract_KnownAnswers | unit | SYM-a, SYM-b, ARP-g | PASS |
 | ST-011 | V-011 | SymbolTests.LengthBins_HaveTheDocumentedBoundaries | unit | SYM-c, SYM-d | PASS |
 | ST-011 | V-011 | SymbolTests.Encode_WithoutWireLength_IsNull_AndUnknownValuesAreRejectedWithoutEcho | unit | SYM-e, SYM-j | PASS |
 | ST-011 | V-011 | SymbolTests.Split_StartsANewSequenceAtANewCaptureAndAfterMoreThan60Seconds | unit | SYM-e, SYM-f, SYM-g | PASS |
@@ -152,6 +152,8 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-005 | V-005 | AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas | unit | ADDR-a, ADDR-d | PASS |
 | ST-005 | V-005 | AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain | unit | ADDR-a, ADDR-e | PASS |
 | ST-005 | V-005 | AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn | unit | ADDR-a, ADDR-f | PASS |
+| ST-005 | V-005 | HeaderParserTests.Arp_ReadsSenderAndTarget_OnEveryLinkTypeThatCarriesIt | unit | ARP-a, ARP-b | NOT RUN |
+| ST-005 | V-005 | HeaderParserTests.DamagedArp_IsCountedAndGivesNoAddresses | unit | ARP-a, ARP-c, ARP-d | NOT RUN |
 
 ## Requirement status
 
@@ -162,7 +164,7 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-006 | PASS | As above, for the JSONL schema, ordering, unknowns and round trip. Own addresses gained during a capture (defect of finding 2026-12-19-M5-03) are recognised after at most about 10 s: four tests, seen failing before the fix, and breaks ADDR-a to ADDR-f, all seen failing in the clean run from ece3ab3 on BANK-MONITOR, 2026-12-19 (break-run.json). Live, with a real address change during a capture: NOT RUN. |
 | ST-002 | PASS | Unit tests and breaks (clean commit, Claude's cloud workspace) and live V-002 on win10dev, 2026-12-12: real interface list, `any` refused (docs/findings/2026-12-12-M1-01-live-capture-checks.md). Milestone acceptance is the owner's call. |
 | ST-003 | PASS | Unit tests and breaks (clean commit 3ec0a91) and live V-003 on win10dev: limits honored, promiscuous off; the duration overrun found at a169039 is fixed and a quiet 10 s capture ended at 10.05 s on d27c291 (finding 2026-12-12-M1-01). Milestone acceptance is the owner's call. |
-| ST-004 | PASS | Unit part PASS (tests and breaks). Live on win10dev: WSL's own HTTPS traffic seen (22 TCP, finding 2026-12-12-M1-01); five Windows-host HTTPS requests during a 30 s capture gave no TCP (docs/findings/2026-12-13-ST-004-windows-host-check.md); session records report libpcap counters as given and say `selected-interface-only`. Holds for WSL NAT on Windows 10. BANK-MONITOR, native wired Ethernet, 2026-12-16 (owner-run 30 s capture, finding 2026-12-16-M1-02): own TCP plus 15 frames of unknown direction (non-IP, ICMPv6, one UDP), consistent with others' broadcast and multicast; no unicast between other machines. README 0.12 (proposed 2026-12-19): on the owner's new network (BANK-VAULT behind a Netgate 1100) live visibility is NOT RUN. |
+| ST-004 | PASS | Unit part PASS (tests and breaks). Live on win10dev: WSL's own HTTPS traffic seen (22 TCP, finding 2026-12-12-M1-01); five Windows-host HTTPS requests during a 30 s capture gave no TCP (docs/findings/2026-12-13-ST-004-windows-host-check.md); session records report libpcap counters as given and say `selected-interface-only`. Holds for WSL NAT on Windows 10. BANK-MONITOR, native wired Ethernet, 2026-12-16 (owner-run 30 s capture, finding 2026-12-16-M1-02): own TCP plus 15 frames of unknown direction (non-IP, ICMPv6, one UDP), consistent with others' broadcast and multicast; no unicast between other machines. On the new network (README 0.12, BANK-VAULT behind BANK-GATE), an owner-run 30 s capture on 2026-12-19 agreed: own traffic, 6 non-IP and 2 ICMPv6 frames of others or unknown, no TCP between other devices (finding 2026-12-19-M1-03). |
 | ST-007 | NOT RUN | Parser, JSONL and now the capture path (key file, owner-only files, no libpcap error text, no addresses in the interface list or session record) pass their unit tests and breaks. Not yet run live on win10dev. |
 | ST-008 | PASS | Live on win10dev (M1): permission failure, giving up root and Ctrl+C PASS. M3 unit tests and breaks: output cap, 1,000,000-frame soak with flat memory, keygen/prune refuse root, fixed message on file errors. Live (M3): output cap stopped a capture at 1,925 of 2,000 bytes; `sudo prune` refused (docs/findings/2026-12-13-M3-01-live-output-cap-and-prune.md). |
 | ST-013 | NOT RUN | M3 unit tests and breaks: 7-day boundary, own names only, no links, no subfolders, no shared or linked directory. Live (M3): `prune` ran as the owner (0 deleted, 11 kept) and refused root; no file was old enough, so live deletion has not been seen yet (docs/findings/2026-12-13-M3-01-live-output-cap-and-prune.md). |
