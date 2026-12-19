@@ -2558,5 +2558,65 @@
     "new": "TryReadInt(options, \"--iterations\", 100,"
    }
   ]
+ },
+ {
+  "id": "WIN-a",
+  "requirement": "ST-011",
+  "what": "no sequence is cut at 300 s",
+  "expect": [
+   "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "\n                || observation.TimestampUtc - start >= MaxSpan)",
+    "new": ")"
+   }
+  ]
+ },
+ {
+  "id": "WIN-b",
+  "requirement": "ST-011",
+  "what": "a symbol exactly 300 s after the first stays in the sequence",
+  "expect": [
+   "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "observation.TimestampUtc - start >= MaxSpan",
+    "new": "observation.TimestampUtc - start > MaxSpan"
+   }
+  ]
+ },
+ {
+  "id": "WIN-c",
+  "requirement": "ST-011",
+  "what": "the span is measured from the previous symbol, not the first",
+  "expect": [
+   "SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "observation.TimestampUtc - start >= MaxSpan",
+    "new": "observation.TimestampUtc - last >= MaxSpan"
+   }
+  ]
+ },
+ {
+  "id": "WIN-d",
+  "requirement": "ST-011",
+  "what": "the reader also accepts contract version 1 lines",
+  "expect": [
+   "ModelTests.SymbolLines_RoundTrip_AndBadLinesAreRejectedWithoutEcho"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Model/Symbols/SymbolSequences.cs",
+    "old": "|| version != SymbolContract.Version)",
+    "new": "|| version < 1 || version > SymbolContract.Version)"
+   }
+  ]
  }
 ]

@@ -142,3 +142,16 @@ python3 -I tools/golden/pseudonyms.py
   run was stopped by Claude after a few minutes, before any record was kept, to change its `--where` text to the owner's name
   for the laptop.
 - Not run on win10dev: training with `--iterations` on real baseline captures.
+
+### 2026-12-18, kubuntu-laptop (BANK-MONITOR), ST-011 symbol contract version 2
+
+- Written by Claude Opus 5.5 (Anthropic), 2026-12-18. AI-generated. kubuntu-laptop is BANK-MONITOR (README revision 0.10).
+- `dotnet test SecretTrace.slnx -c Release` on `main` at 85ad4b3 with only the new test added: 147 passed, 1 failed, the new
+  `SymbolTests.Split_StartsANewSequence300SecondsAfterItsFirstSymbol` (2 sequences where 3 were expected).
+- After the change: 148 passed, 0 failed.
+- 4 new breaks (WIN-a to WIN-d), 169 in all. Run of the 4 (`--ids`, `--allow-uncommitted`): baseline 148 passed; each made its
+  expected test fail and no other.
+- Committed as 5825f38 with the owner's OK. Breaks, clean run from commit 5825f38 (no `--allow-uncommitted`), finished
+  2026-12-18 20:44 UTC on kubuntu-laptop (Linux 7.0.0-48, glibc 2.43, SDK 10.0.405), about 2 hours: baseline 148 passed; all 169
+  breaks built and made every expected test fail. This is the run recorded in [break-run.json](break-run.json).
+- Not run: `symbols`, `train` or `score` on real captures with contract version 2 (M5-03).

@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13; reader added for M5 the same day. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13; reader added for M5 the same day; 300 s span for contract version 2 on 2026-12-18. AI-generated.
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -13,14 +13,17 @@ public sealed record SymbolSequence(string CaptureId, long FirstSequence, DateTi
 public sealed record SymbolSequenceResult(IReadOnlyList<SymbolSequence> Sequences, int WithoutWireLength);
 
 /// <summary>
-/// Splits observations into symbol sequences (symbol contract version 1, docs/OBSERVATION_SCHEMA.md): a new sequence
-/// starts at a new capture and wherever two symbols are more than <see cref="MaxGap"/> apart. Observations with no
+/// Splits observations into symbol sequences (symbol contract version 2, docs/OBSERVATION_SCHEMA.md): a new sequence
+/// starts at a new capture, wherever two symbols are more than <see cref="MaxGap"/> apart, and at the first symbol
+/// <see cref="MaxSpan"/> or more after the sequence's first symbol, so no sequence spans 300 s. Observations with no
 /// wire length have no symbol; they are counted and left out, and the gap is measured between the symbols on either
 /// side of them.
 /// </summary>
 public static class SymbolSequences
 {
     public static readonly TimeSpan MaxGap = TimeSpan.FromSeconds(60);
+
+    public static readonly TimeSpan MaxSpan = TimeSpan.FromSeconds(300);
 
     public static SymbolSequenceResult Split(IEnumerable<Observation> observations)
     {
@@ -41,7 +44,8 @@ public static class SymbolSequences
                 continue;
             }
 
-            if (current is null || observation.CaptureId != captureId || observation.TimestampUtc - last > MaxGap)
+            if (current is null || observation.CaptureId != captureId || observation.TimestampUtc - last > MaxGap
+                || observation.TimestampUtc - start >= MaxSpan)
             {
                 if (current is not null)
                 {
@@ -68,7 +72,7 @@ public static class SymbolSequences
 
     /// <summary>
     /// One sequence as one JSON line (no spaces, fields in this order):
-    /// <c>{"symbolContractVersion":1,"captureId":"…","firstSequence":0,"startUtc":"…","symbols":[…]}</c>.
+    /// <c>{"symbolContractVersion":2,"captureId":"…","firstSequence":0,"startUtc":"…","symbols":[…]}</c>.
     /// </summary>
     public static string Serialize(SymbolSequence sequence)
     {
@@ -102,7 +106,7 @@ public static class SymbolSequences
 
     /// <summary>
     /// Reads one line written by <see cref="Serialize"/> (M5). Strict: the fields, their order and the form must be exactly
-    /// what <see cref="Serialize"/> writes, the contract version must be 1 and every symbol 0 to 239. A line that breaks
+    /// what <see cref="Serialize"/> writes, the contract version must be 2 and every symbol 0 to 239. A line that breaks
     /// a rule throws <see cref="SymbolFormatException"/>, which names the field, never the value.
     /// </summary>
     public static SymbolSequence Deserialize(string line)
