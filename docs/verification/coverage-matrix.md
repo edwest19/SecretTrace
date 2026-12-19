@@ -148,6 +148,10 @@ real interface; live checks on win10dev are manual and recorded in docs/findings
 | ST-016 | V-016 | ModelTests.Probes_AreTheDocumentedFixedSequences | unit | MOD-d, MOD-e | PASS |
 | ST-016 | V-016 | ModelTests.HeldOutTypicalSequences_ScoreAboveEveryProbe | unit | MOD-f | PASS |
 | ST-008 | V-008 | ModelTests.CliTrainAndScore_RefuseToRunAsRoot | unit | ROOT-c | PASS |
+| ST-005 | V-005 | AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds | unit | ADDR-a, ADDR-b, ADDR-c | NOT RUN |
+| ST-005 | V-005 | AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas | unit | ADDR-a, ADDR-d | NOT RUN |
+| ST-005 | V-005 | AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain | unit | ADDR-a, ADDR-e | NOT RUN |
+| ST-005 | V-005 | AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn | unit | ADDR-a, ADDR-f | NOT RUN |
 
 ## Requirement status
 

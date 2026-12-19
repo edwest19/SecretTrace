@@ -2618,5 +2618,98 @@
     "new": "|| version < 1 || version > SymbolContract.Version)"
    }
   ]
+ },
+ {
+  "id": "ADDR-a",
+  "requirement": "ST-005",
+  "what": "the machine's own addresses are never read again",
+  "expect": [
+   "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds",
+   "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas",
+   "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain",
+   "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "                        refreshAddresses();\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ADDR-b",
+  "requirement": "ST-005",
+  "what": "addresses exactly 10 s old are not read again",
+  "expect": [
+   "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": ">= AddressRefreshInterval",
+    "new": "> AddressRefreshInterval"
+   }
+  ]
+ },
+ {
+  "id": "ADDR-c",
+  "requirement": "ST-005",
+  "what": "after the first 10 s the addresses are read for every frame",
+  "expect": [
+   "AddressRefreshTests.Capture_RecognisesAnAddressGainedDuringTheCapture_AfterTenSeconds"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/CaptureRunner.cs",
+    "old": "                        addressesRead = clock.GetTimestamp();\n",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "ADDR-d",
+  "requirement": "ST-005",
+  "what": "an address the interface no longer has is forgotten",
+  "expect": [
+   "AddressRefreshTests.Capture_KeepsAnAddressTheInterfaceNoLongerHas"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Core/DirectionResolver.cs",
+    "old": "        local.UnionWith(localAddresses);",
+    "new": "        local.Clear();\n        local.UnionWith(localAddresses);"
+   }
+  ]
+ },
+ {
+  "id": "ADDR-e",
+  "requirement": "ST-005",
+  "what": "a failed second listing stops the capture",
+  "expect": [
+   "AddressRefreshTests.Capture_GoesOnWithTheAddressesItHas_WhenTheyCannotBeReadAgain"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "ListInterfaces()?.FirstOrDefault(",
+    "new": "(ListInterfaces() ?? throw new IOException()).FirstOrDefault("
+   }
+  ]
+ },
+ {
+  "id": "ADDR-f",
+  "requirement": "ST-005",
+  "what": "every interface's addresses count as the machine's own",
+  "expect": [
+   "AddressRefreshTests.Capture_DoesNotTakeAnotherInterfacesAddressAsItsOwn"
+  ],
+  "edits": [
+   {
+    "file": "src/SecretTrace.Capture/LibpcapAdapter.cs",
+    "old": "ListInterfaces()?.FirstOrDefault(i => i.Name == interfaceName)?.LocalAddresses ?? [];",
+    "new": "ListInterfaces()?.SelectMany(i => i.LocalAddresses).ToList() ?? [];"
+   }
+  ]
  }
 ]

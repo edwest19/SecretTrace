@@ -108,7 +108,7 @@ public sealed class LimitsTests
         using var sink = new HashingWriter();
         var limits = new CaptureLimits { PacketCount = 1_000_000, MaxOutputBytes = 1_000_000_000, DurationSeconds = 3600 };
 
-        string stop = CaptureRunner.Run(handle, builder, new JsonlObservationWriter(sink), limits, new ManualClock(), default, out _, out long bytes);
+        string stop = CaptureRunner.Run(handle, builder, new JsonlObservationWriter(sink), limits, new ManualClock(), () => { }, default, out _, out long bytes);
 
         return new Soak(stop, sink.Lines, bytes, sink.Finish(), sink.MaxHeap - sink.MinHeap);
     }

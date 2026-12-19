@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; CurrentAddresses added 2026-12-19. AI-generated.
 using System.Net;
 using System.Runtime.InteropServices;
 using SecretTrace.Capture.Native;
@@ -67,6 +67,12 @@ public sealed class LibpcapAdapter
             }
         }
     }
+
+    /// <summary>
+    /// The addresses the named interface has now; none if libpcap cannot list the interfaces or no longer lists this one.
+    /// </summary>
+    internal IReadOnlyList<IPAddress> CurrentAddresses(string interfaceName) =>
+        ListInterfaces()?.FirstOrDefault(i => i.Name == interfaceName)?.LocalAddresses ?? [];
 
     /// <summary>
     /// Opens <paramref name="interfaceName"/> for passive capture. On failure returns null and a fixed error code;
