@@ -9,12 +9,13 @@ namespace SecretTrace.Tests;
 [TestClass]
 public sealed class JsonlTests
 {
-    /// <summary>The five synthetic frames behind Fixtures/golden-v1.jsonl (see Fixtures/README.md).</summary>
+    /// <summary>The six synthetic frames behind Fixtures/golden-v2.jsonl (see Fixtures/README.md).</summary>
     internal static CapturedFrame[] GoldenFrames()
     {
         byte[] syn = EthernetIpv4TcpSyn();
         byte[] udp6 = Ethernet(EtherTypeIpv6, Ipv6(RemoteV6, LocalV6, 17, Udp(53, 40000, SecretPayload)));
         byte[] arp = Ethernet(EtherTypeArp, Arp());
+        byte[] lldp = Ethernet(EtherTypeLldp, Arp());
         return
         [
             new CapturedFrame(1, TestKeys.At("2026-12-11T00:00:00.000001Z"), LinkTypes.Ethernet, syn.Length, syn),
@@ -22,6 +23,7 @@ public sealed class JsonlTests
             new CapturedFrame(3, TestKeys.At("2026-12-11T00:00:01Z"), LinkTypes.Ethernet, 60, arp),
             new CapturedFrame(5, TestKeys.At("2026-12-11T00:00:01.5Z"), LinkTypes.Ethernet, syn.Length, syn.AsMemory(0, 44)),
             new CapturedFrame(6, TestKeys.At("2026-12-11T00:00:02Z"), 105, null, syn),
+            new CapturedFrame(7, TestKeys.At("2026-12-11T00:00:02.5Z"), LinkTypes.Ethernet, 60, lldp),
         ];
     }
 
@@ -58,7 +60,7 @@ public sealed class JsonlTests
     };
 
     private const string SampleLine =
-        "{\"schemaVersion\":1,\"sequence\":7,\"timestampUtc\":\"2026-12-11T12:34:56.123456Z\",\"captureId\":\"synthetic-1\"," +
+        "{\"schemaVersion\":2,\"sequence\":7,\"timestampUtc\":\"2026-12-11T12:34:56.123456Z\",\"captureId\":\"synthetic-1\"," +
         "\"interfaceId\":\"if-1\",\"direction\":\"out\",\"ipVersion\":4,\"transport\":\"tcp\",\"sourceId\":\"p-b6a72c4699145fe2\"," +
         "\"destinationId\":\"p-2c48683a3917db2e\",\"sourcePortClass\":\"dynamic\",\"destinationPortClass\":\"well-known\"," +
         "\"wireLength\":95,\"capturedLength\":95,\"tcpFlags\":2}";
@@ -66,13 +68,13 @@ public sealed class JsonlTests
     [TestMethod]
     public void GoldenFrames_ProduceTheGoldenFileByteForByte()
     {
-        string expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "golden-v1.jsonl"), Encoding.UTF8);
+        string expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "golden-v2.jsonl"), Encoding.UTF8);
 
         string actual = WriteGolden(out ParseCounters counters);
 
         Assert.AreEqual(expected, actual);
-        Assert.AreEqual(5L, counters.Frames);
-        Assert.AreEqual(2L, counters.Parsed);
+        Assert.AreEqual(6L, counters.Frames);
+        Assert.AreEqual(3L, counters.Parsed);
         Assert.AreEqual(1L, counters.NotIp);
         Assert.AreEqual(1L, counters.Truncated);
         Assert.AreEqual(1L, counters.UnsupportedLinkType);
@@ -145,9 +147,11 @@ public sealed class JsonlTests
             ("not an object", "[1,2,3]"),
             ("missing field", SampleLine.Replace(",\"tcpFlags\":2", "")),
             ("extra field", SampleLine.Replace("}", ",\"payload\":null}")),
-            ("reordered fields", SampleLine.Replace("\"schemaVersion\":1,\"sequence\":7", "\"sequence\":7,\"schemaVersion\":1")),
+            ("reordered fields", SampleLine.Replace("\"schemaVersion\":2,\"sequence\":7", "\"sequence\":7,\"schemaVersion\":2")),
             ("duplicate field", SampleLine.Replace("\"sequence\":7,", "\"sequence\":7,\"sequence\":7,")),
-            ("schema version 2", SampleLine.Replace("\"schemaVersion\":1", "\"schemaVersion\":2")),
+            ("schema version 1", SampleLine.Replace("\"schemaVersion\":2", "\"schemaVersion\":1")),
+            ("schema version 3", SampleLine.Replace("\"schemaVersion\":2", "\"schemaVersion\":3")),
+            ("arp with an ip version", SampleLine.Replace("\"transport\":\"tcp\"", "\"transport\":\"arp\"").Replace("\"tcpFlags\":2", "\"tcpFlags\":null")),
             ("negative sequence", SampleLine.Replace("\"sequence\":7", "\"sequence\":-7")),
             ("fractional number", SampleLine.Replace("\"wireLength\":95", "\"wireLength\":95.5")),
             ("number as string", SampleLine.Replace("\"wireLength\":95", "\"wireLength\":\"95\"")),
@@ -176,7 +180,7 @@ public sealed class JsonlTests
     public void Serialize_RefusesInvalidObservations()
     {
         Assert.ThrowsExactly<ObservationFormatException>(() => ObservationJsonl.Serialize(Sample() with { Direction = "sideways" }));
-        Assert.ThrowsExactly<ObservationFormatException>(() => ObservationJsonl.Serialize(Sample() with { SchemaVersion = 2 }));
+        Assert.ThrowsExactly<ObservationFormatException>(() => ObservationJsonl.Serialize(Sample() with { SchemaVersion = 1 }));
         Assert.ThrowsExactly<ObservationFormatException>(() => ObservationJsonl.Serialize(Sample() with { TcpFlags = 300 }));
     }
 

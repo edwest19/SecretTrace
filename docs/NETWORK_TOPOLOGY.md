@@ -19,6 +19,6 @@ network (2026-12-19); BANK-GATE's router-side address is in the same subnet as B
 own LAN, where BANK-VAULT is, is not recorded; it must differ from the router's for BANK-VAULT's routing to be reliable.
 
 BANK-MONITOR captures natively: it sees its own traffic and the broadcast and multicast frames that reach its router port, not other
-devices' unicast traffic, and it is not expected to see BANK-VAULT's broadcasts (README ST-004). No capture has been run on this
-network yet. Captures before 2026-12-19 describe the old network. No full-network capture requirement; no port mirroring. Never
+devices' unicast traffic, and it is not expected to see BANK-VAULT's broadcasts (README ST-004). The first
+capture on this network is in docs/findings/2026-12-19-M1-03-new-network-first-capture.md. Captures before 2026-12-19 describe the old network. No full-network capture requirement; no port mirroring. Never
 capture on BANK-VAULT or BANK-GATE. SecretTrace changes nothing on BANK-VAULT, BANK-GATE or the router.

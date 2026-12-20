@@ -22,6 +22,25 @@ Implemented in SecretTrace.Core (`ObservationJsonl`, `ObservationRules`); the co
 - `transport` is `other` for an IP protocol that is not TCP, UDP or ICMP (ICMPv6 inside IPv6), and `unknown` when it could not be read. Ports are `unknown` for non-first fragments, truncated transport headers and protocols without ports.
 - `capturedLength` is never larger than `wireLength`. `sequence` is a nonnegative integer that strictly increases within a file.
 
+## Observation schema version 2 (README revision 0.13, proposed 2026-12-19)
+Written by Claude (Claude Opus 5.5) for ST-005 and ST-006, from finding 2026-12-19-M1-03. The fields, their order and every rule are
+those of version 1, except:
+
+| Change | Meaning |
+|---|---|
+| `schemaVersion` | `2` |
+| `transport` | may also be `arp`, for every frame whose EtherType is ARP (0x0806). Then `ipVersion` and `tcpFlags` are null and both port classes are `unknown`. |
+| `sourceId`, `destinationId` of ARP | pseudonyms of the sender's and target's IPv4 address, made as for IP, so one device has the same pseudonym in both. They are null when the frame is cut off (counted `truncated`) or is not ARP for IPv4 over Ethernet (counted `malformed`). |
+| `direction` of ARP | from those two addresses, by the same rule |
+
+Whether an ARP frame is a request or a reply is not recorded, and its MAC addresses are never read. A good ARP frame counts as `parsed`
+in the session record, no longer as `notIp`, which now means neither IPv4, IPv6 nor ARP. The reader accepts only version 2, so
+`symbols` refuses an earlier capture, naming the field `schemaVersion`.
+
+```
+{"schemaVersion":2,"sequence":3,"timestampUtc":"2026-12-11T00:00:01.000000Z","captureId":"synthetic-1","interfaceId":"if-1","direction":"out","ipVersion":null,"transport":"arp","sourceId":"p-b6a72c4699145fe2","destinationId":"p-2c48683a3917db2e","sourcePortClass":"unknown","destinationPortClass":"unknown","wireLength":60,"capturedLength":42,"tcpFlags":null}
+```
+
 ## Session record version 1 (owner approved 2026-12-12, README revision 0.3)
 Written by Claude (Claude Opus 5.5) for ST-004 and ST-006. Implemented in SecretTrace.Capture (`SessionRecord`).
 Each capture writes `<captureId>.jsonl` (observations) and `<captureId>.session.json` (this record) into the trace
@@ -121,17 +140,26 @@ the field `symbolContractVersion`). To use a capture whose symbol file is versio
 again; the capture file itself is unchanged. A model file does not record the contract version; models trained on version 1
 sequences use the same 240 symbols but were trained on sequences cut differently.
 
+## Symbol contract version 3 (README revision 0.13, proposed 2026-12-19)
+Written by Claude (Claude Opus 5.5) for ST-011, from finding 2026-12-19-M1-03. The formula and the features are those of version 1, with
+`arp` added as the sixth transport (t = 5), after `unknown`. Symbols 0 to 239 keep their meaning; ARP has 240 to 287, so there are 288.
+ARP has no ports and is short, so in practice three are used: in = 252, out = 268, unknown direction = 284. Sequences are cut exactly
+as in version 2. `symbols` writes `"symbolContractVersion":3`; `train` and `score` accept only version 3 lines and 288-symbol models.
+
+A symbol does not say which address an ARP frame asks for, so a model sees that there is more ARP than usual, not how many different
+addresses are looked for.
+
 ## Baseline model and scores (owner approved plan 2026-12-13, README revision 0.7)
 Written by Claude (Claude Opus 5.5) for ST-014 to ST-016, M5.
 
 `secrettrace train --out DIR --model FILE [--until ID] [--iterations N]` reads every `c-yyyyMMddTHHmmssZ-xxxxxxxx.symbols.jsonl` directly in
 the owner-only trace directory, in name order (time order), up to and including capture `ID` when `--until` is given. Each line
-must be exactly what `symbols` writes (contract version 2, symbols 0 to 239, canonical form); otherwise no model is written and the
+must be exactly what `symbols` writes (contract version 3, symbols 0 to 287, canonical form); otherwise no model is written and the
 message names the file's position, the line number and the field, never the value. It trains one HMM from SplitMix64 seed 1, 5
-states and 240 symbols, at most 50 Baum-Welch iterations (or at most N, 1 to 10,000, with `--iterations N`; README revision 0.9,
+states and 288 symbols, at most 50 Baum-Welch iterations (or at most N, 1 to 10,000, with `--iterations N`; README revision 0.9,
 proposed 2026-12-15), stopping when the total log-likelihood rises by less than 1e-6. Any other `--iterations` value is refused
 with exit code 2, without echoing it, and no model is written. Then
-the emission floor: every emission row becomes `0.999 * b + 0.001 / 240`, so a symbol never seen in training keeps a small
+the emission floor: every emission row becomes `0.999 * b + 0.001 / 288`, so a symbol never seen in training keeps a small
 probability. The model is written to `FILE` in the `secretmodel-hmm` version 1 format (docs/formats/hmm-model-v1.md), owner-only
 (mode 600), never overwritten. Retention does not delete model files (owner choice 2026-12-13, "keep for now").
 
@@ -147,6 +175,6 @@ Summary: 1 sequences; lowest -1.2345, median -1.2345, highest -1.2345.
 ```
 
 (The numbers above are an example of the form only.) The probes are fixed synthetic sequences of 60 symbols: all symbol 239;
-239 and 0 alternating; and SplitMix64 seed 1, each output modulo 240. A threshold is chosen afterwards, as a percentile of
+239 and 0 alternating; and SplitMix64 seed 1, each output modulo 288. A threshold is chosen afterwards, as a percentile of
 held-out scores, and reported in a finding; nothing alerts or blocks, and a low score is not proof of intrusion.
 

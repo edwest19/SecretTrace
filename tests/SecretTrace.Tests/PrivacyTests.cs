@@ -67,7 +67,7 @@ public sealed class PrivacyTests
     [TestMethod]
     public void FormatErrors_NeverEchoTheRejectedValue()
     {
-        string line = "{\"schemaVersion\":1,\"sequence\":1,\"timestampUtc\":\"2026-12-11T00:00:00.000000Z\",\"captureId\":\"" +
+        string line = "{\"schemaVersion\":2,\"sequence\":1,\"timestampUtc\":\"2026-12-11T00:00:00.000000Z\",\"captureId\":\"" +
             SecretMarker + " 192.0.2.10\",\"interfaceId\":\"if-1\"}";
         string broken = "{\"captureId\":\"" + SecretMarker + "\"";
 

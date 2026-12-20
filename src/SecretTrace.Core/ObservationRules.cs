@@ -1,7 +1,7 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; schema version 2, 2026-12-19. AI-generated.
 namespace SecretTrace.Core;
 
-/// <summary>The value rules of schema version 1, shared by the builder, the writer and the reader (ST-006).</summary>
+/// <summary>The value rules of schema version 2, shared by the builder, the writer and the reader (ST-006).</summary>
 public static class ObservationRules
 {
     /// <summary>The longest opaque id accepted, in characters.</summary>
@@ -50,6 +50,7 @@ public static class ObservationRules
         if (!Directions.IsValid(observation.Direction)) return "direction";
         if (observation.IpVersion is not (null or 4 or 6)) return "ipVersion";
         if (!Transports.IsValid(observation.Transport)) return "transport";
+        if (observation.Transport == Transports.Arp && observation.IpVersion is not null) return "ipVersion";
         if (observation.SourceId is not null && !IsOpaqueId(observation.SourceId)) return "sourceId";
         if (observation.DestinationId is not null && !IsOpaqueId(observation.DestinationId)) return "destinationId";
         if (!PortClasses.IsValid(observation.SourcePortClass)) return "sourcePortClass";

@@ -217,9 +217,9 @@ public sealed class CaptureTests
 
         string[] lines = kit.Observations().Split('\n', StringSplitOptions.RemoveEmptyEntries);
         Assert.HasCount(2, lines);
-        StringAssert.StartsWith(lines[0], "{\"schemaVersion\":1,\"sequence\":0,");
+        StringAssert.StartsWith(lines[0], "{\"schemaVersion\":2,\"sequence\":0,");
         StringAssert.Contains(lines[0], "\"interfaceId\":\"eth0\",\"direction\":\"out\",\"ipVersion\":4,\"transport\":\"udp\"");
-        StringAssert.StartsWith(lines[1], "{\"schemaVersion\":1,\"sequence\":1,");
+        StringAssert.StartsWith(lines[1], "{\"schemaVersion\":2,\"sequence\":1,");
         StringAssert.Contains(lines[1], "\"direction\":\"in\"");
         StringAssert.Contains(kit.Session(), "\"linkType\":276,\"linkTypeSupported\":true");
         StringAssert.Contains(kit.Session(), "\"stopReason\":\"ended\"");

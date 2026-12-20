@@ -30,6 +30,7 @@ public sealed class CapturePrivacyTests
 
         string everything = kit.Observations() + kit.Session() + kit.Console;
         StringAssert.Contains(kit.Session(), "\"observationsWritten\":3");
+        StringAssert.Contains(kit.Observations(), "\"transport\":\"arp\"");
         foreach (string forbidden in PrivacyTests.Forbidden)
         {
             Assert.DoesNotContain(forbidden, everything, StringComparison.OrdinalIgnoreCase);

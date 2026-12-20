@@ -28,6 +28,8 @@ internal static class SyntheticFrames
     public const ushort EtherTypeIpv4 = 0x0800;
     public const ushort EtherTypeIpv6 = 0x86DD;
     public const ushort EtherTypeArp = 0x0806;
+    /// <summary>LLDP: a link-layer protocol that is neither IP nor ARP.</summary>
+    public const ushort EtherTypeLldp = 0x88CC;
     public const ushort EtherTypeVlan = 0x8100;
     public const ushort EtherTypeQinQ = 0x88A8;
 
@@ -135,9 +137,11 @@ internal static class SyntheticFrames
 
     public static byte[] Icmp(byte type, byte code, byte[] payload) => [type, code, 0, 0, .. payload];
 
-    /// <summary>A 28-byte ARP request body (not IP).</summary>
-    public static byte[] Arp() =>
-        [0, 1, 0x08, 0x00, 6, 4, 0, 1, .. SourceMac, .. LocalV4.GetAddressBytes(), 0, 0, 0, 0, 0, 0, .. RemoteV4.GetAddressBytes()];
+    /// <summary>A 28-byte ARP request body from the local host, asking who has the remote address.</summary>
+    public static byte[] Arp() => Arp(LocalV4, RemoteV4);
+
+    public static byte[] Arp(IPAddress sender, IPAddress target, byte operation = 1) =>
+        [0, 1, 0x08, 0x00, 6, 4, 0, operation, .. SourceMac, .. sender.GetAddressBytes(), 0, 0, 0, 0, 0, 0, .. target.GetAddressBytes()];
 
     /// <summary>Ethernet + IPv4 + TCP SYN from the local host to a remote web port, with the secret payload.</summary>
     public static byte[] EthernetIpv4TcpSyn() =>

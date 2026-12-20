@@ -1,6 +1,6 @@
 // Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13. AI-generated.
 // Expected values here come from the symbol contract as written in docs/OBSERVATION_SCHEMA.md ("Symbol contract
-// version 1" and "version 2"), worked by hand, never from the code under test.
+// version 1" to "version 3"), worked by hand, never from the code under test.
 using SecretTrace.Capture;
 using SecretTrace.Core;
 using SecretTrace.Model.Hmm;
@@ -9,7 +9,7 @@ using SecretTrace.Model.Symbols;
 namespace SecretTrace.Tests;
 
 /// <summary>
-/// ST-011 / V-011 (M4): observations become symbols of contract version 1, are split into sequences, and an HMM can be
+/// ST-011 / V-011 (M4): observations become symbols of contract version 3, are split into sequences, and an HMM can be
 /// trained on them. All data here is synthetic.
 /// </summary>
 [TestClass]
@@ -20,12 +20,12 @@ public sealed class SymbolTests
     private static readonly DateTimeOffset T0 = new(2026, 12, 13, 18, 7, 56, TimeSpan.Zero);
 
     // The documented orders, written out here rather than read from SymbolContract.
-    private static readonly string[] Transports = ["tcp", "udp", "icmp", "other", "unknown"];
+    private static readonly string[] Transports = ["tcp", "udp", "icmp", "other", "unknown", "arp"];
     private static readonly string[] DirectionValues = ["in", "out", "unknown"];
     private static readonly string[] PortClassValues = ["well-known", "registered", "dynamic", "unknown"];
 
     [TestMethod]
-    public void SymbolContract_MapsAll240CombinationsToDistinctSymbols0To239()
+    public void SymbolContract_MapsAll288CombinationsToDistinctSymbols0To287()
     {
         int expected = 0;
         foreach (string transport in Transports)
@@ -44,7 +44,7 @@ public sealed class SymbolTests
             }
         }
 
-        Assert.AreEqual(240, expected);
+        Assert.AreEqual(288, expected);
     }
 
     [TestMethod]
@@ -55,6 +55,9 @@ public sealed class SymbolTests
         Assert.AreEqual(59, SymbolContract.Encode("udp", "in", "dynamic", 3));
         Assert.AreEqual(126, SymbolContract.Encode("icmp", "out", "unknown", 2));
         Assert.AreEqual(239, SymbolContract.Encode("unknown", "unknown", "unknown", 3));
+        Assert.AreEqual(252, SymbolContract.Encode("arp", "in", "unknown", 0));
+        Assert.AreEqual(268, SymbolContract.Encode("arp", "out", "unknown", 0));
+        Assert.AreEqual(284, SymbolContract.Encode("arp", "unknown", "unknown", 0));
     }
 
     [TestMethod]
@@ -143,7 +146,7 @@ public sealed class SymbolTests
         AssertSequence(result.Sequences[0], CaptureId, 1, T0, [16, 17, 19, 16, 17, 18, 16]);
         AssertSequence(result.Sequences[1], CaptureId, 9, T0.AddSeconds(300), [17, 19]);
         AssertSequence(result.Sequences[2], other, 11, T0.AddSeconds(360), [18]);
-        StringAssert.StartsWith(SymbolSequences.Serialize(result.Sequences[1]), "{\"symbolContractVersion\":2,");
+        StringAssert.StartsWith(SymbolSequences.Serialize(result.Sequences[1]), "{\"symbolContractVersion\":3,");
     }
 
     [TestMethod]
@@ -152,14 +155,14 @@ public sealed class SymbolTests
         var sequence = new SymbolSequence(CaptureId, 7, T0.AddTicks(1230), [16, 239, 0]);
 
         Assert.AreEqual(
-            "{\"symbolContractVersion\":2,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":7,"
+            "{\"symbolContractVersion\":3,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":7,"
             + "\"startUtc\":\"2026-12-13T18:07:56.000123Z\",\"symbols\":[16,239,0]}",
             SymbolSequences.Serialize(sequence));
     }
 
     /// <summary>
     /// V-011: an HMM from the copied core trains on contract sequences: the log-likelihood never falls, stays finite,
-    /// and the model file round-trips with 240 symbols, including the last one.
+    /// and the model file round-trips with 288 symbols, including the last one.
     /// </summary>
     [TestMethod]
     public void Hmm_TrainsOnContractSequences()
@@ -169,12 +172,12 @@ public sealed class SymbolTests
         {
             int?[] lengths = [60, 200, 2000];
             observations.Add(Obs(i, T0.AddSeconds(i * 30), wireLength: lengths[i % 3],
-                transport: i % 7 == 0 ? "unknown" : "tcp", direction: i % 7 == 0 ? "unknown" : "out",
+                transport: i % 7 == 0 ? "arp" : "tcp", direction: i % 7 == 0 ? "unknown" : "out",
                 port: i % 7 == 0 ? "unknown" : "well-known"));
         }
 
         int[][] sequences = SymbolSequences.Split(observations).Sequences.Select(s => s.Symbols.ToArray()).ToArray();
-        Assert.IsTrue(sequences.Any(s => s.Contains(239)), "the last symbol is used");
+        Assert.IsTrue(sequences.Any(s => s.Contains(287)), "the last symbol is used");
 
         HiddenMarkovModel start = HiddenMarkovModel.CreateRandom(seed: 11, stateCount: 5, symbolCount: SymbolContract.SymbolCount);
         HmmTrainingResult trained = start.Train(sequences, maxIterations: 10, tolerance: 0);
@@ -191,7 +194,7 @@ public sealed class SymbolTests
         }
 
         HiddenMarkovModel read = HmmModelFile.Read(HmmModelFile.Write(model));
-        Assert.AreEqual(240, read.SymbolCount);
+        Assert.AreEqual(288, read.SymbolCount);
         Assert.AreEqual(model.LogLikelihood(sequences[0]), read.LogLikelihood(sequences[0]));
     }
 
@@ -210,7 +213,7 @@ public sealed class SymbolTests
         Assert.AreEqual("Wrote 1 sequences, 2 symbols, from 3 observations; 1 without a wire length were left out.\n", console.ToString());
         string output = Path.Combine(folder.Directory, CaptureId + ".symbols.jsonl");
         Assert.AreEqual(
-            "{\"symbolContractVersion\":2,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":0,"
+            "{\"symbolContractVersion\":3,\"captureId\":\"c-20261213T180756Z-0a0b0c0d\",\"firstSequence\":0,"
             + "\"startUtc\":\"2026-12-13T18:07:56.000000Z\",\"symbols\":[16,59]}\n",
             File.ReadAllText(output));
         Assert.AreEqual(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(output));

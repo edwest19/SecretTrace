@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; ARP added 2026-12-19 (README revision 0.13). AI-generated.
 using System.Buffers.Binary;
 using System.Net;
 
@@ -31,7 +31,8 @@ internal sealed class ParsedHeaders
 /// <remarks>
 /// When the IP header itself is truncated or malformed, every IP and transport field stays unknown, because
 /// the addresses in a broken header cannot be trusted. When the IP header is good but a later header is
-/// broken, the IP fields are kept and only the transport fields become unknown.
+/// broken, the IP fields are kept and only the transport fields become unknown. An ARP frame's addresses are kept only
+/// when its whole header is present and is the Ethernet and IPv4 kind.
 /// </remarks>
 internal static class HeaderParser
 {
@@ -42,6 +43,7 @@ internal static class HeaderParser
     public const int MaxIpv6ExtensionHeaders = 8;
 
     private const ushort EtherTypeIpv4 = 0x0800;
+    private const ushort EtherTypeArp = 0x0806;
     private const ushort EtherTypeIpv6 = 0x86DD;
     private const ushort EtherTypeVlan = 0x8100;
     private const ushort EtherTypeQinQ = 0x88A8;
@@ -117,9 +119,25 @@ internal static class HeaderParser
         {
             case EtherTypeIpv4: ParseIpv4(rest, result); break;
             case EtherTypeIpv6: ParseIpv6(rest, result); break;
+            case EtherTypeArp: ParseArp(rest, result); break;
             default: result.Outcome = ParseOutcome.NotIp; break;
         }
     }
+
+    private static void ParseArp(ReadOnlySpan<byte> arp, ParsedHeaders result)
+    {
+        // RFC 826: hardware type (2), protocol type (2), hardware and protocol address lengths (1 each), operation (2), then
+        // sender MAC (6), sender IPv4 (4), target MAC (6), target IPv4 (4). The MACs are skipped, never read.
+        result.Transport = Transports.Arp;
+        if (arp.Length < 8) { result.Outcome = ParseOutcome.Truncated; return; }
+        if (!arp[..6].SequenceEqual(ArpEthernetIpv4)) { result.Outcome = ParseOutcome.Malformed; return; }
+        if (arp.Length < 28) { result.Outcome = ParseOutcome.Truncated; return; }
+        result.Source = new IPAddress(arp.Slice(14, 4));
+        result.Destination = new IPAddress(arp.Slice(24, 4));
+    }
+
+    /// <summary>The start of every ARP header for IPv4 over Ethernet: types 1 and 0x0800, address lengths 6 and 4.</summary>
+    private static ReadOnlySpan<byte> ArpEthernetIpv4 => [0, 1, 0x08, 0x00, 6, 4];
 
     private static void ParseRawIp(ReadOnlySpan<byte> data, ParsedHeaders result)
     {

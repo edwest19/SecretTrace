@@ -1,4 +1,4 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan); iteration limit added 2026-12-15 (README revision 0.9). AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-13 (M5, owner-approved plan); iteration limit added 2026-12-15 (README revision 0.9); 288 symbols 2026-12-19. AI-generated.
 using SecretTrace.Model.Hmm;
 using SecretTrace.Model.Symbols;
 
@@ -27,9 +27,9 @@ public static class BaselineModel
     public const double Tolerance = 1e-6;
 
     /// <summary>
-    /// The share of each emission row spread evenly over all 240 symbols after training:
-    /// <c>b' = (1 - FloorWeight) * b + FloorWeight / 240</c>. A symbol never seen in training then has probability
-    /// at least 0.001 / 240 in every state, so one new kind of packet lowers a score instead of making it minus infinity.
+    /// The share of each emission row spread evenly over all 288 symbols after training:
+    /// <c>b' = (1 - FloorWeight) * b + FloorWeight / 288</c>. A symbol never seen in training then has probability
+    /// at least 0.001 / 288 in every state, so one new kind of packet lowers a score instead of making it minus infinity.
     /// </summary>
     public const double FloorWeight = 0.001;
 
@@ -89,7 +89,7 @@ public static class BaselineModel
 
     /// <summary>
     /// Fixed synthetic sequences of 60 symbols each, the same on every run (ST-016): all symbol 239 (unknown transport,
-    /// direction and port, largest length), symbols 239 and 0 alternating, and 60 symbols drawn evenly from all 240 with
+    /// direction and port, largest length), symbols 239 and 0 alternating, and 60 symbols drawn evenly from all 288 with
     /// SplitMix64 seed 1. None comes from a capture.
     /// </summary>
     public static IReadOnlyList<Probe> Probes()

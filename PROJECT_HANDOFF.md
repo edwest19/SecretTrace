@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network) and 2026-12-20 (ARP). AI-generated. -->
 # Project handoff
 
 Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
@@ -7,19 +7,22 @@ Read this first, before README.md and any work (CLAUDE.md). Update it at the end
 
 Rewritten in full each session; dated history is in the session log below.
 
-- **In progress:** branch `claude/direction-address-refresh`, from `main` at dfa03bc: the direction fix. If this text is on `main`, the
-  owner has merged it.
+- **In progress:** branch `claude/arp-observations`, from `main` at 2f55a39 (PR #25 merged 2026-12-19): ARP is recorded (README 0.13,
+  observation schema 2, symbol contract 3). If this text is on `main`, the owner has merged it, which approves README 0.13.
+- **Purpose (owner, 2026-12-19):** SecretTrace runs on BANK-MONITOR only, captures whatever it sees and scores it against a baseline, to
+  notice something out of the ordinary. It cannot see BANK-VAULT's internet traffic, so a normal score never means BANK-VAULT is clean.
 - **Milestones:** M0 to M4 are merged and approved. M5 code (ST-014 to ST-016) is merged (PR #16); M5 evaluations continue. The
   owner's merge of a milestone pull request is the owner's approval of that milestone (from 2026-12-13).
-- **README:** revision 0.12 (the new network) is approved (PR #24, merged 2026-12-19 20:32 UTC). Nothing is proposed.
+- **README:** revision 0.12 is approved (PR #24). Revision 0.13 (ARP) is proposed.
 - **Network (owner's description, 2026-12-19; docs/NETWORK_TOPOLOGY.md):** the Verizon router has three wired connections: FIOS-STB-01
   (Dell XPS 8300 tower, Windows 10 Pro), BANK-MONITOR, and BANK-GATE (Netgate 1100, domain secretbank.home.arpa) with BANK-VAULT
-  behind it. The WNDR4300 is removed. No capture has been run on this network yet.
+  behind it. The WNDR4300 is removed. BANK-GATE's LAN uses a different subnet (owner, 2026-12-19). A 30 s capture on this network
+  agreed with ST-004 (finding 2026-12-19-M1-03).
 - **Machines:** BANK-MONITOR is the Dell Inspiron 15-3567 (FIOS-CCA-01, Kubuntu 26.04, wired `enp2s0`); Claude Code runs on it.
   BANK-VAULT is the Lenovo T460 (FIOS-CCB-01, Windows 10 Pro): never capture on it or on BANK-GATE. win10dev (Surface Laptop, WSL2) is
   the first run machine. The owner confirmed the host names on 2026-12-19.
 - **BANK-MONITOR setup:** .NET SDK 10.0.405 in `~/.dotnet` (not on sudo's PATH), gh in `~/.local/bin`, program
-  `~/.local/lib/secrettrace` (published from dd4bc3e), trace folder `~/.local/share/secrettrace`, key
+  `~/.local/lib/secrettrace` (published from 2f55a39; it has the direction fix but not ARP), trace folder `~/.local/share/secrettrace`, key
   `~/.config/secrettrace/pseudonym.key` (the owner should back it up). The owner runs captures as
   `sudo /home/e/.dotnet/dotnet /home/e/.local/lib/secrettrace/secrettrace.dll capture --interface enp2s0 ...`. Claude never opens
   observation or symbol files itself; it reads session records and output that is only counts or scores.
@@ -27,18 +30,21 @@ Rewritten in full each session; dated history is in the session log below.
   sequences an hour. Model `bank-monitor-m5-03-i50.hmm.json` (kept in the trace folder with the two M5-02 models). 48 held-out
   windows: median -2.4329, lowest -4.8690; probes -9.67 to -12.39. The rule fixed beforehand gives a threshold of -3.6709; Claude
   recommends not adopting it (next point).
-- **Direction defect, fixed in code (ece3ab3), not yet seen live:** a capture read the machine's own addresses once, so after a new IPv6
-  temporary address, about once a day, its own traffic got `direction` unknown (hour 9 of the old baseline). A capture now reads them
-  again, at most every 10 s, and keeps the old ones. The published program on BANK-MONITOR (dd4bc3e) does not have the fix yet.
+- **Direction fix (PR #25):** a capture reads the machine's own addresses again, at most every 10 s. Not yet seen live: no address has
+  changed during a capture since.
+- **Old captures and models:** everything recorded before README 0.13 (schema 1, 240 symbols) is refused by the new version. It
+  describes the old network, except the 30 s test of 2026-12-19, and expires with retention; model files stay.
 - **win10dev:** 12 baseline captures and model `baseline-1.hmm.json` (finding 2026-12-15-M5-01). Its symbol files are version 1 and
   its baseline expires around 2026-12-22.
-- **Tests and breaks:** 152 tests; 175 breaks, all seen failing in the clean run from ece3ab3 (break-run.json).
+- **Tests and breaks:** 154 tests; 182 breaks, all seen failing in the clean run from 1a81543, 2026-12-20 (break-run.json).
 - **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; own minimal libpcap binding.
 - **OPERATING.md** is approved (2026-12-14) but its claims table and `train` line are out of date (open decision 5).
 - **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status". ST-007 and ST-013 are still NOT RUN live.
 
 ## Owner decisions
 
+- 2026-12-19: SecretTrace watches from BANK-MONITOR only; no BANK-GATE logging and no port mirroring. ARP plan approved ("yes i approve
+  great job"), before a new baseline.
 - 2026-12-19: plan for the direction fix approved ("yes approved"): addresses read again every 10 s, old ones kept.
 - 2026-12-19: network changed: Netgate 1100 (BANK-GATE) in front of BANK-VAULT, WNDR4300 removed. Host names confirmed: BANK-VAULT
   FIOS-CCB-01, BANK-MONITOR FIOS-CCA-01, Dell XPS 8300 FIOS-STB-01. M5-03 and README 0.12 plan approved, including deletion of the 13
@@ -87,17 +93,24 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner reviews and merges the pull request of `claude/direction-address-refresh`. Then, on BANK-MONITOR: Claude publishes `main` to
-`~/.local/lib/secrettrace`; the owner runs a 30 s test capture on the new network (ST-004: what is visible, and that nothing is
-dropped); then the owner records a new baseline in its own folder, `~/.local/share/secrettrace-netgate`, because `train` reads every
-earlier symbol file in its folder. The fix is proven live only once an address changes during a capture. The owner should also check
-that BANK-GATE's LAN uses a different subnet from the Verizon router's.
+The owner reviews and merges the pull request of `claude/arp-observations`. Then Claude publishes `main`, the owner runs a 30 s test
+capture, and the owner records a new baseline in its own folder, `~/.local/share/secrettrace-netgate`: about 24 one-hour captures over 4
+or 5 days at different times of day, 16 to train on and 8 held out. It must be trained within 7 days of its first capture (retention).
+Claude runs `symbols` after each capture, then `train` and `score`, with the threshold rule fixed before scores are seen.
 
 Still worth doing: the ST-007 live run, and ST-013 live deletion, which is possible on BANK-MONITOR from 2026-12-23 23:02 UTC. Any
 `capture` or `prune` on the old trace folder after that deletes expired baseline files; M5-03 no longer needs them, but a test of the
 defect fix on real data might.
 
 ## Session log
+
+### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, ARP
+
+- Owner merged PR #25 (main 2f55a39); Claude published it. The owner ran a 30 s capture on the new network (finding 2026-12-19-M1-03),
+  chose to watch from BANK-MONITOR only, and approved recording ARP. Tests changed first (22 failed), then the code; 154 of 154 tests
+  pass; 7 new breaks. No network change.
+- The full break run from 83706af caught 181 of 182: ITER-d showed that the iteration-limit test had lost its effect with 288 symbols.
+  Claude fixed the test (1a81543; no production code changed) and repeated the full run: 182 of 182 (2026-12-20 01:23 UTC).
 
 ### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, direction fix
 

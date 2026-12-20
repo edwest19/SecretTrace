@@ -181,17 +181,71 @@ public sealed class HeaderParserTests
     [TestMethod]
     public void NonIpAndUnsupportedLinkTypes_AreReportedNotGuessed()
     {
-        ParsedHeaders arp = HeaderParser.Parse(LinkTypes.Ethernet, Ethernet(EtherTypeArp, Arp()));
+        ParsedHeaders lldp = HeaderParser.Parse(LinkTypes.Ethernet, Ethernet(EtherTypeLldp, Arp()));
         // 105 is LINKTYPE_IEEE802_11; the parser must not treat it as Ethernet.
         ParsedHeaders wifi = HeaderParser.Parse(105, EthernetIpv4TcpSyn());
 
-        Assert.AreEqual(ParseOutcome.NotIp, arp.Outcome);
-        Assert.IsNull(arp.IpVersion);
-        Assert.IsNull(arp.Source);
-        Assert.AreEqual(Transports.Unknown, arp.Transport);
+        Assert.AreEqual(ParseOutcome.NotIp, lldp.Outcome);
+        Assert.IsNull(lldp.IpVersion);
+        Assert.IsNull(lldp.Source);
+        Assert.AreEqual(Transports.Unknown, lldp.Transport);
         Assert.AreEqual(ParseOutcome.UnsupportedLinkType, wifi.Outcome);
         Assert.IsNull(wifi.IpVersion);
         Assert.IsNull(wifi.Source);
+    }
+
+    [TestMethod]
+    public void Arp_ReadsSenderAndTarget_OnEveryLinkTypeThatCarriesIt()
+    {
+        byte[] request = Arp(LocalV4, RemoteV4);
+        byte[] reply = Arp(RemoteV4, LocalV4, operation: 2);
+        foreach ((string name, int linkType, byte[] frame, bool isRequest) in new[]
+        {
+            ("request", LinkTypes.Ethernet, Ethernet(EtherTypeArp, request), true),
+            ("reply", LinkTypes.Ethernet, Ethernet(EtherTypeArp, reply), false),
+            ("padded to 60 bytes", LinkTypes.Ethernet, Ethernet(EtherTypeArp, [.. request, .. new byte[18]]), true),
+            ("VLAN tag", LinkTypes.Ethernet, Ethernet(EtherTypeArp, request, EtherTypeVlan), true),
+            ("cooked v1", LinkTypes.LinuxSll, LinuxSll(EtherTypeArp, request), true),
+            ("cooked v2", LinkTypes.LinuxSll2, LinuxSll2(EtherTypeArp, request), true),
+        })
+        {
+            ParsedHeaders headers = HeaderParser.Parse(linkType, frame);
+            Assert.AreEqual(ParseOutcome.Parsed, headers.Outcome, name);
+            Assert.AreEqual("arp", headers.Transport, name);
+            Assert.AreEqual(isRequest ? LocalV4 : RemoteV4, headers.Source, name);
+            Assert.AreEqual(isRequest ? RemoteV4 : LocalV4, headers.Destination, name);
+            Assert.IsNull(headers.IpVersion, name);
+            Assert.IsNull(headers.SourcePort, name);
+            Assert.IsNull(headers.DestinationPort, name);
+            Assert.IsNull(headers.TcpFlags, name);
+        }
+    }
+
+    [TestMethod]
+    public void DamagedArp_IsCountedAndGivesNoAddresses()
+    {
+        byte[] full = Ethernet(EtherTypeArp, Arp());
+        for (int length = 14; length < full.Length; length++)
+        {
+            AssertNoAddresses(ParseOutcome.Truncated, full[..length], $"length {length}");
+        }
+
+        // Hardware type, protocol type, hardware and protocol address length: anything but Ethernet and IPv4 moves the addresses.
+        foreach (int offset in new[] { 0, 1, 2, 3, 4, 5 })
+        {
+            byte[] frame = Ethernet(EtherTypeArp, Arp());
+            frame[14 + offset] ^= 0x10;
+            AssertNoAddresses(ParseOutcome.Malformed, frame, $"byte {offset}");
+        }
+
+        static void AssertNoAddresses(ParseOutcome expected, byte[] frame, string name)
+        {
+            ParsedHeaders headers = HeaderParser.Parse(LinkTypes.Ethernet, frame);
+            Assert.AreEqual(expected, headers.Outcome, name);
+            Assert.AreEqual("arp", headers.Transport, name);
+            Assert.IsNull(headers.Source, name);
+            Assert.IsNull(headers.Destination, name);
+        }
     }
 
     [TestMethod]

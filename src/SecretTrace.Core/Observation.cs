@@ -1,14 +1,14 @@
-// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12. AI-generated.
+// Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12; schema version 2 (ARP), 2026-12-19. AI-generated.
 namespace SecretTrace.Core;
 
 /// <summary>
-/// One exported metadata record, schema version 1 (docs/OBSERVATION_SCHEMA.md, ST-006). It holds no payload,
+/// One exported metadata record, schema version 2 (docs/OBSERVATION_SCHEMA.md, ST-006). It holds no payload,
 /// no raw address, no MAC address and no name: only pseudonyms, classes and counts (ST-007).
 /// Null means unknown and is written as an explicit JSON null.
 /// </summary>
 public sealed record Observation
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; init; } = CurrentSchemaVersion;
     public required long Sequence { get; init; }

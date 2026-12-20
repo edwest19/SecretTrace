@@ -34,7 +34,7 @@ does the same on its own (docs/OBSERVATION_SCHEMA.md, "Session record version 2"
 
 Symbols (M4, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll symbols --out ~/.local/share/secrettrace --capture ID`
 turns one capture into symbol sequences in `ID.symbols.jsonl`, an owner-only file deleted with its capture
-(docs/OBSERVATION_SCHEMA.md, "Symbol contract version 2").
+(docs/OBSERVATION_SCHEMA.md, "Symbol contract version 3").
 
 Model (M5, offline, no sudo): `dotnet ~/.local/lib/secrettrace/secrettrace.dll train --out ~/.local/share/secrettrace --model FILE [--until ID] [--iterations N]`
 trains one owner-only model from the symbol files; `... score --out ~/.local/share/secrettrace --model FILE --capture ID` prints only
