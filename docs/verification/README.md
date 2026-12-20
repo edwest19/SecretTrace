@@ -169,3 +169,18 @@ python3 -I tools/golden/pseudonyms.py
 - RUN-a has 151 results, not 152: with that break the million-frame test never ends, because its fake clock does not move, and the test
   process crashes. Its expected test did fail. The run from 5825f38 has the same gap (147 of 148), which was not noted then.
 - Not run: a real capture during which BANK-MONITOR's address changes.
+
+### 2026-12-19 and 2026-12-20, BANK-MONITOR, ST-005, ST-006 and ST-011 ARP (observation schema 2, symbol contract 3)
+
+- Written by Claude Opus 5.5 (Anthropic), 2026-12-20. AI-generated.
+- The tests were changed first and run on the unchanged production code: 22 failed. After the change: 154 passed, 0 failed.
+- 7 new breaks (ARP-a to ARP-g), 182 in all. First run of these and 2 changed ones: each made its expected tests fail.
+- Breaks, first full run, from clean commit 83706af, 2026-12-19 22:50 to 2026-12-20 00:04 UTC: baseline 154 passed; 181 of 182 made
+  every expected test fail. ITER-d (default limit 100 in place of 50) made no test fail. The 288 symbols change the model's random
+  start, and the data of `ModelTests.CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues` then converged after 40
+  iterations, so limits of 50 and 100 gave the same model. The program's default was still 50. The test now uses data that needs 146
+  iterations and checks that training stops at 50. No production code or break changed; ITER-a to ITER-d were then seen failing.
+- Breaks, second full run, from clean commit 1a81543, 2026-12-20 00:10 to 01:23 UTC, 74 minutes, three parallel parts joined as
+  in the section above: baseline 154 passed; all 182 breaks built and made every expected test fail. This is the run recorded in
+  [break-run.json](break-run.json). RUN-a has 153 results, not 154, for the reason given above.
+- Not run: a real capture with ARP recorded, and `symbols`, `train` or `score` on one.

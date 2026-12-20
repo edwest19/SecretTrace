@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network) and 2026-12-20 (ARP). AI-generated. -->
 # Project handoff
 
 Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
@@ -36,7 +36,7 @@ Rewritten in full each session; dated history is in the session log below.
   describes the old network, except the 30 s test of 2026-12-19, and expires with retention; model files stay.
 - **win10dev:** 12 baseline captures and model `baseline-1.hmm.json` (finding 2026-12-15-M5-01). Its symbol files are version 1 and
   its baseline expires around 2026-12-22.
-- **Tests and breaks:** 154 tests; 182 breaks (break-run.json has the commit of the last full run).
+- **Tests and breaks:** 154 tests; 182 breaks, all seen failing in the clean run from 1a81543, 2026-12-20 (break-run.json).
 - **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; own minimal libpcap binding.
 - **OPERATING.md** is approved (2026-12-14) but its claims table and `train` line are out of date (open decision 5).
 - **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status". ST-007 and ST-013 are still NOT RUN live.
@@ -109,6 +109,8 @@ defect fix on real data might.
 - Owner merged PR #25 (main 2f55a39); Claude published it. The owner ran a 30 s capture on the new network (finding 2026-12-19-M1-03),
   chose to watch from BANK-MONITOR only, and approved recording ARP. Tests changed first (22 failed), then the code; 154 of 154 tests
   pass; 7 new breaks. No network change.
+- The full break run from 83706af caught 181 of 182: ITER-d showed that the iteration-limit test had lost its effect with 288 symbols.
+  Claude fixed the test (1a81543; no production code changed) and repeated the full run: 182 of 182 (2026-12-20 01:23 UTC).
 
 ### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, direction fix
 
