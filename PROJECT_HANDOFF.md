@@ -7,13 +7,13 @@ Read this first, before README.md and any work (CLAUDE.md). Update it at the end
 
 Rewritten in full each session; dated history is in the session log below.
 
-- **In progress:** branch `claude/arp-observations`, from `main` at 2f55a39 (PR #25 merged 2026-12-19): ARP is recorded (README 0.13,
-  observation schema 2, symbol contract 3). If this text is on `main`, the owner has merged it, which approves README 0.13.
+- **In progress:** `main` is at d513c82 (PR #26, ARP, merged 2026-12-20) and published on BANK-MONITOR. The first real capture with ARP
+  worked (finding 2026-12-20-M1-04). The new baseline has not started.
 - **Purpose (owner, 2026-12-19):** SecretTrace runs on BANK-MONITOR only, captures whatever it sees and scores it against a baseline, to
   notice something out of the ordinary. It cannot see BANK-VAULT's internet traffic, so a normal score never means BANK-VAULT is clean.
 - **Milestones:** M0 to M4 are merged and approved. M5 code (ST-014 to ST-016) is merged (PR #16); M5 evaluations continue. The
   owner's merge of a milestone pull request is the owner's approval of that milestone (from 2026-12-13).
-- **README:** revision 0.12 is approved (PR #24). Revision 0.13 (ARP) is proposed.
+- **README:** revision 0.13 is approved (PR #26).
 - **Network (owner's description, 2026-12-19; docs/NETWORK_TOPOLOGY.md):** the Verizon router has three wired connections: FIOS-STB-01
   (Dell XPS 8300 tower, Windows 10 Pro), BANK-MONITOR, and BANK-GATE (Netgate 1100, domain secretbank.home.arpa) with BANK-VAULT
   behind it. The WNDR4300 is removed. BANK-GATE's LAN uses a different subnet (owner, 2026-12-19). A 30 s capture on this network
@@ -22,7 +22,8 @@ Rewritten in full each session; dated history is in the session log below.
   BANK-VAULT is the Lenovo T460 (FIOS-CCB-01, Windows 10 Pro): never capture on it or on BANK-GATE. win10dev (Surface Laptop, WSL2) is
   the first run machine. The owner confirmed the host names on 2026-12-19.
 - **BANK-MONITOR setup:** .NET SDK 10.0.405 in `~/.dotnet` (not on sudo's PATH), gh in `~/.local/bin`, program
-  `~/.local/lib/secrettrace` (published from 2f55a39; it has the direction fix but not ARP), trace folder `~/.local/share/secrettrace`, key
+  `~/.local/lib/secrettrace` (published from d513c82), old trace folder `~/.local/share/secrettrace`, new baseline folder
+  `~/.local/share/secrettrace-netgate` (empty), key
   `~/.config/secrettrace/pseudonym.key` (the owner should back it up). The owner runs captures as
   `sudo /home/e/.dotnet/dotnet /home/e/.local/lib/secrettrace/secrettrace.dll capture --interface enp2s0 ...`. Claude never opens
   observation or symbol files itself; it reads session records and output that is only counts or scores.
@@ -93,16 +94,20 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner reviews and merges the pull request of `claude/arp-observations`. Then Claude publishes `main`, the owner runs a 30 s test
-capture, and the owner records a new baseline in its own folder, `~/.local/share/secrettrace-netgate`: about 24 one-hour captures over 4
-or 5 days at different times of day, 16 to train on and 8 held out. It must be trained within 7 days of its first capture (retention).
-Claude runs `symbols` after each capture, then `train` and `score`, with the threshold rule fixed before scores are seen.
+The owner records the new baseline in `~/.local/share/secrettrace-netgate`: about 24 one-hour captures over 4 or 5 days at different times
+of day, 16 to train on and 8 held out. It must be trained within 7 days of its first capture (retention). Claude runs `symbols` after
+each capture, then `train` and `score`, with the threshold rule fixed before scores are seen.
 
 Still worth doing: the ST-007 live run, and ST-013 live deletion, which is possible on BANK-MONITOR from 2026-12-23 23:02 UTC. Any
 `capture` or `prune` on the old trace folder after that deletes expired baseline files; M5-03 no longer needs them, but a test of the
 defect fix on real data might.
 
 ## Session log
+
+### 2026-12-20, Claude (Claude Opus 5.5), BANK-MONITOR, ARP live
+
+- Owner merged PR #26 (main d513c82). Claude ran 154 of 154 tests, published, and checked the owner's 30 s capture by counts: 9 ARP
+  frames, own pseudonym the same as in IPv4, 215 symbols (finding 2026-12-20-M1-04). No code or network change.
 
 ### 2026-12-19, Claude (Claude Opus 5.5), BANK-MONITOR, ARP
 
