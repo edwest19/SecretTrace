@@ -5,7 +5,7 @@
 
 Passive network metadata collection for experimental behavioral modeling on Linux using C# and .NET. The long-term goal is a free, open-source intrusion detection aid for a home network, built from the network metadata a monitoring machine sees and hidden Markov models. Part of the SecretBank research environment; SecretModel is the source of the HMM work. This repository is standalone and replaces the earlier `tools/SecretTrace` prototype in SecretBank.
 
-Status: approved specification, revision 0.12, 2026-12-19 (approved by the owner's merge of PR #24, 2026-12-19); this is the baseline. Revision 0.13 (2026-12-19) is proposed and awaits the owner's approval. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
+Status: approved specification, revision 0.13, 2026-12-19 (approved by the owner's merge of PR #26, 2026-12-20); this is the baseline. Test results are recorded in docs/verification/coverage-matrix.md and docs/findings/, not here.
 
 To evaluate, install and operate SecretTrace with the AI assistant you trust, start with OPERATING.md. It is guidance, not part of this specification; where the two differ, this README wins.
 
