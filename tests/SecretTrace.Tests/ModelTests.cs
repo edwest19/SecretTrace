@@ -158,7 +158,8 @@ public sealed class ModelTests
     public void CliTrain_IterationsOption_SetsTheLimit_AndRejectsBadValues()
     {
         using var folder = new TraceFolder();
-        folder.WriteSymbols(Early, Typical(seed: 3, count: 4));
+        // This data needs 146 iterations to converge, so a default limit other than 50 changes the output (checked below).
+        folder.WriteSymbols(Early, Typical(seed: 2, count: 4));
         string Model(string name) => Path.Combine(folder.Directory, name + ".hmm.json");
         string Train(string name, params string[] extra)
         {
@@ -170,7 +171,9 @@ public sealed class ModelTests
         StringAssert.Contains(Train("one", "--iterations", "1"), ": 1 iterations, not converged, ");
 
         // Without the option the limit is still 50: the same output and the same model as --iterations 50.
-        Assert.AreEqual(Train("fifty", "--iterations", "50"), Train("default"));
+        string fifty = Train("fifty", "--iterations", "50");
+        StringAssert.Contains(fifty, ": 50 iterations, not converged, ");
+        Assert.AreEqual(fifty, Train("default"));
         CollectionAssert.AreEqual(File.ReadAllBytes(Model("fifty")), File.ReadAllBytes(Model("default")));
 
         // The cap lets training run until it converges, and the same files and limit still give the same model.
