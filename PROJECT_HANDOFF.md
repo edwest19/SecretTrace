@@ -7,8 +7,8 @@ Read this first, before README.md and any work (CLAUDE.md). Update it at the end
 
 Rewritten in full each session; dated history is in the session log below.
 
-- **In progress:** `main` is at d513c82 (PR #26, ARP, merged 2026-12-20) and published on BANK-MONITOR. The first real capture with ARP
-  worked (finding 2026-12-20-M1-04). The new baseline has not started.
+- **In progress:** branch `claude/netgate-baseline` from `main` at 6c4e772 (PR #27 merged): finding 2026-12-24-M5-04, the new network's
+  baseline (25 hours), model `bank-monitor-netgate-i50.hmm.json` and a threshold of -3.7659 awaiting the owner's decision.
 - **Purpose (owner, 2026-12-19):** SecretTrace runs on BANK-MONITOR only, captures whatever it sees and scores it against a baseline, to
   notice something out of the ordinary. It cannot see BANK-VAULT's internet traffic, so a normal score never means BANK-VAULT is clean.
 - **Milestones:** M0 to M4 are merged and approved. M5 code (ST-014 to ST-016) is merged (PR #16); M5 evaluations continue. The
@@ -23,7 +23,8 @@ Rewritten in full each session; dated history is in the session log below.
   the first run machine. The owner confirmed the host names on 2026-12-19.
 - **BANK-MONITOR setup:** .NET SDK 10.0.405 in `~/.dotnet` (not on sudo's PATH), gh in `~/.local/bin`, program
   `~/.local/lib/secrettrace` (published from d513c82), old trace folder `~/.local/share/secrettrace`, new baseline folder
-  `~/.local/share/secrettrace-netgate` (empty), key
+  `~/.local/share/secrettrace-netgate` (25 baseline hours and the model; the first expires 2026-12-27 01:51 UTC),
+  `~/.local/share/secrettrace-netgate-excluded` (the capture cut by the output cap), key
   `~/.config/secrettrace/pseudonym.key` (the owner should back it up). The owner runs captures as
   `sudo /home/e/.dotnet/dotnet /home/e/.local/lib/secrettrace/secrettrace.dll capture --interface enp2s0 ...`. Claude never opens
   observation or symbol files itself; it reads session records and output that is only counts or scores.
@@ -31,8 +32,8 @@ Rewritten in full each session; dated history is in the session log below.
   sequences an hour. Model `bank-monitor-m5-03-i50.hmm.json` (kept in the trace folder with the two M5-02 models). 48 held-out
   windows: median -2.4329, lowest -4.8690; probes -9.67 to -12.39. The rule fixed beforehand gives a threshold of -3.6709; Claude
   recommends not adopting it (next point).
-- **Direction fix (PR #25):** a capture reads the machine's own addresses again, at most every 10 s. Not yet seen live: no address has
-  changed during a capture since.
+- **Direction fix (PR #25):** a capture reads the machine's own addresses again, at most every 10 s. Seen live 2026-12-21 (router reset):
+  new address recognised after about 7 s.
 - **Old captures and models:** everything recorded before README 0.13 (schema 1, 240 symbols) is refused by the new version. It
   describes the old network, except the 30 s test of 2026-12-19, and expires with retention; model files stay.
 - **win10dev:** 12 baseline captures and model `baseline-1.hmm.json` (finding 2026-12-15-M5-01). Its symbol files are version 1 and
@@ -44,6 +45,9 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Owner decisions
 
+- 2026-12-22: the baseline hour c-20261221T013355Z-20dbb67e, during which the owner reset the router (link down twice, new addresses at
+  01:48:57 UTC), is trained on like the others: "we should train on that because it could happen". In it 1,539 TCP frames of BANK-MONITOR's
+  new addresses had direction unknown for about 6 s, until the address was read again at 01:49:03.9 (direction fix, live).
 - 2026-12-19: SecretTrace watches from BANK-MONITOR only; no BANK-GATE logging and no port mirroring. ARP plan approved ("yes i approve
   great job"), before a new baseline.
 - 2026-12-19: plan for the direction fix approved ("yes approved"): addresses read again every 10 s, old ones kept.
@@ -72,8 +76,8 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. M5 (finding 2026-12-19-M5-03): whether to leave the threshold of -3.6709 unadopted (Claude recommends it); whether to keep the
-   default of 50 iterations; how to score new captures routinely.
+1. M5 (finding 2026-12-24-M5-04): whether to adopt -3.7659 provisionally for new captures, reviewed after a week (Claude recommends
+   it); the old network's -3.6709 stays unadopted; whether to keep 50 iterations; how to score new captures routinely.
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
@@ -87,6 +91,8 @@ Rewritten in full each session; dated history is in the session log below.
    corrected, with the machine records. Its "Machines and data" section still describes a run machine Claude cannot see,
    which is not true on BANK-MONITOR.
 7. Findings before 2026-12-16 (M0-01, ST-001, ST-009) name the machines the old way; they are dated history and left as written.
+8. Output cap: 100 MB was reached in 194 s during a large download. Use a larger `--max-output` (up to 1,000,000,000) for routine
+   captures?
 
 ## Blockers
 
@@ -94,15 +100,22 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Next safe action
 
-The owner records the new baseline in `~/.local/share/secrettrace-netgate`: about 24 one-hour captures over 4 or 5 days at different times
-of day, 16 to train on and 8 held out. It must be trained within 7 days of its first capture (retention). Claude runs `symbols` after
-each capture, then `train` and `score`, with the threshold rule fixed before scores are seen.
+The owner decides on the threshold (open decision 1). If adopted, the owner runs captures into `~/.local/share/secrettrace-netgate` and
+Claude runs `symbols` and `score` on each, reporting windows below -3.7659 with counts only. Do not retrain in that folder without a plan:
+`train` reads every earlier symbol file there. After 2026-12-27 01:51 UTC, captures there delete the oldest baseline hours (the model
+stays).
 
 Still worth doing: the ST-007 live run, and ST-013 live deletion, which is possible on BANK-MONITOR from 2026-12-23 23:02 UTC. Any
 `capture` or `prune` on the old trace folder after that deletes expired baseline files; M5-03 no longer needs them, but a test of the
 defect fix on real data might.
 
 ## Session log
+
+### 2026-12-20 to 2026-12-24, Claude (Claude Opus 5.5), BANK-MONITOR, new baseline
+
+- Owner ran 26 one-hour captures; Claude ran `symbols` on each and count-only checks. The router reset hour showed the direction fix
+  working live. With the owner's OK: the capture cut by the output cap moved aside, model trained on 15 hours, 10 hours scored, threshold
+  -3.7659 by the fixed rule (finding 2026-12-24-M5-04). No code, sudo or network change.
 
 ### 2026-12-20, Claude (Claude Opus 5.5), BANK-MONITOR, ARP live
 
