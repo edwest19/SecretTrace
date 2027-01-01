@@ -1,4 +1,4 @@
-<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network) and 2026-12-20 (ARP). AI-generated. -->
+<!-- Written by Claude Opus 5.5 (Anthropic) for SecretTrace, 2026-12-12, at the owner's direction; updated 2026-12-13 (M4), 2026-12-15 (train --iterations) 2026-12-16 (BANK-MONITOR records and first capture) and 2026-12-18 (M5-02 on BANK-MONITOR; symbol contract version 2) and 2026-12-19 (M5-03, new network) 2026-12-20 (ARP) and 2027-01-01 (routine scoring). AI-generated. -->
 # Project handoff
 
 Read this first, before README.md and any work (CLAUDE.md). Update it at the end of every session. Newest entry first.
@@ -7,8 +7,9 @@ Read this first, before README.md and any work (CLAUDE.md). Update it at the end
 
 Rewritten in full each session; dated history is in the session log below.
 
-- **In progress:** branch `claude/netgate-baseline` from `main` at 6c4e772 (PR #27 merged): finding 2026-12-24-M5-04, the new network's
-  baseline (25 hours), model `bank-monitor-netgate-i50.hmm.json` and a threshold of -3.7659 awaiting the owner's decision.
+- **In progress:** routine monitoring. The owner captures hourly into `~/.local/share/secrettrace-netgate`; Claude runs `symbols` and
+  `score` against `bank-monitor-netgate-i50.hmm.json` with the adopted threshold -3.7659. First week (43 captures, 501 windows, 12
+  flagged, 2.4%, each explained): finding 2027-01-01-M5-05, branch `claude/routine-monitoring`.
 - **Purpose (owner, 2026-12-19):** SecretTrace runs on BANK-MONITOR only, captures whatever it sees and scores it against a baseline, to
   notice something out of the ordinary. It cannot see BANK-VAULT's internet traffic, so a normal score never means BANK-VAULT is clean.
 - **Milestones:** M0 to M4 are merged and approved. M5 code (ST-014 to ST-016) is merged (PR #16); M5 evaluations continue. The
@@ -23,7 +24,7 @@ Rewritten in full each session; dated history is in the session log below.
   the first run machine. The owner confirmed the host names on 2026-12-19.
 - **BANK-MONITOR setup:** .NET SDK 10.0.405 in `~/.dotnet` (not on sudo's PATH), gh in `~/.local/bin`, program
   `~/.local/lib/secrettrace` (published from d513c82), old trace folder `~/.local/share/secrettrace`, new baseline folder
-  `~/.local/share/secrettrace-netgate` (25 baseline hours and the model; the first expires 2026-12-27 01:51 UTC),
+  `~/.local/share/secrettrace-netgate` (routine captures of the last 7 days and the model; the baseline hours are deleted),
   `~/.local/share/secrettrace-netgate-excluded` (the capture cut by the output cap), key
   `~/.config/secrettrace/pseudonym.key` (the owner should back it up). The owner runs captures as
   `sudo /home/e/.dotnet/dotnet /home/e/.local/lib/secrettrace/secrettrace.dll capture --interface enp2s0 ...`. Claude never opens
@@ -41,10 +42,12 @@ Rewritten in full each session; dated history is in the session log below.
 - **Tests and breaks:** 154 tests; 182 breaks, all seen failing in the clean run from 1a81543, 2026-12-20 (break-run.json).
 - **Dependencies:** SecretTrace.Core and SecretTrace.Model take no packages; tests use MSTest 4.0.2; own minimal libpcap binding.
 - **OPERATING.md** is approved (2026-12-14) but its claims table and `train` line are out of date (open decision 5).
-- **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status". ST-007 and ST-013 are still NOT RUN live.
+- **Status per requirement:** docs/verification/coverage-matrix.md, "Requirement status". ST-007 is still NOT RUN live; ST-013 live deletion PASS (2027-01-01).
 
 ## Owner decisions
 
+- 2026-12-24: threshold -3.7659 adopted for scoring new captures against `bank-monitor-netgate-i50.hmm.json` ("yes good use that
+  number"), to be reviewed after a week of use; routine captures use `--max-output 1000000000` ("yes please make 1 gb limit").
 - 2026-12-22: the baseline hour c-20261221T013355Z-20dbb67e, during which the owner reset the router (link down twice, new addresses at
   01:48:57 UTC), is trained on like the others: "we should train on that because it could happen". In it 1,539 TCP frames of BANK-MONITOR's
   new addresses had direction unknown for about 6 s, until the address was read again at 01:49:03.9 (direction fix, live).
@@ -76,8 +79,7 @@ Rewritten in full each session; dated history is in the session log below.
 
 ## Open owner decisions
 
-1. M5 (finding 2026-12-24-M5-04): whether to adopt -3.7659 provisionally for new captures, reviewed after a week (Claude recommends
-   it); the old network's -3.6709 stays unadopted; whether to keep 50 iterations; how to score new captures routinely.
+1. M5: whether to keep 50 iterations; review the adopted threshold -3.7659 after a week of routine scoring (from 2026-12-24).
 2. Symbol contract details the owner may want to change: the wire-length bins (100, 300, 1000 bytes, chosen
    without real data) and leaving out observations with no wire length.
 3. ST-009 review items not yet decided: D2 (a test lane against the real libpcap, which needs a new native call,
@@ -91,25 +93,30 @@ Rewritten in full each session; dated history is in the session log below.
    corrected, with the machine records. Its "Machines and data" section still describes a run machine Claude cannot see,
    which is not true on BANK-MONITOR.
 7. Findings before 2026-12-16 (M0-01, ST-001, ST-009) name the machines the old way; they are dated history and left as written.
-8. Output cap: 100 MB was reached in 194 s during a large download. Use a larger `--max-output` (up to 1,000,000,000) for routine
-   captures?
 
 ## Blockers
 
 - None.
+8. Frame cap: two downloads reached `--count` 1,000,000, the largest allowed, ending captures after 13 and 23 minutes. Allow more
+   (code and README change)?
+9. The capture cut by the output cap (c-20261222T050605Z) is kept in `~/.local/share/secrettrace-netgate-excluded`, outside retention.
+   Keep or delete it?
+10. Retraining: the baseline hours are gone. A new model needs a fresh baseline in its own folder and a plan first.
 
 ## Next safe action
 
-The owner decides on the threshold (open decision 1). If adopted, the owner runs captures into `~/.local/share/secrettrace-netgate` and
-Claude runs `symbols` and `score` on each, reporting windows below -3.7659 with counts only. Do not retrain in that folder without a plan:
-`train` reads every earlier symbol file there. After 2026-12-27 01:51 UTC, captures there delete the oldest baseline hours (the model
-stays).
+The owner keeps capturing; Claude checks each session record, runs `symbols` and `score`, and reports flagged windows by counts. Keep the
+laptop from sleeping during captures. Do not run `train` in the routine folder without a plan: it reads every symbol file there.
 
-Still worth doing: the ST-007 live run, and ST-013 live deletion, which is possible on BANK-MONITOR from 2026-12-23 23:02 UTC. Any
-`capture` or `prune` on the old trace folder after that deletes expired baseline files; M5-03 no longer needs them, but a test of the
-defect fix on real data might.
+Still worth doing: the ST-007 live run.
 
 ## Session log
+
+### 2026-12-24 to 2027-01-01, Claude (Claude Opus 5.5), BANK-MONITOR, routine scoring
+
+- Owner adopted -3.7659 and the 1 GB output cap (2026-12-24) and ran 43 captures. Claude checked each by counts, scored it, and traced
+  the flags to a suspend and quiet windows, and the heavy hours to single downloads (finding 2027-01-01-M5-05). Retention deleted 81
+  files, each past 7 days (ST-013 live). No code, sudo or network change.
 
 ### 2026-12-20 to 2026-12-24, Claude (Claude Opus 5.5), BANK-MONITOR, new baseline
 
